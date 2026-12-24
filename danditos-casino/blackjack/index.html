@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Blackjack</title>
+<meta name="description" content="Blackjack, a play-money table game at Dandito's Casino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tables/core.css">
+</head>
+<body>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="../tables/page.js"></script>
+<div id="app"><header id="top"><h1>Blackjack</h1><div><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main id="stage">
+<style>
+:root{--felt:#12607e;--deep:#07303f}
+#stage{display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1.25fr);--cw:clamp(46px,min(16vw,11vh),88px)}
+.zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0}
+.zone h2{font-size:18px;line-height:1;display:flex;align-items:center;gap:8px}.tot{font:400 21px/1 Limelight;background:#0005;border-radius:8px;padding:5px 9px 3px;min-width:34px}.tot:empty{visibility:hidden}
+.fan{display:flex;justify-content:center;min-height:calc(var(--cw)*1.42)}.fan .card+.card{margin-left:calc(var(--cw)*-.42)}.fan.wide .card+.card{margin-left:calc(var(--cw)*-.64)}#dealer .fan .card+.card{margin-left:5px}#dealer .fan.wide .card+.card{margin-left:calc(var(--cw)*-.4)}
+#arc{width:min(100%,520px);margin:auto}#arc text{font:400 20px Limelight;fill:var(--brass)}#arc .s{font:700 14px Josefin;fill:var(--cream)}
+#mine{display:flex;gap:clamp(6px,2vw,22px);justify-content:center;align-items:flex-start;width:100%}
+.hand{display:grid;gap:6px;justify-items:center;padding:7px 9px;border-radius:14px;transition:box-shadow .15s;position:relative}.hand.on{box-shadow:0 0 0 3px var(--brass)}.hand.done{opacity:.75}
+.many{--cw:clamp(38px,min(11vw,9.5vh),64px)}.many3{--cw:clamp(32px,min(8.5vw,8vh),58px)}
+.hand .row{display:flex;align-items:center;gap:7px;min-height:30px}.hand .tag{font-size:15px;line-height:1;white-space:nowrap}
+#spot{width:clamp(84px,24vw,112px);height:clamp(84px,24vw,112px);border-radius:50%;border:3px dashed #ffffff80;background:#0002;color:var(--cream);font-size:15px;position:relative;padding:3px 0 0}#spot .spotchip{left:50%;top:50%}
+#rack.play{gap:7px}#rack .act{flex:1;max-width:140px;min-height:48px;font-size:17px;padding:4px 4px 0}#rack .hit{background:#7fe0a5}#rack .stand{background:#ff9d9d}#rack .double{background:var(--brass)}#rack .split{background:#b9d4ff}
+</style>
+<div class="zone" id="dealer"><h2>Dealer<span class="tot" id="dt"></span></h2><div class="fan" id="dc"></div></div>
+<svg id="arc" viewBox="0 0 520 66" aria-hidden="true"><path id="ar" d="M20 20Q260 78 500 20" fill="none"/><path id="ar2" d="M40 40Q260 96 480 40" fill="none"/><text text-anchor="middle"><textPath href="#ar" startOffset="50%">Blackjack pays 3 to 2</textPath></text><text class="s" text-anchor="middle"><textPath href="#ar2" startOffset="50%">Dealer stands on all 17s. Insurance pays 2 to 1</textPath></text></svg>
+<div class="zone"><div id="mine"></div></div>
+</main></div>
+<script src="../tables/rules.js"></script><script src="../tables/core.js"></script><script src="game.js"></script>
+</body>
+</html>

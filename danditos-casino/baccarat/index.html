@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Baccarat</title>
+<meta name="description" content="Baccarat, a play-money table game at Dandito's Casino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tables/core.css">
+</head>
+<body>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="../tables/page.js"></script>
+<div id="app"><header id="top"><h1>Baccarat</h1><div><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main id="stage">
+<style>
+:root{--felt:#7a1f3d;--deep:#3b0d1f}
+#stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;--cw:clamp(44px,min(12.6vw,10.5vh),84px)}
+#road{height:58px;display:grid;grid-template-rows:repeat(3,18px);grid-auto-flow:column;grid-auto-columns:18px;gap:1px;justify-content:center;align-content:center}#road i{width:16px;height:16px;border-radius:50%;font:700 11px/19px Josefin;font-style:normal}.p{background:#2f6fe0}.b{background:#d8273b}.t{background:none}#road .tie{background:#1f9a5b}
+#hands{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+.side{display:grid;gap:7px;justify-items:center;border-radius:16px;padding:9px 2px;min-height:calc(var(--cw)*1.42 + 62px);align-content:start;transition:box-shadow .2s}.side.win{box-shadow:inset 0 0 0 3px var(--brass)}
+.side h2{font-size:21px;line-height:1;display:flex;gap:9px;align-items:center}.side h2 b{font:400 24px/1 Limelight;background:#0004;border-radius:8px;padding:5px 9px 3px;min-width:36px}
+.cards{display:flex;gap:4px;min-height:calc(var(--cw)*1.42)}.cards .card:nth-child(3){transform:rotate(90deg) scale(.86)}.cards .card.in:nth-child(3){animation:none}
+#lay{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#lay button{position:relative;background:#0000002b;color:var(--cream);border:2px solid #ffffff66;border-radius:12px;height:clamp(54px,9vh,76px);font-size:15px;line-height:1.15;padding:5px 4px 0}#lay button b{display:block;font:400 clamp(19px,5.6vw,27px)/1.1 Limelight}#lay button:active{transform:none}
+#lay .P{grid-column:span 3;border-color:#7fb0ff}#lay .B{grid-column:span 3;border-color:#ff8a98}#lay .s{grid-column:span 2}#lay .s b{font-size:19px}#lay button.won{background:#ffd76a40;border-color:var(--brass)}
+#lay .spotchip{left:auto;right:6px;top:50%;translate:0 -50%}
+</style>
+<div id="road" aria-label="Past results"></div>
+<div id="hands"><div class="side" id="sp"><h2>Player<b id="tp">0</b></h2><div class="cards" id="cp"></div></div><div class="side" id="sb"><h2>Banker<b id="tb">0</b></h2><div class="cards" id="cb"></div></div></div>
+<div id="lay"><button data-k="ppair" class="s"><b>Pair</b>Player, 11 to 1</button><button data-k="tie" class="s"><b>Tie</b>8 to 1</button><button data-k="bpair" class="s"><b>Pair</b>Banker, 11 to 1</button><button data-k="player" class="P"><b>Player</b>1 to 1</button><button data-k="banker" class="B"><b>Banker</b>0.95 to 1</button></div>
+</main></div>
+<script src="../tables/rules.js"></script><script src="../tables/core.js"></script><script src="game.js"></script>
+</body>
+</html>

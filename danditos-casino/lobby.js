@@ -1,6 +1,6 @@
 {
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const GAMES={jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes',sydney:'Fetch, Sydney!'},frames={},ready={},seen={}; // seen: the balance each game last reported
+const GAMES={jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes',sydney:'Fetch, Sydney!',roulette:'Roulette',blackjack:'Blackjack',baccarat:'Baccarat',plinko:'Plinko',crash:'Crash',derby:'Derby'},SLOTS=['jingle','isles','cat','sydney'],frames={},ready={},seen={}; // seen: the balance each game last reported
 // Messages are matched by window, not by address: some viewers give every frame a blank address.
 let wallet=0,run={buy:0,spins:0,ok:true};const busyIn={},pay=()=>{if(!wallet&&!Object.values(busyIn).some(Boolean))run={buy:0,spins:0,ok:true}};
 const cash=c=>'$'+(c/100).toFixed(2);
@@ -28,7 +28,7 @@ function endRun(out,wait){const r=run;run={buy:0,spins:0,ok:true};setTimeout(()=
 window.backToGame=()=>{if(now)frames[now].focus()};
 async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b').textContent=title;$('cmsg').textContent=msg;$('curtain').classList.add('shut');await wait(520);await work();$('curtain').classList.remove('shut');moving=false}
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
- await curtain(GAMES[k],isNew?'Warming up the machine':'Welcome back',async()=>{
+ await curtain(GAMES[k],isNew?SLOTS.includes(k)?'Warming up the machine':'Opening the table':'Welcome back',async()=>{
   now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k];
   if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html';$('frames').append(f)}
   frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k)});
@@ -36,6 +36,8 @@ async function enter(k){if(moving||now)return;const isNew=!frames[k];
 async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
  await curtain('Dandito’s','Back to the lobby',async()=>{frames[k].classList.remove('on');$('play').classList.remove('on');$('lobby').classList.remove('off');now=null;eevee();tags();await wait(350)});
  document.querySelector(`[data-g="${k}"]`).focus({preventScroll:true})}
+// Two rooms share the same grid
+document.querySelectorAll('#rooms button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;document.querySelectorAll('#rooms button').forEach(x=>x.setAttribute('aria-selected',x==b));document.querySelectorAll('#games li').forEach(l=>l.hidden=l.dataset.r!=r);$('games').classList.toggle('six',r=='table')});
 document.querySelectorAll('.g').forEach(b=>b.onclick=()=>enter(b.dataset.g));$('back').onclick=leave;
 // If the keyboard is still pointed at the lobby while a game is open, hand it (and this key press) to the game
 addEventListener('keydown',e=>{if(!now||moving||document.querySelector('dialog[open]')||(e.code!='Space'&&e.key!='Enter'))return;if(document.activeElement==$('back')&&$('back').matches(':focus-visible'))return;e.preventDefault();if(e.repeat)return;frames[now].focus();tell(now,'lobby-key')});

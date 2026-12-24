@@ -1,6 +1,6 @@
 # Dandito's Casino
 
-Four play-money slot games behind one lobby. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+Four play-money slot games and six table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
 
 | Game | What it's about |
 | --- | --- |
@@ -8,6 +8,15 @@ Four play-money slot games behind one lobby. Plain HTML, CSS and JavaScript, wit
 | **Rumble Isles** | 243 ways to win; feed three sleepy volcanoes until they erupt |
 | **Counter Crimes** | Food tumbles onto a grid while Eevee the cat causes trouble; pick one of three bonuses |
 | **Fetch, Sydney!** | 30-line slot with a prize board; Sydney the dog fetches prizes, treats boost them, and a wheel leads to free games |
+
+| Table game | Rules | Pays back over time |
+| --- | --- | --- |
+| **Roulette** | Double-zero wheel; single numbers, splits, streets, corners, six lines and every outside bet | 94.7% |
+| **Blackjack** | Six decks, blackjack pays 3 to 2, dealer stands on all 17s, double after split | About 99.5% with basic strategy |
+| **Baccarat** | Eight decks, 5% commission on Banker, Tie pays 8 to 1, pairs pay 11 to 1 | 98.8% Player, 98.9% Banker, 85.6% Tie |
+| **Plinko** | 8, 12 or 16 rows at three risk levels | 99% |
+| **Crash** | Cash out before Eevee bails out, or set an automatic cash out | 97% |
+| **Derby** | Six horses with new odds every race; win, place, show, quinella, exacta and trifecta | About 90% |
 
 ## Put it online with GitHub Pages
 
@@ -48,10 +57,12 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**. W
 - `leaderboard.js`, `board.js`, `leaderboard-setup.sql`: the leaderboard's settings, code and database setup
 
 - `index.html`: the lobby and the shared balance
-- `jingle/`, `isles/`, `cat/`: one folder per game
+- `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
+- `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`: one folder per table game
+- `tables/`: what the table games share, with every rule and payout in `tables/rules.js`
 - `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
 
-Each game is tuned in simulation to pay back about 95% over time.
+Each slot is tuned in simulation to pay back about 95% over time.
 
 ## Credits
 

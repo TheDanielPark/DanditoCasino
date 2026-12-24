@@ -28,9 +28,9 @@ let run=null;
 // Shown after every cash-out. Runs that qualify can also be posted.
 window.showResult=r=>{
  const up=r.out>r.buy,even=r.out==r.buy,g=r.buy?Math.abs(r.out-r.buy)/r.buy*100:0,p=g&&g<.05?'under 0.1%':pct(g),known=r.ok&&r.buy;
- const why=!on||!known?'-':!up?'Finish ahead to post a score on the leaderboard.':r.buy<MIN_BUY?`The leaderboard starts at a ${money(MIN_BUY)} buy-in, so this one can’t be posted.`:r.spins<MIN_SPINS?`The leaderboard needs ${MIN_SPINS} spins, so this one can’t be posted.`:'';
+ const why=!on||!known?'-':!up?'Finish ahead to post a score on the leaderboard.':r.buy<MIN_BUY?`The leaderboard starts at a ${money(MIN_BUY)} buy-in, so this one can’t be posted.`:r.spins<MIN_SPINS?`The leaderboard needs ${MIN_SPINS} spins or rounds, so this one can’t be posted.`:'';
  run=why?null:r;$('rh').textContent=!known?'Cashed out':even?'You broke even':up?`You’re up ${p}!`:`You’re down ${p}`;
- $('rs').replaceChildren(...(known?[['Bought in',money(r.buy)],['Cashed out',money(r.out)],[up?'Won':even?'Won or lost':'Lost',money(Math.abs(r.out-r.buy))],['Change',(up?'+':even?'':'-')+p.replace('under ',''),up?'up':even?'':'down'],['Spins',r.spins.toLocaleString('en-US')]]:[['Cashed out',money(r.out)]]).map(([k,v,c])=>{const d=document.createElement('div'),t=document.createElement('dt'),x=document.createElement('dd');t.textContent=k;x.textContent=v;if(c)x.className=c;d.append(t,x);return d}));
+ $('rs').replaceChildren(...(known?[['Bought in',money(r.buy)],['Cashed out',money(r.out)],[up?'Won':even?'Won or lost':'Lost',money(Math.abs(r.out-r.buy))],['Change',(up?'+':even?'':'-')+p.replace('under ',''),up?'up':even?'':'down'],['Spins and rounds',r.spins.toLocaleString('en-US')]]:[['Cashed out',money(r.out)]]).map(([k,v,c])=>{const d=document.createElement('div'),t=document.createElement('dt'),x=document.createElement('dd');t.textContent=k;x.textContent=v;if(c)x.className=c;d.append(t,x);return d}));
  $('rp').textContent=why=='-'?'':why;
  for(const id of['rl','rnote'])$(id).hidden=!!why;$('rpost').style.display=why?'none':'';$('rno').textContent=why?'Done':'Not now';$('rname').required=!why;$('rerr').textContent='';$('rpost').disabled=false;$('rpost').textContent='Post it';
  try{$('rname').value=localStorage.getItem('dc-name')||''}catch{}

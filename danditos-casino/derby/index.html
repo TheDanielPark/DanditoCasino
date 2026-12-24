@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Derby</title>
+<meta name="description" content="Derby, a play-money table game at Dandito's Casino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tables/core.css">
+</head>
+<body>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="../tables/page.js"></script>
+<div id="app"><header id="top"><h1>Derby</h1><div><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main id="stage">
+<style>
+:root{--felt:#4a8f2f;--deep:#1d4a18}
+#stage{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:7px;--rh:clamp(30px,5.3vh,42px)}#stage.race #kinds{display:none}#stage.race{grid-template-rows:minmax(0,1fr) auto}
+#box{position:relative;border-radius:14px;overflow:hidden;min-height:0}#track{position:absolute;inset:0}
+#kinds{display:flex;justify-content:center}#kinds .seg{width:100%;max-width:520px}#kinds .seg button{flex:auto;white-space:nowrap;padding:3px 3px 0;font-size:clamp(14px,3.7vw,16px)}
+#card{overflow:auto;min-height:0;scrollbar-width:thin}
+.hs{display:grid;gap:4px;width:100%;max-width:620px;margin:auto}.hr{display:grid;grid-template-columns:30px minmax(0,1fr) repeat(3,64px);gap:6px;align-items:center;text-align:left}.hr>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;padding-top:3px}.hr.head{font-size:14px;opacity:.85}.hr.head span{text-align:center}
+.no{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;font:700 17px/1 Josefin;padding-top:3px;color:#fff;background:var(--c)}.no.dk{color:#2a0f1c}
+.od{position:relative;min-height:var(--rh);padding:4px 2px 0;border-radius:9px;background:#fff1d6e8;font-size:16px}.od.on{background:var(--brass)}.od .spotchip{left:100%;top:4px}.od.won{outline:4px solid #fff}
+.qd{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 11px;max-width:560px;margin:auto;padding:6px 8px 4px 2px}.qd .od{display:flex;align-items:center;justify-content:center;gap:4px;min-height:calc(var(--rh) + 2px)}.qd .no{width:23px;height:23px;font-size:15px}.qd .od span:last-of-type{margin-left:4px}
+.pick{max-width:560px;margin:auto;display:grid;gap:9px}.pk{display:grid;grid-template-columns:44px repeat(6,1fr);gap:5px;align-items:center}.pk button{min-height:44px;padding:4px 0 0;background:var(--c);color:#fff;font-size:18px;opacity:.55;border-radius:9px}.pk button.dk{color:#2a0f1c}.pk button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px #fff}.pk button:disabled{opacity:.15}.pk span{text-align:left;font-size:16px;padding-top:3px}
+#combo{min-height:46px;background:var(--brass);justify-self:center;min-width:240px}
+#slip{max-height:78px;overflow:auto;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;font-size:15px}#slip span{background:#0000003d;border-radius:8px;padding:5px 8px 2px}#slip .won{background:var(--brass);color:var(--ink)}
+@media(max-width:379px){.hr{grid-template-columns:28px minmax(0,1fr) repeat(3,55px);gap:5px}.hr>b{font-size:15px}}
+</style>
+<div id="box"><canvas id="track" role="img" aria-label="Race track"></canvas></div>
+<div id="kinds"><div class="seg"><button data-v="main">Win, place, show</button><button data-v="quin">Quinella</button><button data-v="ex">Exacta</button><button data-v="tri">Trifecta</button></div></div>
+<div id="card"></div>
+</main></div>
+<script src="../tables/rules.js"></script><script src="../tables/core.js"></script><script src="game.js"></script>
+</body>
+</html>

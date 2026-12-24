@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Roulette</title>
+<meta name="description" content="Roulette, a play-money table game at Dandito's Casino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tables/core.css">
+</head>
+<body>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="../tables/page.js"></script>
+<div id="app"><header id="top"><h1>Roulette</h1><div><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main id="stage">
+<style>
+:root{--felt:#0c6a4d;--deep:#063a2b;--r:minmax(0,1fr)}
+#stage{display:grid;grid-template-rows:30px minmax(0,1fr);gap:4px}
+#past{display:flex;gap:4px;justify-content:center;align-items:center;overflow:hidden}#past i{flex:none;font-style:normal;min-width:29px;padding:5px 3px 1px;border-radius:7px;font-size:15px;line-height:1.1}#past i:first-child{box-shadow:0 0 0 2px var(--brass)}
+.red{background:#c4202f}.black{background:#1b1720}.green{background:#0f8a55}
+#area{position:relative;min-height:0;display:flex;justify-content:center;gap:26px;align-items:center}
+#lay{position:relative;width:min(100%,430px);height:min(100%,560px);display:grid;grid-template:repeat(14,var(--r))/minmax(0,.85fr) minmax(0,.85fr) repeat(3,minmax(0,1fr));gap:2px;padding:2px}
+#lay button{min-height:0;padding:3px 0 0;border-radius:4px;background:none;color:#fff;border:1.5px solid #ffffff73;font-size:clamp(14px,2.1vh,18px);position:static}
+#lay button.red{background:#c4202f}#lay button.black{background:#1b1720}#lay button.green{background:#0f8a55}#lay button:active{transform:none}
+#lay .v{font-size:clamp(12px,2.1vh,18px);writing-mode:vertical-rl;rotate:180deg;padding:0 3px 0 0}
+#lay button.hit{outline:4px solid var(--brass);outline-offset:-4px;z-index:2;animation:hit .3s 6 alternate}@keyframes hit{to{outline-color:#fff}}
+#wheelbox{position:relative}#wheel{display:block}
+@media(max-width:819px){#wheelbox{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#0a4e39 40%,#0a4e39e8);z-index:5;opacity:0;pointer-events:none;transition:opacity .3s;border-radius:16px}#wheelbox.on{opacity:1}}
+</style>
+<div id="past" aria-label="Last numbers"></div>
+<div id="area"><div id="wheelbox"><canvas id="wheel"></canvas></div><div id="lay"></div></div>
+</main></div>
+<script src="../tables/rules.js"></script><script src="../tables/core.js"></script><script src="game.js"></script>
+</body>
+</html>
