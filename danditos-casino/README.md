@@ -25,7 +25,19 @@ python3 -m http.server
 
 Then open http://localhost:8000.
 
+## Leaderboard (optional)
+
+The shared leaderboard ranks runs by percent gained, from first deposit to Collect. It needs a free Supabase project:
+
+1. Create a project at https://supabase.com.
+2. Open **SQL Editor**, paste in all of `leaderboard-setup.sql`, and press **Run**.
+3. Put the project URL and the **publishable** key in `leaderboard.js`. That key is meant to be public. Never use a secret key here.
+
+To remove a score, delete its row in Supabase under **Table Editor > scores**. Without these settings the leaderboard stays hidden. Scores come from each player's browser, so treat it as a friendly board, not a secure one.
+
 ## Files
+
+- `leaderboard.js`, `board.js`, `leaderboard-setup.sql`: the leaderboard's settings, code and database setup
 
 - `index.html`: the lobby and the shared balance
 - `jingle/`, `isles/`, `cat/`: one folder per game

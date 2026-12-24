@@ -26,7 +26,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #bank{display:flex;align-items:center;gap:8px;width:min(100%,480px);background:var(--ink);border-radius:16px;padding:6px 6px 6px 16px;box-shadow:0 0 0 3px var(--bulb)}#bank span{flex:1;text-align:left;font-size:14px;line-height:1}#bank b{display:block;font:400 26px/1 Limelight,Georgia,serif;color:var(--bulb);transform-origin:0 50%;margin-top:2px}
 #bank button,#cage button{min-height:44px;border-radius:11px;padding:4px 14px 0;background:var(--pink);color:var(--ink)}#bank button+button,#cno{background:var(--cream)!important}#bank button:disabled{opacity:.45;cursor:default}
 #cage{margin:auto;border:5px solid var(--pink);border-radius:22px;background:var(--cream);color:var(--ink);padding:20px;width:min(92vw,360px);text-align:center}#cage::backdrop{background:#061f18cc}#cage form{display:grid;gap:12px;justify-items:center}#cage h2{font:400 32px/1 Limelight,Georgia,serif}#cage input{font:700 17px Josefin;width:130px;padding:9px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}#cage div{display:flex;gap:8px}#cno{box-shadow:inset 0 0 0 2px var(--ink)}
-#games{width:100%;flex:1;display:grid;gap:12px;grid-template-rows:repeat(3,clamp(104px,(100dvh - 386px)/3,190px));align-content:center;list-style:none;padding:0}
+#lb{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;margin:0 auto 5px;padding:4px 18px 0;border-radius:99px;background:var(--bulb);color:var(--ink);max-width:100%;font-size:17px;line-height:1}#lb[hidden]{display:none}#lb svg{margin-top:-4px;flex:none}#lb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlg{margin:auto;border:5px solid var(--pink);border-radius:22px;background:var(--cream);color:var(--ink);padding:18px 16px;width:min(94vw,460px);max-height:92dvh;text-align:center;overflow:auto}.dlg::backdrop{background:#061f18d9}.dlg h2{font:400 clamp(27px,8vw,36px)/1.05 Limelight,Georgia,serif}.dlg p{margin-top:8px;line-height:1.25}
+.dlg button{min-height:46px;border-radius:12px;padding:5px 20px 0;box-shadow:inset 0 0 0 2px var(--ink)}.dlg .main{background:var(--pink);box-shadow:none}.dlg .two,.tabs{display:flex;gap:8px;justify-content:center;margin-top:14px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+#rows{list-style:none;padding:0;margin-top:12px;display:grid;gap:5px;text-align:left}#rows li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;background:#fff;border-radius:11px;padding:8px 12px 5px 8px;line-height:1.1}#rows li.me{background:#ffe08a}
+#rows i{font:400 21px/1 Limelight,Georgia,serif;text-align:center}#rows strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rows small{display:flex;flex-wrap:wrap;column-gap:7px;font-size:14px;color:#6b4a58}#rows small span{white-space:nowrap}@media(max-width:380px){#lb{font-size:15px;padding-inline:12px}}#rows em{font:400 22px/1 Limelight,Georgia,serif;color:#b3225a}
+.rule{font-size:15px;color:#6b4a58;margin-bottom:13px}#rl{display:grid;gap:6px;margin-top:13px}#rl[hidden]{display:none}#rname{font:700 18px Josefin,system-ui,sans-serif;padding:11px 12px 8px;border:2px solid var(--ink);border-radius:11px;background:#fff;color:var(--ink);text-align:center}#rnote{font-size:15px}#rerr{color:#b3122e;min-height:1.2em}
+#games{width:100%;flex:1;display:grid;gap:12px;grid-template-rows:repeat(3,clamp(104px,(100dvh - 435px)/3,190px));align-content:center;list-style:none;padding:0}
 #games li{display:grid}
 .g{display:grid;grid-template-columns:36% 1fr;border-radius:20px;overflow:hidden;background:var(--k);color:var(--t);text-align:left;box-shadow:0 0 0 4px var(--cream),0 8px 0 4px #061f18;transition:transform .15s}
 .g:hover{transform:translateY(-4px)}.g:active{transform:translateY(4px)}
@@ -39,9 +45,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .lids{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:lid 4.6s infinite}@keyframes lid{0%,95%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}.tail{transform-origin:86px 104px;animation:sway 1.6s ease-in-out infinite alternate}
 .blink{animation:chase 1.4s infinite}.snow{animation:snow 5s linear infinite}@keyframes snow{to{transform:translateY(150px)}}
 @media(min-width:760px){.room{gap:26px;padding-top:30px}#sign h1 span{display:inline}#sign h1{font-size:min(7.4vw,72px)}#sign{width:auto;padding-inline:44px}
-#games{grid-template:minmax(320px,430px)/repeat(3,1fr);gap:26px}.g{grid-template:1fr auto/1fr;border-radius:120px 120px 20px 20px}.txt{padding:16px 18px 16px;justify-items:center;text-align:center;align-content:start;min-height:158px}}
-@media(max-width:759px) and (max-height:660px){.txt span{display:none}}
-@media(max-width:759px){.room{gap:10px;padding-top:12px}#sign{padding:20px 20px 14px}#sign h1{font-size:min(8vw,34px)}#games{grid-template-rows:repeat(3,clamp(100px,(100dvh - 296px)/3,190px))}#sign h1 span{display:inline}#floor{padding-block:8px 6px}}
+#games{grid-template:clamp(320px,calc(100dvh - 412px),430px)/repeat(3,1fr);gap:26px}
+@media(min-width:760px) and (max-height:900px){.room{gap:14px;padding-top:14px}#sign{padding-block:16px 12px}#sign h1{font-size:min(5.4vw,54px)}#games{grid-template-rows:clamp(300px,calc(100dvh - 330px),430px)}}.g{grid-template:1fr auto/1fr;border-radius:120px 120px 20px 20px}.txt{padding:16px 18px 16px;justify-items:center;text-align:center;align-content:start;min-height:158px}}
+@media(max-width:759px) and (max-height:660px){.txt span{display:none}#lb:not([hidden])+#fine{display:none}}
+@media(max-width:759px){.room{gap:10px;padding-top:12px}#sign{padding:20px 20px 14px}#sign h1{font-size:min(8vw,34px)}#games{grid-template-rows:repeat(3,clamp(100px,(100dvh - 318px)/3,190px))}#sign h1 span{display:inline}#floor{padding-block:8px 6px}}
 </style>
 <div id="lobby"><div class="room">
 <header id="sign"><div id="bulbs" aria-hidden="true"></div><h1><span>Dandito’s</span> <span>Casino</span></h1><p id="paid" aria-live="polite">Pick a game</p></header>
@@ -51,7 +58,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <li><button class="g" data-g="isles" style="--k:#ff8a4c;--t:#2f1016;--b:#17818a"><div class="pic"><svg viewBox="0 0 160 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="-60" y="-60" width="280" height="190" fill="#ffc27a"/><circle cx="80" cy="60" r="46" fill="#fff0b8"/><path d="M-60 118H220V170H-60Z" fill="#17818a"/><ellipse cx="80" cy="128" rx="68" ry="10" fill="#ffe2ae"/><g class="sway"><path d="M80 38Q66 22 58 6M80 38Q82 18 80 2M80 38Q94 24 104 8" stroke="#ff5a2e" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M26 128Q52 104 62 40 80 32 98 40 108 104 134 128Z" fill="#8569b8" stroke="#4b3480" stroke-width="4" stroke-linejoin="round"/><path d="M61 42q19 8 38 0l1 10q-3 14-8 6-4-8-8 4-1 16-7 14-5-2-4-14-3-9-7-1-6 6-6-8Z" fill="#ffe23d"/><circle cx="66" cy="88" r="10" fill="#fff"/><circle cx="96" cy="88" r="10" fill="#fff"/><circle cx="68" cy="87" r="5"/><circle cx="94" cy="87" r="5"/><path d="M66 104q15 18 30 0Z" fill="#24110f"/></g></svg></div><div class="txt"><b>Rumble Isles</b><span>Feed three sleepy volcanoes until they erupt</span><em data-b="isles">Play</em></div></button></li>
 <li><button class="g" data-g="cat" style="--k:#fff4dc;--t:#b81d32;--b:#a6dfc8"><div class="pic" id="cpic"></div><div class="txt"><b>Counter Crimes</b><span>Eevee is loose in the kitchen</span><em data-b="cat">Play</em></div></button></li>
 </ul>
-<footer id="floor">Play money only. One balance for every game, until you close the casino.</footer>
+<footer id="floor"><button id="lb" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2v2a4 4 0 0 0 5 4M18 5h4v2a4 4 0 0 1-5 4M12 15v4M7 21h10v-2H7Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span>Leaderboard</span><b id="lbtop"></b></button><span id="fine">Play money only. One balance for every game, until you close the casino.</span></footer>
 </div></div>
 <style>
 #play{position:fixed;inset:0;display:none;grid-template-rows:44px 1fr;background:var(--ink)}#play.on{display:grid}
@@ -66,6 +73,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #reel{display:flex;gap:8px}#reel u{width:44px;height:54px;border-radius:9px;background:var(--cream);color:#b81d32;font:400 38px/58px Limelight,Georgia,serif;text-decoration:none;animation:hop .5s infinite alternate}#reel u:nth-child(2){animation-delay:-.17s}#reel u:nth-child(3){animation-delay:-.34s}@keyframes hop{to{transform:translateY(-10px)}}
 </style>
 <dialog id="cage"><form id="cform"><h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal"></label><p id="err" role="alert"></p><div><button>Deposit</button><button type="button" id="cno">Cancel</button></div></form></dialog>
+<dialog id="board" class="dlg"><h2>Leaderboard</h2><p>Biggest gain on a buy-in, from deposit to Collect.</p><div class="tabs"><button data-t="all" aria-pressed="true">All time</button><button data-t="week" aria-pressed="false">Last 7 days</button></div><ol id="rows"></ol><p id="bmsg" role="status"></p><p class="rule">To qualify: buy in for $20 or more, play 25 spins, then Collect while you’re ahead. Every deposit counts toward your buy-in.</p><button id="bno" class="main">Close</button></dialog>
+<dialog id="result" class="dlg"><form id="rform"><h2 id="rh"></h2><p id="rp"></p><label id="rl">Name for the leaderboard<input id="rname" maxlength="16" autocomplete="nickname" required></label><p id="rnote">Everyone can see this, so use a nickname.</p><p id="rerr" role="alert"></p><div class="two"><button id="rpost" class="main">Post it</button><button type="button" id="rno">Not now</button></div></form></dialog>
 <div id="play"><nav><button id="back"><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Lobby</button><span id="name"></span></nav><div id="frames"></div></div>
 <div id="curtain" aria-live="polite"><i></i><i></i><div><b></b><span id="reel" aria-hidden="true"><u>7</u><u>7</u><u>7</u></span><span id="cmsg"></span></div></div>
 <script src="cat/art.js"></script>
@@ -74,7 +83,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const GAMES={jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes'},frames={},ready={},seen={}; // seen: the balance each game last reported
 // Messages are matched by window, not by address: some viewers give every frame a blank address.
-let wallet=0;const cash=c=>'$'+(c/100).toFixed(2);
+let wallet=0,run={buy:0,spins:0,ok:true};const busyIn={},pay=()=>{if(!wallet&&!Object.values(busyIn).some(Boolean))run={buy:0,spins:0,ok:true}};
+const cash=c=>'$'+(c/100).toFixed(2);
 let now=null,moving=false;
 // Marquee bulbs sit evenly around the sign's edge
 function bulbs(){const w=$('sign').offsetWidth,h=$('sign').offsetHeight,q=11,nx=Math.round((w-22)/26),ny=Math.round((h-22)/26);let s='',n=0;const p=(x,y)=>s+=`<i style="left:${x}px;top:${y}px;--n:${n++%3}"></i>`;
@@ -86,12 +96,17 @@ function eevee(){let coat='';PHOTO='';REAL=true;EEVEE='cat/eevee.webp';try{coat=
  $('cpic').innerHTML=`<svg viewBox="0 0 160 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-60 20H220M-60 60H220M-60 100H220M0-60V130M40-60V130M80-60V130M120-60V130M160-60V130" stroke="#7fc9ac" stroke-width="2.5"/><rect x="-60" y="130" width="280" height="9" fill="#fff4dc"/><rect x="-60" y="139" width="280" height="40" fill="#d3263a"/><svg x="14" y="16" width="118" height="118" overflow="visible">${catSit()}</svg><svg x="118" y="76" width="42" height="56" overflow="visible">${ITEM.vase}</svg></svg>`}
 eevee();
 const tags=()=>{$('wal').textContent=cash(wallet);$('wout').disabled=!wallet};
-addEventListener('message',e=>{for(const k in frames)if(e.source===frames[k].contentWindow&&Number.isFinite(e.data?.balance)){const d=e.data.balance-(seen[k]||0);seen[k]=e.data.balance;if(!d)continue;wallet+=d;tags();
+addEventListener('message',e=>{for(const k in frames)if(e.source===frames[k].contentWindow&&Number.isFinite(e.data?.balance)){busyIn[k]=!!e.data.busy;const d=e.data.balance-(seen[k]||0);seen[k]=e.data.balance;if(!d)continue;if(d>0&&!run.buy)run.buy=d; // a late win after cashing out starts the next run
+ wallet+=d;tags();
  // a game you left mid-spin can still pay: pass it on to the one you are playing now
  if(now&&k!=now&&ready[now])give(now,d)}});
+addEventListener('message',e=>{const m=e.data;if(!m?.ev||!Object.values(frames).some(f=>f.contentWindow===e.source))return;const n=Number.isFinite(m.n)?m.n:0;
+ if(m.ev=='deposit'){pay();run.buy+=n}if(m.ev=='spin')run.spins++;if(m.ev=='admin')run.ok=false;if(m.ev=='cash')endRun(n,900)});
 const tell=(k,m)=>{try{frames[k].contentWindow.postMessage(m,'*')}catch{}};
 // Send a game money. It is counted as already reported, so the game's reply changes nothing.
 const give=(k,d)=>{if(d){seen[k]=(seen[k]||0)+d;tell(k,{add:d})}},sync=k=>give(k,wallet-(seen[k]||0));
+function endRun(out,wait){const r=run;run={buy:0,spins:0,ok:true};if(r.buy)setTimeout(()=>window.showResult?.({...r,out}),wait)}
+window.backToGame=()=>{if(now)frames[now].focus()};
 async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b').textContent=title;$('cmsg').textContent=msg;$('curtain').classList.add('shut');await wait(520);await work();$('curtain').classList.remove('shut');moving=false}
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?'Warming up the machine':'Welcome back',async()=>{
@@ -103,11 +118,16 @@ async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
  await curtain('Dandito’s','Back to the lobby',async()=>{frames[k].classList.remove('on');$('play').classList.remove('on');$('lobby').classList.remove('off');now=null;eevee();tags();await wait(350)});
  document.querySelector(`[data-g="${k}"]`).focus({preventScroll:true})}
 document.querySelectorAll('.g').forEach(b=>b.onclick=()=>enter(b.dataset.g));$('back').onclick=leave;
+// If the keyboard is still pointed at the lobby while a game is open, hand it (and this key press) to the game
+addEventListener('keydown',e=>{if(!now||moving||document.querySelector('dialog[open]')||(e.code!='Space'&&e.key!='Enter'))return;if(document.activeElement==$('back')&&$('back').matches(':focus-visible'))return;e.preventDefault();if(e.repeat)return;frames[now].focus();tell(now,'lobby-key')});
+$('play').addEventListener('pointerup',()=>now&&!moving&&setTimeout(()=>now&&!moving&&frames[now].focus(),0));
 // The cashier: one wallet for all three games
 $('wdep').onclick=()=>{$('cage').showModal();$('amt').value='';$('err').textContent=''};$('cno').onclick=()=>$('cage').close();
-$('cform').onsubmit=e=>{e.preventDefault();const c=Math.round($('amt').value*100);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}wallet+=c;tags();$('cage').close();$('wal').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:350})};
-$('wout').onclick=()=>{$('paid').textContent=`Cashed out ${cash(wallet)}`;wallet=0;tags();setTimeout(()=>$('paid').textContent='Pick a game',3500)};tags();
+$('cform').onsubmit=e=>{e.preventDefault();const c=Math.round($('amt').value*100);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}pay();run.buy+=c;wallet+=c;tags();$('cage').close();$('wal').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:350})};
+$('wout').onclick=()=>{endRun(wallet,0);$('paid').textContent=`Cashed out ${cash(wallet)}`;wallet=0;tags();setTimeout(()=>$('paid').textContent='Pick a game',3500)};tags();
 }
 </script>
+<script src="leaderboard.js"></script>
+<script src="board.js"></script>
 </body>
 </html>

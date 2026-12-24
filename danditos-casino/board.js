@@ -1,0 +1,38 @@
+/* The shared leaderboard. Scores live in a Supabase table (see leaderboard-setup.sql).
+   With no settings in leaderboard.js the button stays hidden and the casino plays as normal. */
+{
+const $=id=>document.getElementById(id),cfg=window.LEADERBOARD||{},url=String(cfg.url||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,''),key=String(cfg.key||'').trim();
+const MIN_BUY=2000,MIN_SPINS=25,money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const pct=g=>(g>=100?Math.round(g).toLocaleString('en-US'):(Math.round(g*10)/10).toString())+'%';
+const secret=key.startsWith('sb_secret_')||(()=>{try{return JSON.parse(atob(key.split('.')[1])).role=='service_role'}catch{return false}})();
+const on=/^https?:\/\//.test(url)&&key&&!secret;let mine=null,tab='all',ask=0;
+if(secret)console.error('leaderboard.js holds a SECRET key. Remove it, make a new one in Supabase, and use the publishable key.');
+async function call(path,opt={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch(url+'/rest/v1/'+path,{...opt,signal:c.signal,headers:{apikey:key,'Content-Type':'application/json',...opt.headers}});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,200));return opt.method=='POST'?null:await r.json()}finally{clearTimeout(t)}}
+// best run per name, so one person can't fill the board
+const best=rows=>{const seen=new Set();return rows.filter(r=>{const k=String(r.name).trim().toLowerCase();return seen.has(k)?false:seen.add(k)})};
+const top=since=>call('scores?select=id,name,buy_in,cash_out,spins,gain,created_at&order=gain.desc,created_at.asc&limit=200'+(since?'&created_at=gte.'+encodeURIComponent(since):'')).then(best);
+async function load(){const n=++ask;$('rows').replaceChildren();$('bmsg').textContent='Loading scores...';
+ try{const rows=(await top(tab=='week'?new Date(Date.now()-6048e5).toISOString():'')).slice(0,20);if(n!=ask)return;$('bmsg').textContent=rows.length?'':tab=='week'?'No scores in the last 7 days. Go take the top spot.':'No scores yet. Be the first.';
+  rows.forEach((r,i)=>{const li=document.createElement('li'),add=(p,t,x)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};add(li,'i',i+1);const d=add(li,'div','');add(d,'strong',r.name);const m=add(d,'small','');add(m,'span',`${money(r.buy_in)} to ${money(r.cash_out)}`);add(m,'span',new Date(r.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}));add(li,'em','+'+pct(+r.gain));
+   if(mine&&r.name==mine.name&&r.buy_in==mine.buy_in&&r.cash_out==mine.cash_out)li.className='me';$('rows').append(li)})}
+ catch(e){if(n!=ask)return;console.warn('Leaderboard:',e);$('bmsg').textContent='The leaderboard isn’t answering right now. Try again in a minute.'}}
+const tabs=[...document.querySelectorAll('.tabs button')],pickTab=t=>{tab=t;tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));load()};
+const openBoard=()=>{$('board').showModal();$('board').scrollTop=0;pickTab(tab)};
+async function teaser(){try{const[r]=await top('');$('lbtop').textContent=r?`${r.name} +${pct(+r.gain)}`:''}catch{}}
+tabs.forEach(b=>b.onclick=()=>pickTab(b.dataset.t));$('lb').onclick=openBoard;$('bno').onclick=()=>$('board').close();
+for(const id of['board','result'])$(id).addEventListener('close',()=>window.backToGame?.());
+let run=null;
+window.showResult=r=>{
+ if(!on||!r.ok||r.out<=r.buy)return;run=r;const g=(r.out-r.buy)/r.buy*100,why=r.buy<MIN_BUY?`The leaderboard starts at a ${money(MIN_BUY)} buy-in, and yours was ${money(r.buy)}.`:r.spins<MIN_SPINS?`The leaderboard needs ${MIN_SPINS} spins, and you played ${r.spins}.`:'';
+ $('rh').textContent=`You’re up ${pct(g)}!`;$('rp').textContent=`${money(r.buy)} in, ${money(r.out)} out, ${r.spins} spin${r.spins==1?'':'s'}.`+(why?' '+why:'');
+ for(const id of['rl','rnote','rpost'])$(id).hidden=!!why;$('rpost').style.display=why?'none':'';$('rno').textContent=why?'OK':'Not now';$('rname').required=!why;$('rerr').textContent='';$('rpost').disabled=false;$('rpost').textContent='Post it';
+ try{$('rname').value=localStorage.getItem('dc-name')||''}catch{}
+ if(!$('result').open)$('result').showModal();(why?$('rno'):$('rname')).focus()};
+$('rno').onclick=()=>$('result').close();
+$('rform').onsubmit=async e=>{e.preventDefault();if($('rpost').disabled||!run)return;const name=$('rname').value.replace(/\s+/g,' ').trim().slice(0,16);if(!name){$('rerr').textContent='Add a name first.';return}
+ $('rpost').disabled=true;$('rpost').textContent='Posting...';$('rerr').textContent='';const row={name,buy_in:run.buy,cash_out:run.out,spins:run.spins};
+ try{await call('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)});try{localStorage.setItem('dc-name',name)}catch{}mine=row;run=null;$('result').close();tab='all';openBoard();teaser()}
+ catch(err){console.warn('Leaderboard:',err);$('rpost').disabled=false;$('rpost').textContent='Try again';$('rerr').textContent='That didn’t post. Check your connection and try again.'}};
+if(on){$('lb').hidden=false;$('fine').textContent='Play money only. One balance for every game.';teaser()}
+}

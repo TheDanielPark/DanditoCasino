@@ -16,8 +16,9 @@ let bal=0,bet=10,busy=false,muted=false,force=null,skippable=false,skip=false,re
 /* ---------- sound ---------- */
 let ac,noiseBuf,seq=0;
 // In Dandito's Casino the lobby frames this page: go quiet while the player is elsewhere, and report the balance.
-const inLobby=parent!==window&&window.name=='dandito-lobby';let away=false;addEventListener('message',e=>{if(!inLobby||e.source!==parent)return;if(e.data=='lobby-hide'){away=true;ac&&ac.suspend()}if(e.data=='lobby-show'){away=false;ac&&ac.resume()}if(Number.isFinite(e.data?.add)){bal+=e.data.add;ui()}});
-const tellLobby=()=>{if(inLobby)parent.postMessage({balance:bal},'*')};
+const inLobby=parent!==window&&window.name=='dandito-lobby';let away=false;addEventListener('message',e=>{if(!inLobby||e.source!==parent)return;if(e.data=='lobby-key')playKey();if(e.data=='lobby-hide'){away=true;ac&&ac.suspend()}if(e.data=='lobby-show'){away=false;ac&&ac.resume()}if(Number.isFinite(e.data?.add)){bal+=e.data.add;ui()}});
+const tellEvent=(ev,n=0)=>{if(inLobby)parent.postMessage({ev,n},'*')}; // deposit, spin, cash: the lobby keeps score
+const tellLobby=()=>{if(inLobby)parent.postMessage({balance:bal,busy},'*')};
 const wake=()=>{try{ac||=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume()}catch{}};
 ['touchend','click','keydown'].forEach(e=>addEventListener(e,wake,true));
 function tone(f,t=0,d=.15,type='triangle',vol=.1,to){
@@ -99,9 +100,9 @@ const show=()=>g.forEach((col,r)=>strip(r).innerHTML=col.map(cellHTML).join(''))
 function ui(){
  tellLobby();
  for(const k in JP)$('j-'+k).textContent=short(JP[k]*bet);
- {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=den+'¢';$('den').setAttribute('aria-label',`Denomination ${den} cents. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
+ {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=den+'¢';$('den').setAttribute('aria-label',`Denomination ${den} cents. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready||document.body.classList.contains('bonus')?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
  $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');
- $('cash').disabled=busy||!bal;$('dep').disabled=busy;$('spin').disabled=!skippable&&!ready&&(busy||bal<bet);
+ $('cash').disabled=busy||!bal;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!skippable&&!ready&&(busy||bal<bet);
 }
 const say=t=>$('msg').textContent=t;
 const live=new Set(),anim=(el,k,o)=>{const a=el.animate(k,o);live.add(a);a.finished.catch(()=>{}).then(()=>live.delete(a));if(skip)a.finish();return a.finished.catch(()=>{})};
@@ -112,7 +113,7 @@ async function count(el,from,to,D,pre=''){const t0=performance.now();for(;;){con
 
 /* ---------- a spin ---------- */
 async function spin(){
- if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;$('info').textContent='';say('');ui();
+ if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');$('info').textContent='';say('');ui();
  document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));
  const d=deal(force||{});force=null;const old=g;g=d.g;
  if(d.tremor){say('Tremor! Gems are falling');snd.rumble(1.3);shake(7,1300);vols.forEach(v=>{v.classList.add('peek');setTimeout(()=>v.classList.remove('peek'),1500)})}
@@ -250,10 +251,29 @@ $('den').onclick=()=>{if(busy)return;
 $('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){cred=b;bet=cred*den;ui();document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show()}};
 const press=()=>{if(ready){const r=ready;ready=null;r()}else if(skippable)hurry();else spin()};
 $('spin').onclick=press;
-addEventListener('keydown',e=>{if(e.code=='Space'&&$('over').style.display!='grid'&&!e.repeat){e.preventDefault();document.activeElement?.blur();if(!$('spin').disabled)press()}if(e.key=='Escape'&&$('no'))close()});
-$('cash').onclick=()=>{if(busy||!bal)return;const a=bal;bal=0;ui();snd.cash();coins(50);popup(`<h2>Cashed out</h2><div class="big">${money(a)}</div>`,'Done')};
+/* Space and Enter play the game whatever was clicked last. The Spin button never keeps focus, because a browser
+   can swallow keys sent to a focused button once it is switched off (as it is during bonuses). */
+const isUp=id=>$(id)&&!['','none'].includes($(id).style.display);
+function playKey(){
+ if(isUp('over')){$('ok')?.click();return}   // a win or bonus card
+ if(isUp('wheelr')){$('go').click();return}  // the prize wheel
+ if(isUp('heist'))return;                    // the heist is played by picking items
+ if(!$('spin').disabled)press();
+}
+$('spin').addEventListener('focus',()=>{if(!$('spin').matches(':focus-visible'))$('spin').blur()});
+addEventListener('keydown',e=>{
+ if(e.key=='Escape'&&isUp('over')&&$('no'))close();
+ if(e.code!='Space'&&e.key!='Enter')return;
+ const a=document.activeElement,box=['over','wheelr','heist'].find(isUp);
+ if(a&&a.matches('input,select,textarea'))return;
+ // inside an open card the chosen button works as usual; on the table, so does one reached with Tab
+ if(a&&a.matches('button,a')&&a!=$('spin')&&!a.disabled&&(box?$(box).contains(a):a.matches(':focus-visible')&&tabbed)){if(e.repeat)e.preventDefault();return}
+ e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();playKey();
+});
+let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},true);addEventListener('pointerdown',()=>tabbed=false,true);
+$('cash').onclick=()=>{if(busy||!bal)return;const a=bal;tellEvent('cash',a);bal=0;ui();snd.cash();coins(50);popup(`<h2>Cashed out</h2><div class="big">${money(a)}</div>`,'Done')};
 $('dep').onclick=()=>{if(busy)return;$('over').innerHTML='<div class="card"><h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div></div>';$('over').style.display='grid';
- const put=()=>{const c=Math.round($('amt').value/DENOM);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;close();ui();say('Good luck!');snd.win(3)};
+ const put=()=>{const c=Math.round($('amt').value/DENOM);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;tellEvent('deposit',c);close();ui();say('Good luck!');snd.win(3)};
  $('put').onclick=put;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')put()};$('amt').focus()};
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
 $('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more symbols on neighbouring reels from the left, in any row: 243 ways. A gecko in a win climbs to fill its whole reel with wilds.</p><p class="l">Gems feed the volcano of their colour. Any gem can wake it, and a waking volcano can set off the others.</p>${VOL.map((v,k)=>`<div class="pw">${gemIcon(k)}<div><b>${v.n}: ${v.p.toLowerCase()}</b><br>${v.d}</div></div>`).join('')}<p class="l">In the bonus, a full reel bursts and climbs the ladder. Bursts for each jackpot: Mini 2, Minor 3, Major 5, Maxi 7, Grand 9.</p><b>Prize per way, × bet (3, 4, 5 reels)</b><div class="pay">${Object.entries(SYM).filter(x=>x[1].pay).map(([k,x])=>art({s:k})+x.pay.map(p=>`<span>${p}×</span>`).join('')).join('')}</div><p>Built to pay back about 95% over time. A volcano's size is just for show and doesn't change its odds. Play money only.</p>`,'Got it');

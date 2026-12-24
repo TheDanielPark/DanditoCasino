@@ -32,8 +32,9 @@ function play(notes,b){stopMusic();const deck=notes==DECK,bass=deck?[131,196,131
 
 /* ---------- lobby link: one wallet for the whole casino ---------- */
 const inLobby=parent!==window&&window.name=='dandito-lobby';
-addEventListener('message',e=>{if(!inLobby||e.source!==parent)return;const m=e.data;if(m=='lobby-hide'){away=true;ac&&ac.suspend()}if(m=='lobby-show'){away=false;ac&&ac.resume()}if(Number.isFinite(m?.add)){bal+=m.add;ui()}});
-const tellLobby=()=>{if(inLobby)parent.postMessage({balance:bal},'*')};
+addEventListener('message',e=>{if(!inLobby||e.source!==parent)return;const m=e.data;if(m=='lobby-key')playKey();if(m=='lobby-hide'){away=true;ac&&ac.suspend()}if(m=='lobby-show'){away=false;ac&&ac.resume()}if(Number.isFinite(m?.add)){bal+=m.add;ui()}});
+const tellEvent=(ev,n=0)=>{if(inLobby)parent.postMessage({ev,n},'*')}; // deposit, spin, cash: the lobby keeps score
+const tellLobby=()=>{if(inLobby)parent.postMessage({balance:bal,busy},'*')};
 
 /* ---------- snow, sparks and coins ---------- */
 const cv=$('fx'),cx=cv.getContext('2d'),bv=$('bg'),bx=bv.getContext('2d');let P=[],W,H,run=false,wind=0,gust=0;
@@ -94,9 +95,9 @@ const cabWatch=new ResizeObserver(marquee);cabWatch.observe($('cab'));
 let oldM={};
 function ui(){tellLobby();
  for(const k of ORDER)$('j'+k).innerHTML=`<b>${cap(k)}</b><span>${short(JP[k]*bet)}</span>${meters?`<div class="meter">${Array.from({length:NEED[k]},(_,i)=>`<i class="${i<meters[k]?'on':''} ${i<meters[k]&&i>=(oldM[k]||0)?'new':''}"></i>`).join('')}</div>`:''}`;oldM=meters?{...meters}:{};
- {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=den+'¢';$('den').setAttribute('aria-label',`Denomination ${den} cents. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
+ {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=den+'¢';$('den').setAttribute('aria-label',`Denomination ${den} cents. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready||document.body.classList.contains('night')?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
  $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');
- $('cash').disabled=busy||bal<=0;$('dep').disabled=busy;$('spin').disabled=!skippable&&!ready&&(busy||bal<bet)}
+ $('cash').disabled=busy||bal<=0;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!skippable&&!ready&&(busy||bal<bet)}
 const award=c=>{bal+=c;ui()},say=t=>$('msg').textContent=t;
 const moves=new Set(),anim=(el,k,o)=>{const a=el.animate(k,o);moves.add(a);const f=a.finished.catch(()=>{}).then(()=>moves.delete(a));if(skip)a.finish();return f};
 const pause=ms=>new Promise(r=>{if(skip)return r();const t=setTimeout(r,ms);hurry=()=>{skip=true;clearTimeout(t);hush();moves.forEach(a=>a.finish());r()}});
@@ -114,7 +115,7 @@ function drawLines(won){const n=won.map(([L,k],j)=>{const p=[...L].slice(0,k).ma
  $('b0').insertAdjacentHTML('beforeend',`<svg class="lines" viewBox="0 0 500 300" preserveAspectRatio="none">${n}</svg>`);const g=$('b0').querySelector('.lines');[...g.children].forEach((e,i)=>e.animate([{strokeDashoffset:100},{strokeDashoffset:0}],{duration:420,delay:(i>>1)*70,fill:'backwards',easing:'ease-out'}));g.animate([{opacity:1},{opacity:1,offset:.75},{opacity:0}],{duration:2300,fill:'forwards'}).finished.then(()=>g.remove(),()=>{})}
 const clearWins=()=>{$('b0').classList.remove('lit');document.querySelectorAll('.win').forEach(e=>e.classList.remove('win'));document.querySelectorAll('.lines').forEach(e=>e.remove())};
 async function spin(){
- if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;clearWins();$('won').textContent='';say('');ui();$('cab').classList.add('fast');
+ if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');clearWins();$('won').textContent='';say('');ui();$('cab').classList.add('fast');
  const g=last=[0,1,2,3,4].map(makeReel);
  const strips=r=>g[r]=g[r].map(c=>c.s=='B'?{s:pick(keys(r).map(k=>[k,S[k].w]),1)[0]}:c),cats=[0,1,2,3,4].filter(r=>g[r].some(c=>c.s=='B'));
  const feat=force[0]=='h'&&force.length>1?force.slice(1).replace('-',''):undefined,to=force=='mw'?'HM':null;
@@ -184,8 +185,9 @@ async function holdSpin(g){
  while((act=B.filter(h=>h.left&&gaps(h)).sort((x,y)=>y.el-x.el)).length){ // top board resolves first
   const empty=Math.min(...act.map(h=>h.c.filter(c=>!c||c.blank).length)),tempo=empty<=3?.17:.28;
   if(!song||tempo!=beat)play(DECK,beat=tempo);$('cab').classList.toggle('fast',empty<=3);
+  document.querySelectorAll('.whirl,.tease,.need').forEach(e=>e.classList.remove('whirl','tease','need')); // nothing may still be falling while we wait
   say('Press Respin');label();await new Promise(r=>{ready=r;ui()});
-  act.forEach(h=>{h.left--;h.hit=false;h.resolving=true});say(act.every(h=>!h.left)?'Last spin!':'');label();skip=false;skippable=true;ui();
+  act.forEach(h=>{h.left--;h.hit=false;h.resolving=true});say(act.every(h=>!h.left)?'Last spin!':'Ornaments falling...');label();skip=false;skippable=true;ui();
   if(act.some(h=>h.c.some(c=>c&&c.blank))){act.forEach(h=>h.c.forEach((c,i)=>{if(!c||!c.blank)return;const e=cellB(h.el,i),[x,y]=mid(e);burst(x,y,12,['#fff','#c9dcff'],4);e.firstElementChild.animate([{opacity:1},{opacity:0,transform:'scale(.2)'}],{duration:260,fill:'forwards'})}));await pause(270);act.forEach(clearBlanks)}
   const fx=act.map(h=>({h,was:h.c.map(c=>c&&c.t=='I'&&!c.blank?c.v:null)}));act.forEach(ignite);if(fx.some(o=>o.was.some(v=>v!=null))){lock();await igniteFx(fx);unlock()}all();ui();
   const moving=new Set();act.forEach(h=>h.c.forEach((c,i)=>{if(!c){moving.add(h.el*5+(i/3|0));cellB(h.el,i).classList.add('whirl')}}));whoosh(.6);
@@ -236,10 +238,29 @@ $('den').onclick=()=>{if(busy)return;
  $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();clearWins();show();ui();say(bal<bet?'Deposit or pick a smaller bet':`Playing ${den}¢ coins`)})};
 $('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){cred=b;bet=cred*den;clearWins();ui();show()}};
 const press=()=>{if(ready){const r=ready;ready=null;r()}else skippable?hurry():spin()};$('spin').onclick=press;
-addEventListener('keydown',e=>{if(e.code=='Space'&&$('over').style.display!='grid'&&$('wheelr').style.display!='grid'&&!e.repeat){e.preventDefault();document.activeElement?.blur();if(!$('spin').disabled)press()}if(e.key=='Escape'&&$('no'))close()});
-$('cash').onclick=()=>{if(busy||bal<=0)return;const a=bal;bal=0;ui();for(let i=0;i<24;i++)tone(2200+rnd(1800),i*.05,.1,'triangle',.07);coins(60);popup(`<h2>Cashed out</h2><div class="huge">${money(a)}</div>`,'Done')};
+/* Space and Enter play the game whatever was clicked last. The Spin button never keeps focus, because a browser
+   can swallow keys sent to a focused button once it is switched off (as it is during bonuses). */
+const isUp=id=>$(id)&&!['','none'].includes($(id).style.display);
+function playKey(){
+ if(isUp('over')){$('ok')?.click();return}   // a win or bonus card
+ if(isUp('wheelr')){$('go').click();return}  // the prize wheel
+ if(isUp('heist'))return;                    // the heist is played by picking items
+ if(!$('spin').disabled)press();
+}
+$('spin').addEventListener('focus',()=>{if(!$('spin').matches(':focus-visible'))$('spin').blur()});
+addEventListener('keydown',e=>{
+ if(e.key=='Escape'&&isUp('over')&&$('no'))close();
+ if(e.code!='Space'&&e.key!='Enter')return;
+ const a=document.activeElement,box=['over','wheelr','heist'].find(isUp);
+ if(a&&a.matches('input,select,textarea'))return;
+ // inside an open card the chosen button works as usual; on the table, so does one reached with Tab
+ if(a&&a.matches('button,a')&&a!=$('spin')&&!a.disabled&&(box?$(box).contains(a):a.matches(':focus-visible')&&tabbed)){if(e.repeat)e.preventDefault();return}
+ e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();playKey();
+});
+let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},true);addEventListener('pointerdown',()=>tabbed=false,true);
+$('cash').onclick=()=>{if(busy||bal<=0)return;const a=bal;tellEvent('cash',a);bal=0;ui();for(let i=0;i<24;i++)tone(2200+rnd(1800),i*.05,.1,'triangle',.07);coins(60);popup(`<h2>Cashed out</h2><div class="huge">${money(a)}</div>`,'Done')};
 $('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
- const put=()=>{const c=Math.round($('amt').value/DENOM);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;close();ui();say('Good luck!');[784,1047,1319].forEach((f,i)=>bell(f,i*.09))};$('put').onclick=put;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')put()};$('amt').focus()};
+ const put=()=>{const c=Math.round($('amt').value/DENOM);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;tellEvent('deposit',c);close();ui();say('Good luck!');[784,1047,1319].forEach((f,i)=>bell(f,i*.09))};$('put').onclick=put;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')put()};$('amt').focus()};
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
 $('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more from the left on any of 25 lines. Sydney is wild on the middle three reels.</p><p class="l"><b>Eevee’s Wheel:</b> 3 Eevees spin it. 4 double the prizes and 5 triple them.</p><p class="l"><b>Hold &amp; Spin:</b> 6 or more ornaments lock in place. Colored ones turn on features:</p>${['I','M','L'].map(ftRow).join('')}<h2 style="font-size:23px">Pays per line, × bet</h2><div class="ptab"><span></span><b>3</b><b>4</b><b>5</b>${Object.keys(S).filter(k=>S[k].pay).map(k=>symbol(k)+S[k].pay.map(p=>`<span>${(p*M.K/25).toFixed(2)}</span>`).join('')).join('')}</div><p>Pays back about 95% over time. Play money only.</p>`,'Got it');
 last=[0,1,2,3,4].map(makeReel);show();ui();

@@ -13,8 +13,9 @@ let bal=0,bet=10,busy=false,muted=false,force=null,skippable=false,skip=false,hu
 /* ---------- sound ---------- */
 let ac,nb,seq=0;
 // In Dandito's Casino the lobby frames this page: go quiet while the player is elsewhere, and report the balance.
-const inLobby=parent!==window&&window.name=='dandito-lobby';let away=false;addEventListener('message',e=>{if(!inLobby||e.source!==parent)return;if(e.data=='lobby-hide'){away=true;ac&&ac.suspend()}if(e.data=='lobby-show'){away=false;ac&&ac.resume()}if(Number.isFinite(e.data?.add)){bal+=e.data.add;ui()}});
-const tellLobby=()=>{if(inLobby)parent.postMessage({balance:bal},'*')};
+const inLobby=parent!==window&&window.name=='dandito-lobby';let away=false;addEventListener('message',e=>{if(!inLobby||e.source!==parent)return;if(e.data=='lobby-key')playKey();if(e.data=='lobby-hide'){away=true;ac&&ac.suspend()}if(e.data=='lobby-show'){away=false;ac&&ac.resume()}if(Number.isFinite(e.data?.add)){bal+=e.data.add;ui()}});
+const tellEvent=(ev,n=0)=>{if(inLobby)parent.postMessage({ev,n},'*')}; // deposit, spin, cash: the lobby keeps score
+const tellLobby=()=>{if(inLobby)parent.postMessage({balance:bal,busy},'*')};
 const wake=()=>{try{ac||=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume()}catch{}};
 ['touchend','click','keydown'].forEach(e=>addEventListener(e,wake,true));
 function tone(f,t=0,d=.15,type='triangle',vol=.1,to){if(muted||away||!ac)return;const o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);v.gain.setValueAtTime(vol,s);v.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(v).connect(ac.destination);o.start(s);o.stop(s+d)}
@@ -95,14 +96,16 @@ async function fall(gone,G,block){
   if(need)grid.offsetHeight;slot.forEach((i,k)=>{T[i]=keep[k];put(T[i],i)})}
  await pause(330);snd.land(3)}
 const CRUMB=['#ff9d86','#58b0f0','#ffc21f','#b8602a','#ec3b2f','#fff'];
+// the win before its multiplier; small ones can be a fraction of a cent, so keep the decimals
+const raw=c=>c<100?+c.toFixed(2)+'¢':money(c);
 let shown=0; // running total on screen, in credits
 async function replay(steps,o={}){
  const block=o.block||new Set();
  for(const s of steps){const hot=new Set(s.cl.flatMap(c=>c.cells));T.forEach((d,i)=>d&&d.classList.toggle('win',hot.has(i)));T.forEach((d,i)=>d&&d.classList.toggle('dim',!hot.has(i)));
   if(o.combo&&s.n*o.combo>1)$('bar').innerHTML=`Combo <b>×${s.n*o.combo}</b>`;
-  let sum=0;for(const c of s.cl){const v=c.pay*c.m*bet;sum+=v;const pts=c.cells.map(at),e=document.createElement('b');e.className='pay';e.textContent=money(v)+(c.m>1&&!o.combo?` ×${c.m}`:'');const g=grid.getBoundingClientRect();
-   e.style.left=Math.max(g.width*.17,Math.min(g.width*.83,pts.reduce((a,p)=>a+p[0],0)/pts.length-g.x))+'px';e.style.top=pts.reduce((a,p)=>a+p[1],0)/pts.length-g.y+'px';grid.append(e);e.animate([{transform:'scale(.3)'},{transform:'scale(1.15)',offset:.2},{transform:'none',offset:.3},{transform:'translateY(-12px)',opacity:1,offset:.8},{transform:'translateY(-26px)',opacity:0}],{duration:skip?1:1150}).finished.then(()=>e.remove(),()=>e.remove())}
-  snd.munch(s.n);if(o.nom)o.nom(s);const from=shown;shown+=sum;count($('info'),from,shown,350,o.pre||'Win ');await pause(560);
+  let sum=0;for(const c of s.cl){const v=c.pay*c.m*bet;sum+=v;const pts=c.cells.map(at),e=document.createElement('b');e.className='pay';if(c.m>1)e.innerHTML=`<small>${raw(c.pay*bet)} × ${c.m}</small>${money(v)}`;else e.textContent=money(v);const g=grid.getBoundingClientRect();
+   e.style.left=Math.max(g.width*.17,Math.min(g.width*.83,pts.reduce((a,p)=>a+p[0],0)/pts.length-g.x))+'px';e.style.top=pts.reduce((a,p)=>a+p[1],0)/pts.length-g.y+'px';grid.append(e);e.animate([{transform:'scale(.3)'},{transform:'scale(1.15)',offset:.2},{transform:'none',offset:.3},{transform:'translateY(-12px)',opacity:1,offset:.8},{transform:'translateY(-26px)',opacity:0}],{duration:skip?1:s.cl.some(c=>c.m>1)?1500:1150}).finished.then(()=>e.remove(),()=>e.remove())}
+  snd.munch(s.n);if(o.nom)o.nom(s);const from=shown;shown+=sum;count($('info'),from,shown,350,o.pre||'Win ');await pause(s.cl.some(c=>c.m>1)?900:560);
   s.gone.forEach(i=>{T[i]?.classList.add('gone');const[a,b]=at(i);if(!skip)burst(a,b,5,[CRUMB[s.cl[0].s],'#fff4dc'],4)});await pause(170);
   T.forEach(d=>d&&d.classList.remove('win','dim'));if(o.marks)drawMarks(s.marks);await fall(s.gone,s.G,block)}
 }
@@ -127,9 +130,9 @@ async function knock(sw,after){
 /* ---------- a spin ---------- */
 function ui(){tellLobby();for(const k in JP)$('j-'+k).textContent=short(JP[k]*bet);{const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=den+'¢';$('den').setAttribute('aria-label',`Denomination ${den} cents. Change it`);$('den').disabled=busy;if(bal>=bet&&$('bar').textContent=='Deposit or pick a smaller bet')$('bar').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Skip':'Spin';
  $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');
- $('cash').disabled=busy||!bal;$('dep').disabled=busy;$('spin').disabled=!skippable&&(busy||bal<bet)}
+ $('cash').disabled=busy||!bal;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!skippable&&(busy||bal<bet)}
 async function spin(){
- if(busy||bal<bet)return;busy=true;bal-=bet;shown=0;$('info').textContent='';$('bar').className='';$('bar').textContent='';canSkip(true);
+ if(busy||bal<bet)return;busy=true;bal-=bet;tellEvent('spin');shown=0;$('info').textContent='';$('bar').className='';$('bar').textContent='';canSkip(true);
  const d=deal(force||{});force=null;
  await dropBoard(d.start,true);
  const early=d.start.filter(s=>s==='T').length>2;if(early)lock();
@@ -157,7 +160,7 @@ async function bonus(d){
   <button class="pick" data-k="heist">${ITEM.vase}<span><b>Counter Heist</b>Shove things off the shelves. The only way to the jackpots.</span></button>`).querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(performance.now()-shown0<600)return;close();r(b.dataset.k)})});
  shown=0;$('info').textContent='';const h=await{zoom,chonk,heist}[kind](extra);music();
  const win=round(Math.max(TUNE.least,h.win)*bet);bal+=win;ui();$('info').textContent='Bonus '+money(win);if(h.win>=10)await bigWin(win);canSkip(false);
- await popup(`<h2>${{zoom:'All zoomed out',chonk:'Time for a nap',heist:h.sweep?'Clean sweep!':'Caught in the act'}[kind]}</h2><p>${{zoom:'Eevee left you',chonk:`${h.eaten} treat${h.eaten==1?'':'s'} eaten. Eevee left you`,heist:h.sweep?'Every shelf cleared, so cash prizes doubled. You got':`${h.shoved} thing${h.shoved==1?'':'s'} shoved. You got away with`}[kind]}</p><div class="huge">${money(win)}</div>`,'Collect');
+ await popup(`<h2>${{zoom:'All zoomed out',chonk:'Time for a nap',heist:h.sweep?'Clean sweep!':'Caught in the act'}[kind]}</h2><p>${{zoom:'Eevee left you',chonk:`${h.eaten} treat${h.eaten==1?'':'s'} eaten. Eevee left you`,heist:h.sweep?'Every shelf cleared, so cash prizes doubled. You got':`${h.shoved} thing${h.shoved==1?'':'s'} shoved. You got away with`}[kind]}</p><div class="huge">${money(win)}</div>${h.win<TUNE.least?`<p>Topped up from ${money(h.win*bet)} to the bonus minimum.</p>`:''}`,'Collect');
  $('runner').style.display='none';grid.querySelectorAll('.mark,.big').forEach(e=>e.remove());cat.style.visibility='';goTo(50);await dropBoard(board('zoom'));$('info').textContent='Won '+money(win);return win}
 const hud=(a,b)=>{$('bar').className='hud';$('bar').innerHTML=`<span>${a}</span><span>${b}</span>`};
 function drawMarks(m,only){m.forEach((n,i)=>{if(only&&!only.includes(i/X|0))return;let e=grid.querySelector(`.mark[data-i="${i}"]`);if(!n)return;if(!e){e=document.createElement('div');e.className='mark';e.dataset.i=i;put(e,i);grid.append(e)}
@@ -211,10 +214,29 @@ $('den').onclick=()=>{if(busy)return;
  $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();$('info').textContent='';ui();((t)=>{$('bar').className='';$('bar').textContent=t})(bal<bet?'Deposit or pick a smaller bet':`Playing ${den}¢ coins`)})};
 $('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){cred=b;bet=cred*den;ui()}};
 const press=()=>skippable?hurry():spin();$('spin').onclick=press;
-addEventListener('keydown',e=>{const shut=$('over').style.display!='grid'&&$('heist').style.display!='block';if(e.code=='Space'&&shut&&!e.repeat){e.preventDefault();document.activeElement?.blur();if(!$('spin').disabled)press()}if(e.key=='Escape'&&$('no'))close()});
-$('cash').onclick=()=>{if(busy||!bal)return;const a=bal;bal=0;ui();snd.cash();coins(50);popup(`<h2>Cashed out</h2><div class="huge">${money(a)}</div>`,'Done')};
+/* Space and Enter play the game whatever was clicked last. The Spin button never keeps focus, because a browser
+   can swallow keys sent to a focused button once it is switched off (as it is during bonuses). */
+const isUp=id=>$(id)&&!['','none'].includes($(id).style.display);
+function playKey(){
+ if(isUp('over')){$('ok')?.click();return}   // a win or bonus card
+ if(isUp('wheelr')){$('go').click();return}  // the prize wheel
+ if(isUp('heist'))return;                    // the heist is played by picking items
+ if(!$('spin').disabled)press();
+}
+$('spin').addEventListener('focus',()=>{if(!$('spin').matches(':focus-visible'))$('spin').blur()});
+addEventListener('keydown',e=>{
+ if(e.key=='Escape'&&isUp('over')&&$('no'))close();
+ if(e.code!='Space'&&e.key!='Enter')return;
+ const a=document.activeElement,box=['over','wheelr','heist'].find(isUp);
+ if(a&&a.matches('input,select,textarea'))return;
+ // inside an open card the chosen button works as usual; on the table, so does one reached with Tab
+ if(a&&a.matches('button,a')&&a!=$('spin')&&!a.disabled&&(box?$(box).contains(a):a.matches(':focus-visible')&&tabbed)){if(e.repeat)e.preventDefault();return}
+ e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();playKey();
+});
+let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},true);addEventListener('pointerdown',()=>tabbed=false,true);
+$('cash').onclick=()=>{if(busy||!bal)return;const a=bal;tellEvent('cash',a);bal=0;ui();snd.cash();coins(50);popup(`<h2>Cashed out</h2><div class="huge">${money(a)}</div>`,'Done')};
 $('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
- const go=()=>{const c=Math.round($('amt').value/DENOM);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;close();ui();$('bar').textContent='Three tins open a bonus';snd.bell(1)};$('put').onclick=go;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')go()};$('amt').focus()};
+ const go=()=>{const c=Math.round($('amt').value/DENOM);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;tellEvent('deposit',c);close();ui();$('bar').textContent='Three tins open a bonus';snd.bell(1)};$('put').onclick=go;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')go()};$('amt').focus()};
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
 const save=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
 function wardrobe(){open(`<h2>Dress up Eevee</h2><div class="coats">${Object.keys(COATS).map(n=>`<button data-n="${n}" class="${n==coat?'on':''}" style="${coatVars(n)}">${n=='The real Eevee'?svg(`<image href="${EEVEE}" width="100" height="92" y="4"/>`):catFace()}${n}</button>`).join('')}</div><label>Or use a different photo:<br><input id="pic" type="file" accept="image/*" style="max-width:100%"></label><p id="err" role="alert">A close-up of the face works best. The photo stays in this browser.</p><div class="side">${PHOTO?'<button id="nop" class="alt">Remove photo</button>':''}<button id="no">Done</button></div>`);
