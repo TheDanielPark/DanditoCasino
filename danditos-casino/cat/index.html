@@ -30,7 +30,7 @@ html.solo #home{position:fixed;z-index:4;inset:0 0 auto;height:40px;display:flex
 </style>
 <a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
 <script>/* On its own page the game links to the casino; inside the casino the lobby bar does that job. */
-{let lobby=false;try{lobby=parent!==window&&parent.location.origin===location.origin}catch{}document.documentElement.classList.toggle('solo',!lobby)}</script>
+{const lobby=parent!==window&&window.name=='dandito-lobby';document.documentElement.classList.toggle('solo',!lobby)}</script>
 <div id="world"><main>
 <style>
 #top,#jps{position:relative;z-index:1}#top{display:flex;align-items:center;gap:10px}
@@ -93,7 +93,7 @@ h1{font-size:clamp(19px,5.5vw,34px);line-height:1;color:var(--red);flex:none}
 #spin{min-height:58px;min-width:148px;font:400 29px/1 Shrikhand;padding-top:4px;background:var(--butter);box-shadow:0 6px 0 #c08a10;border-radius:29px}
 </style>
 <div id="cab"><div id="bar" aria-live="polite">Deposit to start</div><div id="grid"><div id="runner"></div></div></div>
-<div id="mid"><div class="side"><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div><div id="info" class="t"></div><button id="dep">Deposit</button></div>
+<div id="mid"><div class="side"><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button><button id="den">1¢</button></div><div id="info" class="t"></div><button id="dep">Deposit</button></div>
 <div id="deck"><div id="bets"></div><div id="bank"><span>Balance</span><b id="bal" class="t"></b></div></div>
 <div id="row"><div class="side"><button id="cash">Collect</button></div><button id="spin">Spin</button><div class="side" style="justify-content:flex-end"></div></div>
 </main>
@@ -123,6 +123,16 @@ h1{font-size:clamp(19px,5.5vw,34px);line-height:1;color:var(--red);flex:none}
 .ptab{display:grid;grid-template-columns:34px repeat(4,1fr);gap:1px 6px;width:100%;align-items:center}.ptab svg{width:32px;height:32px}
 #bigw{position:fixed;inset:0;z-index:7;display:none;place-content:center;pointer-events:none;background:#3b0f1899}#bigw b,#bigw span{font:400 clamp(36px,11.5vw,82px)/1.08 Shrikhand;color:var(--butter);-webkit-text-stroke:12px var(--deep);paint-order:stroke fill}#bigw span{color:#fff}
 .ghost{position:fixed;z-index:6;pointer-events:none}.ghost svg{width:100%;height:100%;overflow:visible}
+
+/* denomination */
+#den{width:46px;height:44px;min-height:44px;padding:0!important;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff3bd,#ffc83d 58%,#d9940c);color:#5a2c00;box-shadow:inset 0 0 0 3px #fff6,0 4px 0 #a86a00;font-size:16px}
+#mid{grid-template-columns:auto 1fr auto!important;gap:6px}#mid .side{gap:5px}#mid .side button:not(#den){padding:0 9px}
+#bal{font-size:calc(clamp(23px,7.2vw,36px)*var(--fit,1))}
+.dens{display:grid;gap:8px;width:100%}.card .dens button{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:12px;width:100%;min-height:62px;height:auto;padding:6px 12px;text-align:left;background:#fff;color:#2a1a1a;box-shadow:0 3px 0 #0003;font-size:15px;line-height:1.25}.card .dens button.on{background:#ffe28a}
+.dens b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff3bd,#ffc83d 58%,#d9940c);box-shadow:inset 0 0 0 3px #fff6;color:#5a2c00;font-size:18px;font-weight:400}
+.tile .lab{max-width:none}.shelf .res{font-size:clamp(15px,4.4vw,26px)}
+#bets.tight{gap:3px}#bets.tight button{padding:0;font:800 clamp(11.5px,3.25vw,14px)/1 Baloo,system-ui,sans-serif;letter-spacing:-.45px}
+#deck{gap:8px!important}
 </style>
 <div id="heist"><div class="in"><div id="hb"></div><div id="door"><div class="fr"><svg class="sl" viewBox="0 0 48 80" aria-hidden="true"><path d="M8 0h12v62H8zM28 0h12v62H28z" fill="#6c8ed6"/><path d="M4 80V68q0-10 10-10t10 10v12zM24 80V68q0-10 10-10t10 10v12z" fill="#ff8fa8"/></svg><div class="dr"></div></div><h2 id="hs"></h2><span id="hm"></span></div><div class="shelf"></div><div class="shelf"></div><div class="shelf"></div><div id="hcat"></div></div></div>
 </div>

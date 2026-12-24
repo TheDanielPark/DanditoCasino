@@ -89,7 +89,7 @@ body.dual{--c:min((100vw - 38px)/5,84px,(100dvh - 436px)/6)}.dual #scene{flex:0 
 #spin{min-height:58px;min-width:150px;font-size:30px;color:#fff;background:linear-gradient(#ff4b5e,var(--red));box-shadow:0 6px 0 var(--deep),inset 0 2px 0 #ffb0b8;border-radius:22px}#spin:active{box-shadow:0 2px 0 var(--deep)}#spin.go{animation:go .45s infinite alternate}@keyframes go{to{filter:brightness(1.25);transform:scale(1.03)}}
 </style>
 <div id="cab"><div id="lights" aria-hidden="true"></div><div id="msg" aria-live="polite">Deposit to start</div><div class="bl" id="l1"></div><div class="board" id="b1"></div><div class="bl" id="l0"></div><div class="board" id="b0"></div></div>
-<div id="mid"><div class="side"><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div><div id="won" class="t"></div><button id="dep">Deposit</button></div>
+<div id="mid"><div class="side"><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button><button id="den">1¢</button></div><div id="won" class="t"></div><button id="dep">Deposit</button></div>
 <div id="deck"><div id="bets"></div><div id="bank"><span>Balance</span><b id="bal" class="t"></b></div></div>
 <div id="row"><div class="side"><button id="cash">Collect</button></div><button id="spin">Spin</button><div class="side" style="justify-content:flex-end"></div></div>
 </main></div>
@@ -108,6 +108,16 @@ body.dual{--c:min((100vw - 38px)/5,84px,(100dvh - 436px)/6)}.dual #scene{flex:0 
 #bigw{position:fixed;inset:0;z-index:7;display:none;place-content:center;pointer-events:none;background:#0c174599}#bigw b,#bigw span{font:clamp(42px,14vw,96px)/1.05 Lilita;color:var(--gold);-webkit-text-stroke:14px var(--deep);paint-order:stroke fill}#bigw span{color:#fff}
 #wipe{position:fixed;inset:0;z-index:8;pointer-events:none;display:none;background:radial-gradient(circle at 20% 30%,#fff 0 18%,#0000 19%) 0 0/110px 90px,radial-gradient(circle at 70% 60%,#fff 0 24%,#0000 25%) 30px 20px/150px 130px,linear-gradient(90deg,#fff0,#fff 25% 75%,#fff0)}
 .fly{position:fixed;z-index:8;pointer-events:none}.fly .ball{inset:0}
+
+/* denomination */
+#den{width:46px;height:44px;min-height:44px;padding:0!important;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff3bd,#ffc83d 58%,#d9940c);color:#5a2c00;box-shadow:inset 0 0 0 3px #fff6,0 4px 0 #a86a00;font-size:16px}
+#mid{grid-template-columns:auto 1fr auto!important;gap:6px}#mid .side{gap:5px}#mid .side button:not(#den){padding:0 9px}
+#bal{font-size:calc(clamp(23px,7.2vw,36px)*var(--fit,1))}
+.dens{display:grid;gap:8px;width:100%}.card .dens button{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:12px;width:100%;min-height:62px;height:auto;padding:6px 12px;text-align:left;background:#fff;color:#2a1a1a;box-shadow:0 3px 0 #0003;font-size:15px;line-height:1.25}.card .dens button.on{background:#ffe28a}
+.dens b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff3bd,#ffc83d 58%,#d9940c);box-shadow:inset 0 0 0 3px #fff6;color:#5a2c00;font-size:18px;font-weight:400}
+.ball.xlong>span{font-size:.68em}
+#bets.tight{gap:3px}#bets.tight button{padding:0;font:600 clamp(11.5px,3.25vw,14px)/1 Fredoka,system-ui,sans-serif;letter-spacing:-.45px}
+#deck{gap:8px!important}
 </style>
 <canvas id="fx" aria-hidden="true"></canvas><div id="wipe"></div>
 <div id="wheelr"><h2></h2><div id="wh"></div><button id="go"></button></div>

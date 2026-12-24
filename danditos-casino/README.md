@@ -17,7 +17,7 @@ Three play-money slot games behind one lobby. Plain HTML, CSS and JavaScript, wi
 
 ## Run it on your computer
 
-The shared balance needs a web server, so opening `index.html` by double-clicking won't fully work. From this folder run:
+Open `index.html` in a browser. If fonts or pictures don't load that way, run a small web server from this folder instead:
 
 ```
 python3 -m http.server

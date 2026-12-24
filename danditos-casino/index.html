@@ -73,6 +73,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 {
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const GAMES={jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes'},frames={},ready={},seen={}; // seen: the balance each game last reported
+// Messages are matched by window, not by address: some viewers give every frame a blank address.
 let wallet=0;const cash=c=>'$'+(c/100).toFixed(2);
 let now=null,moving=false;
 // Marquee bulbs sit evenly around the sign's edge
@@ -85,17 +86,17 @@ function eevee(){let coat='';PHOTO='';REAL=true;EEVEE='cat/eevee.webp';try{coat=
  $('cpic').innerHTML=`<svg viewBox="0 0 160 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-60 20H220M-60 60H220M-60 100H220M0-60V130M40-60V130M80-60V130M120-60V130M160-60V130" stroke="#7fc9ac" stroke-width="2.5"/><rect x="-60" y="130" width="280" height="9" fill="#fff4dc"/><rect x="-60" y="139" width="280" height="40" fill="#d3263a"/><svg x="14" y="16" width="118" height="118" overflow="visible">${catSit()}</svg><svg x="118" y="76" width="42" height="56" overflow="visible">${ITEM.vase}</svg></svg>`}
 eevee();
 const tags=()=>{$('wal').textContent=cash(wallet);$('wout').disabled=!wallet};
-addEventListener('message',e=>{if(e.origin!==location.origin)return;for(const k in frames)if(e.source===frames[k].contentWindow&&Number.isFinite(e.data?.balance)){const d=e.data.balance-(seen[k]||0);seen[k]=e.data.balance;if(!d)continue;wallet+=d;tags();
+addEventListener('message',e=>{for(const k in frames)if(e.source===frames[k].contentWindow&&Number.isFinite(e.data?.balance)){const d=e.data.balance-(seen[k]||0);seen[k]=e.data.balance;if(!d)continue;wallet+=d;tags();
  // a game you left mid-spin can still pay: pass it on to the one you are playing now
  if(now&&k!=now&&ready[now])give(now,d)}});
-const tell=(k,m)=>{try{frames[k].contentWindow.postMessage(m,location.origin)}catch{}};
+const tell=(k,m)=>{try{frames[k].contentWindow.postMessage(m,'*')}catch{}};
 // Send a game money. It is counted as already reported, so the game's reply changes nothing.
 const give=(k,d)=>{if(d){seen[k]=(seen[k]||0)+d;tell(k,{add:d})}},sync=k=>give(k,wallet-(seen[k]||0));
 async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b').textContent=title;$('cmsg').textContent=msg;$('curtain').classList.add('shut');await wait(520);await work();$('curtain').classList.remove('shut');moving=false}
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?'Warming up the machine':'Welcome back',async()=>{
   now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k];
-  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html';$('frames').append(f)}
+  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html';$('frames').append(f)}
   frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k)});
  frames[k].focus()}
 async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');

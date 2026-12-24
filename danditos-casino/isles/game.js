@@ -1,18 +1,23 @@
 {
+/* Denomination: a bet is a number of credits, and a credit is worth 1, 2, 5 or 25 cents. Every prize is a
+   multiple of the bet, so wins, bonuses and jackpots all scale with it and the odds stay the same. */
+const DENS=[1,2,5,25];let den=1,cred=10;
+const fmt=(c,d)=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:2});
+const short=c=>fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>c<100?c+'¢':fmt(c,c%100?2:0);
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),rnd=n=>Math.random()*n|0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const DENOM=.01,BETS=[10,25,50,75,100],COL=['#2fe3d2','#ffe23d','#ff5a2e'];
 const VOL=[{n:'Drip',p:'Second wave',d:'When respins run out, a wave washes in one gem and two more respins. Once per bonus.'},
  {n:'Zap',p:'Doubles gems',d:'Every respin that lands a gem fires lightning at the board and doubles one gem.'},
  {n:'Toast',p:'Boosts neighbors',d:'Some gems land flaming HOT. Every gem touching one, corners included, gains 2× your bet.'}];
-const money=c=>'$'+(c*DENOM).toFixed(2),round=x=>Math.floor(x+Math.random());
+const money=c=>fmt(c,2),round=x=>Math.floor(x+Math.random());
 let bal=0,bet=10,busy=false,muted=false,force=null,skippable=false,skip=false,ready=null,hurry=()=>{},g,lv=[1,2,0];
 
 /* ---------- sound ---------- */
 let ac,noiseBuf,seq=0;
 // In Dandito's Casino the lobby frames this page: go quiet while the player is elsewhere, and report the balance.
-let away=false;addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin)return;if(e.data=='lobby-hide'){away=true;ac&&ac.suspend()}if(e.data=='lobby-show'){away=false;ac&&ac.resume()}if(Number.isFinite(e.data?.add)){bal+=e.data.add;ui()}});
-const tellLobby=()=>{if(parent!==window)try{parent.postMessage({balance:bal},location.origin)}catch{}};
+const inLobby=parent!==window&&window.name=='dandito-lobby';let away=false;addEventListener('message',e=>{if(!inLobby||e.source!==parent)return;if(e.data=='lobby-hide'){away=true;ac&&ac.suspend()}if(e.data=='lobby-show'){away=false;ac&&ac.resume()}if(Number.isFinite(e.data?.add)){bal+=e.data.add;ui()}});
+const tellLobby=()=>{if(inLobby)parent.postMessage({balance:bal},'*')};
 const wake=()=>{try{ac||=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume()}catch{}};
 ['touchend','click','keydown'].forEach(e=>addEventListener(e,wake,true));
 function tone(f,t=0,d=.15,type='triangle',vol=.1,to){
@@ -85,7 +90,7 @@ const crater=i=>mid(vols[i].querySelector('.crater')),level=(i,v)=>{lv[i]=Math.m
 
 /* ---------- drawing ---------- */
 const LC={A:'#ff6a4a',K:'#31b8b0',Q:'#f06aa6',J:'#8fce46'};
-const gem=(c,txt)=>{const t=txt??money(c.v*bet);return `<div class="gem g${c.k} ${t.length>5?'long':''} ${c.hot?'hot':c.warm?'warm':''}"><svg><use href="#gem"/></svg><b>${t}</b></div>`};
+const gem=(c,txt)=>{const t=txt??short(c.v*bet);return `<div class="gem g${c.k} ${t.length>6?'xlong':t.length>5?'long':''} ${c.hot?'hot':c.warm?'warm':''}"><svg><use href="#gem"/></svg><b>${t}</b></div>`};
 const art=c=>!c?'':c.s=='O'?gem(c):LC[c.s]?`<b class="ltr" style="color:${LC[c.s]}">${c.s}</b>`:`<svg><use href="#s-${c.s}"/></svg>${c.s=='W'?'<b class="w">WILD</b>':''}`;
 const cellHTML=c=>`<div class="cell">${art(c)}</div>`;
 const reels=[0,1,2,3,4].map(()=>{const d=document.createElement('div');d.className='reel';d.innerHTML='<div class="strip"></div>';$('reels').insertBefore(d,$('wave'));return d});
@@ -93,15 +98,17 @@ const strip=r=>reels[r].firstElementChild,cell=i=>strip(i/3|0).children[i%3];
 const show=()=>g.forEach((col,r)=>strip(r).innerHTML=col.map(cellHTML).join(''));
 function ui(){
  tellLobby();
- for(const k in JP)$('j-'+k).textContent=money(JP[k]*bet);
- $('bal').textContent=money(bal);$('spin').textContent=skippable?'Stop':ready?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
- $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==bet?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b)}">${b}¢</button>`).join('');
+ for(const k in JP)$('j-'+k).textContent=short(JP[k]*bet);
+ {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=den+'¢';$('den').setAttribute('aria-label',`Denomination ${den} cents. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
+ $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');
  $('cash').disabled=busy||!bal;$('dep').disabled=busy;$('spin').disabled=!skippable&&!ready&&(busy||bal<bet);
 }
 const say=t=>$('msg').textContent=t;
 const live=new Set(),anim=(el,k,o)=>{const a=el.animate(k,o);live.add(a);a.finished.catch(()=>{}).then(()=>live.delete(a));if(skip)a.finish();return a.finished.catch(()=>{})};
 const pause=ms=>new Promise(r=>{if(skip)return r();const t=setTimeout(r,ms);hurry=()=>{skip=true;clearTimeout(t);live.forEach(a=>a.finish());r()}});
-async function count(el,from,to,D,pre=''){const t0=performance.now();for(;;){const p=skip||!D?1:Math.min(1,(performance.now()-t0)/D);el.textContent=pre+money(from+(to-from)*(1-(1-p)**2));if(p==1)return;await new Promise(r=>requestAnimationFrame(r))}}
+// Special moments can't be hurried: drop any skip already pressed and switch the button off
+const lock=()=>{skip=false;hurry=()=>{};skippable=false;ui()};
+async function count(el,from,to,D,pre=''){const t0=performance.now();for(;;){const p=skip||!D?1:Math.min(1,(performance.now()-t0)/D);el.textContent=pre+(el.closest('.gem,.ball')?short:money)(from+(to-from)*(1-(1-p)**2));if(p==1)return;await new Promise(r=>requestAnimationFrame(r))}}
 
 /* ---------- a spin ---------- */
 async function spin(){
@@ -116,7 +123,8 @@ async function spin(){
    while(s.children.length>3)s.lastChild.remove();snd.stop(r);
    g[r].forEach((c,y)=>{if(c.s=='O'){snd.gem(r*2+y);const[x,yy]=mid(cell(r*3+y));fount(x,yy,8,[COL[c.k],'#fff'],4,{arc:6,g:.1,d:.04})}})})});
  hurry=()=>{skip=true;live.forEach(a=>a.finish())};
- await Promise.all(stops);say('');
+ if(d.tremor)lock();
+ await Promise.all(stops);lock();say('');
  let total=0;
  if(d.win){
   if(d.geckos.length){say('Gecko climb!');await Promise.all(d.geckos.map(async(r,n)=>{
@@ -147,14 +155,14 @@ function stir(i){vols[i].classList.add('peek');snd.rumble(.9);setTimeout(()=>{vo
 /* ---------- big win ---------- */
 async function bigWin(amt){
  const x=amt/bet,b=$('big');b.children[0].textContent=x>=100?'Cataclysmic!':x>=50?'Volcanic!':x>=25?'Huge win!':'Big win!';b.style.display='grid';
- skip=false;skippable=true;ui();snd.fan();coins(x>=50?120:60);shake(8,600);
+ lock();setTimeout(()=>{if(b.style.display=='grid'){skippable=true;ui()}},1200);snd.fan();coins(x>=50?120:60);shake(8,600);
  b.children[0].animate([{transform:'scale(.2) rotate(-8deg)'},{transform:'scale(1.15) rotate(2deg)'},{transform:'none'}],{duration:500});
  await Promise.all([count(b.children[1],0,amt,Math.min(4500,1400+x*25)),(async()=>{for(let i=0;i<3+x/25&&!skip;i++){fount(W*(.2+Math.random()*.6),H*.75,45,['#ffd23d','#ff9d3c','#fff'],15);await pause(500)}})()]);
  await wait(skip?250:900);b.style.display='none';
 }
 
 /* ---------- volcano bonus ---------- */
-function popup(html,label,ms){return new Promise(res=>{const o=$('over');o.innerHTML=`<div class="card">${html}<button id="ok">${label}</button></div>`;o.style.display='grid';o.firstChild.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.04)',opacity:1},{transform:'none'}],{duration:320});$('ok').focus({preventScroll:true});$('ok').onclick=()=>{o.style.display='none';res()}})}
+function popup(html,label,ms){return new Promise(res=>{const o=$('over');o.innerHTML=`<div class="card">${html}<button id="ok">${label}</button></div>`;o.style.display='grid';o.firstChild.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.04)',opacity:1},{transform:'none'}],{duration:320});$('ok').focus({preventScroll:true});const t0=performance.now();$('ok').onclick=()=>{if(performance.now()-t0<450)return;o.style.display='none';res()}})}
 const gemIcon=k=>`<svg style="color:${COL[k]}"><use href="#gem"/></svg>`;
 async function bonus(d){
  skip=false;skippable=false;ui();
@@ -178,9 +186,8 @@ async function bonus(d){
  const banner=t=>{const b=$('banner');b.style.display=t?'grid':'none';if(t){b.textContent=t;b.animate([{transform:'scale(.7)'},{transform:'scale(1.05)'},{transform:'none'}],{duration:260})}};
  // Toast's move, slowed down: spotlight, shockwave, then a fireball and a big "+" for every gem it reaches
  async function heat(e){
-  skip=false; // Stop hurries the reels, but Toast's move always gets shown (press again to skip it)
   const box=$('reels').getBoundingClientRect(),spot=(i,cls,txt='')=>{const[x,y]=mid(cell(i)),d=document.createElement('b');d.className=cls;d.textContent=txt;d.style.left=x-box.x+'px';d.style.top=y-box.y+'px';$('reels').append(d);return d};
-  const[hx,hy,w]=mid(cell(e.i)),n=e.to.length,v=vols[2],add=money(2*bet);
+  const[hx,hy,w]=mid(cell(e.i)),n=e.to.length,v=vols[2],add=short(2*bet);
   $('reels').classList.add('heating');[e.i,...e.to.map(x=>x[0])].forEach(i=>cell(i).classList.add('near'));
   banner(`Toast heats ${n} gem${n>1?'s':''}! +${add}${n>1?' each':''}`);
   const[tx,ty]=crater(2);fount(tx,ty,70,['#ff5a2e','#ffb02e','#ffe27a'],12,{s:6});v.animate([{transform:'none'},{transform:'scale(1.25,.85)'},{transform:'scale(.95,1.3) translateY(-10px)'},{transform:'none'}],{duration:600});
@@ -204,12 +211,13 @@ async function bonus(d){
   skip=false;skippable=true;ui();const ev=respin(h);view.forEach((c,i)=>{if(c&&c.warm){c.warm=false;put(i)}});left(Math.max(0,+$('left').querySelectorAll('.on').length-1));
   const open=[...view.keys()].filter(i=>!view[i]);open.forEach(i=>cell(i).classList.add('whirl'));noise(0,.5,900,.09,2400);await pause(420);
   for(const e of ev){
+   if(e.t!='land')lock();
    if(e.t=='land'){const land=new Map(e.land);let n=0;
     for(const i of open){const r=i/3|0,need=[0,1,2].every(y=>r*3+y==i||view[r*3+y]);
      if(need){cell(i).classList.add('need');snd.tense(.75);await pause(800)}else await pause(75);
      if(land.has(i)){view[i]=land.get(i);put(i);pop(i);spark(i,view[i].k);snd.gem(view.filter(Boolean).length);n++}else{put(i);if(!skip)tone(150,0,.05,'sine',.08)}}
     // a hot gem with nothing beside it just cools off, and says so
-    const used=new Set(ev.filter(x=>x.t=='heat').map(x=>x.i));for(const[i,c]of e.land)if(c.hot&&!used.has(i)){banner('Hot gem, but nothing is touching it');tone(700,0,.5,'sine',.06,180);await pause(850);view[i].hot=false;put(i);banner()}
+    const used=new Set(ev.filter(x=>x.t=='heat').map(x=>x.i));for(const[i,c]of e.land)if(c.hot&&!used.has(i)){lock();banner('Hot gem, but nothing is touching it');tone(700,0,.5,'sine',.06,180);await pause(850);view[i].hot=false;put(i);banner()}
     if(n){left(3);$('left').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:300})}}
    if(e.t=='heat')await heat(e);
    if(e.t=='zap'){const to=mid(cell(e.i));vols[1].animate([{filter:'brightness(2.4)'},{filter:'none'}],{duration:400});bolt(crater(1),to);await pause(130);bolt(crater(1),to);snd.zap();shake(7,300);view[e.i].v=e.v;put(e.i);pop(e.i,1.7);spark(e.i,1,40);
@@ -221,7 +229,7 @@ async function bonus(d){
     for(let y=0;y<3;y++){view[e.r*3+y]=null;put(e.r*3+y)}ladder(e.rung);music(true,e.rung);await total(e.sum);await pause(450);
     await anim(m,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(100%)'}],{duration:300});m.remove();
     if(e.j){const el=e.j=='GRAND'?$('grand'):$('b-'+e.j);el.classList.add('hit');music(false);snd.fan();coins(e.j=='MINI'?30:90);skippable=false;ui();
-     await popup(`<h2>${e.j[0]+e.j.slice(1).toLowerCase()} jackpot!</h2><div class="big">${money(JP[e.j]*bet)}</div><p>${e.rung} reels burst.</p>`,h.over?'Collect':'Keep going');el.classList.remove('hit');skip=false;await total(JP[e.j],700);if(!h.over)music(true,e.rung);skippable=true;ui()}}
+     await popup(`<h2>${e.j[0]+e.j.slice(1).toLowerCase()} jackpot!</h2><div class="big">${money(JP[e.j]*bet)}</div><p>${e.rung} reels burst.</p>`,h.over?'Collect':'Keep going');el.classList.remove('hit');await total(JP[e.j],700);if(!h.over)music(true,e.rung)}}
   }
   open.forEach(i=>cell(i).classList.remove('whirl','need'));left(h.left);
  }
@@ -235,7 +243,11 @@ async function bonus(d){
 
 /* ---------- controls ---------- */
 const close=()=>$('over').style.display='none';
-$('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){bet=b;ui();document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show()}};
+$('den').onclick=()=>{if(busy)return;
+ const H=`<h2>Coin size</h2><p>Bets, wins, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${d}¢</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`;
+ $('over').innerHTML=`<div class="card">${H}</div>`;$('over').style.display='grid';$('no').onclick=close;
+ $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show();ui();say(bal<bet?'Deposit or pick a smaller bet':`Playing ${den}¢ coins`)})};
+$('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){cred=b;bet=cred*den;ui();document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show()}};
 const press=()=>{if(ready){const r=ready;ready=null;r()}else if(skippable)hurry();else spin()};
 $('spin').onclick=press;
 addEventListener('keydown',e=>{if(e.code=='Space'&&$('over').style.display!='grid'&&!e.repeat){e.preventDefault();document.activeElement?.blur();if(!$('spin').disabled)press()}if(e.key=='Escape'&&$('no'))close()});
