@@ -1,7 +1,7 @@
 {
 /* Denomination: a bet is a number of credits, and a credit is worth 1, 2, 5 or 25 cents. Every prize is a
    multiple of the bet, so wins, bonuses and jackpots all scale with it and the odds stay the same. */
-const DENS=[1,2,5,25,100,1000,10000,100000];let den=1,cred=10;
+const DENS=[1,2,5,25,100];let den=1,cred=10;
 const fmt=(c,d)=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:2});
 const short=c=>c>=1e8?tiny(c):fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>tiny(c)||(c>=1e5&&c%1e5==0?'$'+c/1e5+'K':c<100?c+'¢':fmt(c,c%100?2:0));
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),rnd=n=>Math.random()*n|0;
@@ -252,6 +252,7 @@ async function bonus(d){
 
 /* ---------- controls ---------- */
 const close=()=>$('over').style.display='none';
+window.onMode=()=>{DENS.splice(5,3,...(houseMode?[1000,10000,100000]:[]));if(!DENS.includes(den)){den=1;bet=cred;show();}ui()};
 $('den').onclick=()=>{if(busy)return;
  const H=`<h2>Coin size</h2><p>Bets, wins, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`;
  $('over').innerHTML=`<div class="card">${H}</div>`;$('over').style.display='grid';$('no').onclick=close;
