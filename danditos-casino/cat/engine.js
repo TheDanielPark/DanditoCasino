@@ -11,7 +11,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=int(i+1);[a[i],a[j]]=[a[
 const FW=FOOD.map((f,i)=>[i,f[1]]),TREATS=[[.5,40],[1,30],[2,16],[3,8],[5,5],[10,1]];
 // what can appear: 0-6 food, 'W' milk wild, 'T' tin, {t:value} treat
 const fresh=mode=>{const r=R();if(mode=='base'&&r<TUNE.tin)return'T';if(mode=='chonk'&&r<TUNE.treat)return{t:pick(TREATS)};return pick(mode=='zoom'?ZW:FW)};
-const ZW=FW.filter(f=>f[0]!=3); // Zoomies leaves out the drumsticks, so clusters come more often
+const ZW=[[1,7],[2,11],[4,14],[5,16]]; // Zoomies has only fish, cheese, tomatoes and eggs, so about 7 spins in 10 win
 const board=mode=>Array.from({length:SIZE},()=>fresh(mode));
 const NEAR=Array.from({length:SIZE},(_,i)=>{const x=i%X,y=i/X|0,a=[];if(x)a.push(i-1);if(x<X-1)a.push(i+1);if(y)a.push(i-X);if(y<Y-1)a.push(i+X);return a});
 const catCells=c=>{const s=new Set();if(c)for(let y=0;y<c.n;y++)for(let x=0;x<c.n;x++)s.add((c.y+y)*X+c.x+x);return s};
@@ -35,7 +35,7 @@ function tumble(G,gone,cat,mode){
 function resolve(G,o){
  const steps=[],cat=catCells(o.cat);let win=0;
  for(let n=1;n<40;n++){const cl=clusters(G,cat);if(!cl.length)break;
-  const gone=new Set();for(const c of cl){c.m=o.marks?Math.max(1,c.cells.reduce((s,i)=>s+o.marks[i],0)):o.mode=='base'?n*(o.times||1):c.fat?o.cat.n:1;win+=c.pay*c.m;for(const i of c.cells)if(!cat.has(i))gone.add(i)}
+  const gone=new Set();for(const c of cl){c.m=o.marks?Math.max(1,...c.cells.map(i=>o.marks[i])):o.mode=='base'?n*(o.times||1):c.fat?o.cat.n:1;win+=c.pay*c.m;for(const i of c.cells)if(!cat.has(i))gone.add(i)}
   if(o.marks)for(const i of gone)o.marks[i]=Math.min(CAP,o.marks[i]+1);
   G=tumble(G,gone,cat,o.mode);steps.push({cl,gone,G,n,marks:o.marks&&o.marks.slice()})}
  return{steps,win,G};
@@ -57,7 +57,7 @@ function deal(force={}){
  return{start,sw,...r,tins:r.G.filter(s=>s==='T').length};
 }
 /* Bonus 1, Zoomies: the cat tears along two rows each spin. Paw prints stay, multiply, and wear in deeper where you win. */
-const CAP=8;
+const CAP=5; // a cluster is multiplied by the deepest print under it
 function zoomSpin(h){h.left--;const rows=shuffle([0,1,2,3,4]).slice(0,2);for(const row of rows)for(let x=0;x<X;x++){const i=row*X+x;h.marks[i]=Math.min(CAP,h.marks[i]+1)}
  const before=h.marks.slice();
  const start=board('zoom'),r=resolve(start,{mode:'zoom',marks:h.marks});h.win+=r.win;return{rows,start,marks:before,...r}}
