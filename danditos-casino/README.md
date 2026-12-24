@@ -18,6 +18,21 @@ Four play-money slot games and six table games behind one lobby, sharing one bal
 | **Crash** | Cash out before Eevee bails out, or set an automatic cash out | 97% |
 | **Derby** | Six horses with new odds every race; win, place, show, quinella, exacta and trifecta | About 90% |
 
+## Limits
+
+Deposits stop at $100,000 a run, counted across every game from your first deposit until you cash out or run out.
+
+| Table game | Most you can bet |
+| --- | --- |
+| Roulette | $1,000 on each outside bet, $100 on each inside spot |
+| Blackjack | $1,000 a hand (splits and doubles can go past that) |
+| Baccarat | $1,000 on Player or Banker, $100 on Tie and each pair |
+| Plinko | $100 a ball |
+| Crash | $1,000 a flight |
+| Derby | $1,000 on win, place or show, $100 on quinella, exacta and trifecta |
+
+No single bet pays back more than $100,000. Crash cashes you out when you reach that, and the longest Derby shots have a lower maximum. The deposit limit is in `deposit.js`, and the table limits are at the bottom of each game's `game.js`.
+
 ## Put it online with GitHub Pages
 
 1. Upload everything in this folder to a repository, keeping the folders as they are.

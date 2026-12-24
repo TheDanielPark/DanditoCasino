@@ -3,6 +3,8 @@ const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)
 const GAMES={jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes',sydney:'Fetch, Sydney!',roulette:'Roulette',blackjack:'Blackjack',baccarat:'Baccarat',plinko:'Plinko',crash:'Crash',derby:'Derby'},SLOTS=['jingle','isles','cat','sydney'],frames={},ready={},seen={}; // seen: the balance each game last reported
 // Messages are matched by window, not by address: some viewers give every frame a blank address.
 let wallet=0,run={buy:0,spins:0,ok:true};const busyIn={},pay=()=>{if(!wallet&&!Object.values(busyIn).some(Boolean))run={buy:0,spins:0,ok:true}};
+// what can still be deposited this run; a new run starts once the money is gone
+const share=()=>{deposits.left=!wallet&&!Object.values(busyIn).some(Boolean)?DEPOSIT_CAP:Math.max(0,DEPOSIT_CAP-run.buy);if(now)tell(now,{left:deposits.left})};
 const cash=c=>'$'+(c/100).toFixed(2);
 let now=null,moving=false;
 // Marquee bulbs sit evenly around the sign's edge
@@ -18,9 +20,9 @@ const tags=()=>{$('wal').textContent=cash(wallet);$('wout').disabled=!wallet};
 addEventListener('message',e=>{for(const k in frames)if(e.source===frames[k].contentWindow&&Number.isFinite(e.data?.balance)){busyIn[k]=!!e.data.busy;const d=e.data.balance-(seen[k]||0);seen[k]=e.data.balance;if(!d)continue;if(d>0&&!run.buy)run.buy=d; // a late win after cashing out starts the next run
  wallet+=d;tags();
  // a game you left mid-spin can still pay: pass it on to the one you are playing now
- if(now&&k!=now&&ready[now])give(now,d)}});
+ if(now&&k!=now&&ready[now])give(now,d)}share()});
 addEventListener('message',e=>{const m=e.data;if(!m?.ev||!Object.values(frames).some(f=>f.contentWindow===e.source))return;const n=Number.isFinite(m.n)?m.n:0;
- if(m.ev=='deposit'){pay();run.buy+=n}if(m.ev=='spin')run.spins++;if(m.ev=='admin')run.ok=false;if(m.ev=='cash')endRun(n,600)});
+ if(m.ev=='deposit'){pay();run.buy+=n}if(m.ev=='spin')run.spins++;if(m.ev=='admin')run.ok=false;if(m.ev=='cash')endRun(n,600);share()});
 const tell=(k,m)=>{try{frames[k].contentWindow.postMessage(m,'*')}catch{}};
 // Send a game money. It is counted as already reported, so the game's reply changes nothing.
 const give=(k,d)=>{if(d){seen[k]=(seen[k]||0)+d;tell(k,{add:d})}},sync=k=>give(k,wallet-(seen[k]||0));
@@ -31,7 +33,7 @@ async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?SLOTS.includes(k)?'Warming up the machine':'Opening the table':'Welcome back',async()=>{
   now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k];
   if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html';$('frames').append(f)}
-  frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k)});
+  frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k);share()});
  frames[k].focus()}
 async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
  await curtain('Dandito’s','Back to the lobby',async()=>{frames[k].classList.remove('on');$('play').classList.remove('on');$('lobby').classList.remove('off');now=null;eevee();tags();await wait(350)});
@@ -43,7 +45,7 @@ document.querySelectorAll('.g').forEach(b=>b.onclick=()=>enter(b.dataset.g));$('
 addEventListener('keydown',e=>{if(!now||moving||document.querySelector('dialog[open]')||(e.code!='Space'&&e.key!='Enter'))return;if(document.activeElement==$('back')&&$('back').matches(':focus-visible'))return;e.preventDefault();if(e.repeat)return;frames[now].focus();tell(now,'lobby-key')});
 $('play').addEventListener('pointerup',()=>now&&!moving&&setTimeout(()=>now&&!moving&&frames[now].focus(),0));
 // The cashier: one wallet for every game
-$('wdep').onclick=()=>{$('cage').showModal();$('amt').value='';$('err').textContent=''};$('cno').onclick=()=>$('cage').close();
-$('cform').onsubmit=e=>{e.preventDefault();const c=Math.round($('amt').value*100);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}pay();run.buy+=c;wallet+=c;tags();$('cage').close();$('wal').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:350})};
+$('wdep').onclick=()=>{share();$('cage').showModal();$('amt').value='';$('err').textContent=''};$('cno').onclick=()=>$('cage').close();
+$('cform').onsubmit=e=>{e.preventDefault();const c=Math.round($('amt').value*100);const no=deposits.problem(c,wallet);if(no){$('err').textContent=no;return}pay();run.buy+=c;wallet+=c;tags();$('cage').close();$('wal').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:350})};
 $('wout').onclick=()=>{endRun(wallet,0);$('paid').textContent=`Cashed out ${cash(wallet)}`;wallet=0;tags();setTimeout(()=>$('paid').textContent='Pick a game',3500)};tags();
 }

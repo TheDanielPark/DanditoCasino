@@ -52,13 +52,15 @@ let bets=new Map(),hist=[],last=null;
 const staked=()=>[...bets.values()].reduce((a,b)=>a+b,0);
 // G is the game: {main(): label or null, go(), drawBets(), canBet, keep: bets stay after a round}
 let G={};
-function placeBet(k){if(busy||G.canBet===false)return false;if(staked()+chip>bal){say(bal?'Not enough balance for that chip':'Deposit to start');snd.tick(300);return false}hist.push([k,chip]);bets.set(k,(bets.get(k)||0)+chip);snd.chip();G.drawBets(k);ui();return true}
+// The house limits: $1,000 on main bets, $100 on long shots, and no single bet can pay back more than $100,000
+const MAXBET=100000,MAXLONG=10000,MAXPAY=10000000,maxFor=k=>G.max(k),tooBig=()=>[...bets].some(([k,v])=>v>maxFor(k));
+function placeBet(k){if(busy||G.canBet===false)return false;const had=bets.get(k)||0,most=maxFor(k),add=Math.min(chip,most-had);if(add<=0){say(`${short(most)} is the most you can bet here`);snd.tick(300);return false}if(staked()+add>bal){say(bal?'Not enough balance for that chip':'Deposit to start');snd.tick(300);return false}hist.push([k,add]);bets.set(k,had+add);snd.chip();G.drawBets(k);ui();return true}
 function undo(){if(busy)return;const h=hist.pop();if(!h)return;const n=(bets.get(h[0])||0)-h[1];n>0?bets.set(h[0],n):bets.delete(h[0]);snd.tick(700);G.drawBets();ui()}
 function clearBets(){if(busy)return;bets.clear();hist=[];snd.tick(500);G.drawBets();ui()}
 function rebet(){if(busy||!last)return;const t=[...last.values()].reduce((a,b)=>a+b,0);if(t>bal)return say('Not enough balance to repeat that bet');bets=new Map(last);hist=[...last];snd.chip();G.drawBets();ui()}
 // Plinko and Crash have one bet, so it can be typed too. Chips add to whatever is in the box
-function typeBet(){const v=Math.round(parseFloat($('amount').value.replace(/[^\d.]/g,''))*100),c=v>0?Math.min(v,1e11):0;if(busy)return;if(c){bets.set(G.typed,c);hist=[[G.typed,c]]}else{bets.clear();hist=[]}G.drawBets();ui();if(G.stake()>bal)say(bal?`That is more than your ${money(bal)} balance`:'Deposit to start');else if(c)say('')}
-function showBet(){const i=$('amount'),c=bets.get(G.typed)||0;if(document.activeElement!=i)i.value=c?c%100?(c/100).toFixed(2):c/100:'';i.disabled=busy;$('betbox').classList.toggle('bad',!busy&&G.stake()>bal)}
+function typeBet(){const v=Math.round(parseFloat($('amount').value.replace(/[^\d.]/g,''))*100),c=v>0?Math.min(v,1e11):0;if(busy)return;if(c){bets.set(G.typed,c);hist=[[G.typed,c]]}else{bets.clear();hist=[]}G.drawBets();ui();if(c>maxFor(G.typed))say(`The most you can bet is ${short(maxFor(G.typed))}`);else if(G.stake()>bal)say(bal?`That is more than your ${money(bal)} balance`:'Deposit to start');else if(c)say('')}
+function showBet(){const i=$('amount'),c=bets.get(G.typed)||0;if(document.activeElement!=i)i.value=c?c%100?(c/100).toFixed(2):c/100:'';i.disabled=busy;$('betbox').classList.toggle('bad',!busy&&(G.stake()>bal||tooBig()))}
 // with nothing on the table, the main button repeats the last bet and plays it
 const canAgain=()=>!busy&&!bets.size&&!!last?.size&&[...last.values()].reduce((a,b)=>a+b,0)<=bal,again=()=>{if(bets.size)return true;if(!canAgain())return false;rebet();return true};
 const mainLabel=(t,b)=>busy?[b,false]:canAgain()?[t+' again',true]:[t,bets.size>0];
@@ -66,7 +68,7 @@ const mainLabel=(t,b)=>busy?[b,false]:canAgain()?[t+' again',true]:[t,bets.size>
 async function slide(el,to,ms=450){const a=mid(el),b=mid(to),e=el.cloneNode(true);el.style.visibility='hidden';e.classList.remove('spotchip','new');e.style.cssText+=`;position:fixed;z-index:5;pointer-events:none;left:${a[0]-a[2]/2}px;top:${a[1]-a[3]/2}px`;document.body.append(e);
  if(!calm)e.animate([{transform:'none'},{transform:`translate(${b[0]-a[0]}px,${b[1]-a[1]}px) scale(.8)`}],{duration:ms,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'});await wait(calm?1:ms);e.remove()}
 // take the money and start a round; false if the balance moved in another game and no longer covers it
-function begin(amount=staked()){if(!amount||amount>bal){say(amount?'Not enough balance':'Place a bet first');return false}busy=true;bal-=amount;tellEvent('spin');ui();return true}
+function begin(amount=staked()){if(!amount||amount>bal||tooBig()){say(!amount?'Place a bet first':tooBig()?'That is over the table limit':'Not enough balance');return false}busy=true;bal-=amount;tellEvent('spin');ui();return true}
 const pay=c=>{bal+=Math.round(c);ui()};
 function endRound(){busy=false;last=new Map(bets);if(!G.keep){bets.clear();hist=[]}G.drawBets();ui()}
 
@@ -92,8 +94,8 @@ $('log').onclick=showHistory;
 /* ---------- pop-up cards, cashier and keys ---------- */
 const open=h=>{const o=$('over');o.innerHTML=`<div class="dlg">${h}</div>`;o.style.display='grid';o.scrollTop=0;o.focus({preventScroll:true});return o},close=()=>{$('over').style.display='none'},isOpen=()=>$('over').style.display=='grid';
 const popup=(h,label='Got it')=>{open(h+`<button id="ok">${label}</button>`);$('ok').onclick=close};
-$('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal"></label><p id="err" role="alert"></p><div class="two"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
- const go=()=>{const c=Math.round($('amt').value*100);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;tellEvent('deposit',c);close();ui();say(G.hint||'Place your bets');snd.cash()};$('put').onclick=go;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')go()};$('amt').focus()};
+$('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" placeholder="Max 100,000" inputmode="decimal"></label><p id="err" role="alert"></p><div class="two"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
+ const go=()=>{const c=Math.round($('amt').value*100);const no=deposits.problem(c,bal);if(no){$('err').textContent=no;return}deposits.took(c);bal+=c;tellEvent('deposit',c);close();ui();say(G.hint||'Place your bets');snd.cash()};$('put').onclick=go;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter'){e.stopPropagation();go()}};$('amt').focus()};
 $('out').onclick=()=>{if(busy||!bal)return;const a=bal;tellEvent('cash',a);bal=0;bets.clear();hist=[];G.drawBets();ui();snd.cash();coins(50);if(!inLobby)popup(`<h2>Cashed out</h2><p class="t" style="font-size:40px">${money(a)}</p>`,'Done')};
 $('main').onclick=()=>{if(!$('main').disabled)G.go()};
 function mainKey(){if(isOpen()){$('ok')?.click();return}if(!$('main').disabled&&!G.noKey?.())$('main').click()}
@@ -101,6 +103,6 @@ let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},tru
 addEventListener('keydown',e=>{if(e.key=='Escape'&&isOpen())return close();const a=document.activeElement;if(a?.matches('input'))return;if(!isOpen()&&!e.repeat&&G.keys?.(e.key.toLowerCase()))return e.preventDefault();
  if(e.code!='Space'&&e.key!='Enter')return;if(a?.matches('button,a')&&tabbed&&a.matches(':focus-visible')&&!a.disabled){if(e.repeat)e.preventDefault();return}e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();mainKey()});
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
-$('help').onclick=()=>popup(G.help());
-const start=g=>{G=g;if(g.typed){$('bet').hidden=true;$('bet').insertAdjacentHTML('afterend','<label id="betbox">$<input id="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="13" placeholder="0" aria-label="Bet amount in dollars"></label>');const i=$('amount');i.oninput=typeBet;i.onfocus=()=>i.select();i.onblur=showBet; // only the box: redrawing the chips here would swallow the tap that caused the blur
- i.onkeydown=e=>{if(e.key=='Enter')i.blur()}}say(bal?g.hint:'Deposit to start');g.drawBets();ui()};
+$('help').onclick=()=>popup(G.help()+`<p><b>Table limits:</b> ${G.limits} No single bet pays back more than $100,000.</p>`);
+const start=g=>{G=g;$('limit').textContent=g.limit;if(g.typed){$('bet').hidden=true;$('bet').insertAdjacentHTML('afterend','<label id="betbox">$<input id="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="13" placeholder="0" aria-label="Bet amount in dollars"></label>');const i=$('amount');i.oninput=typeBet;i.onfocus=()=>i.select();i.onblur=showBet; // only the box: redrawing the chips here would swallow the tap that caused the blur
+ i.onkeydown=e=>{if(e.key=='Enter'){e.stopPropagation();i.blur()}}}say(bal?g.hint:'Deposit to start');g.drawBets();ui()};

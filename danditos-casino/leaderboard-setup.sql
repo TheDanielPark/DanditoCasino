@@ -6,7 +6,7 @@
 create table if not exists public.scores (
   id         bigint generated always as identity primary key,
   name       text        not null check (char_length(btrim(name)) between 1 and 16),
-  buy_in     bigint      not null check (buy_in between 2000 and 100000000000),            -- cents, $20 or more
+  buy_in     bigint      not null check (buy_in between 2000 and 10000000),                -- cents, $20 to $100,000
   cash_out   bigint      not null check (cash_out > buy_in and cash_out <= 1000000000000), -- cents
   spins      integer     not null check (spins between 25 and 10000000),
   gain       numeric     generated always as (round((cash_out - buy_in) * 100.0 / buy_in, 1)) stored, -- percent
@@ -29,6 +29,10 @@ create policy "anyone can add a score" on public.scores for insert to anon, auth
 alter table public.scores drop constraint if exists scores_name_clean;
 alter table public.scores add constraint scores_name_clean check (
   name !~ U&'[\0001-\001F\007F-\009F\200B\200E\200F\202A-\202E\2060-\2069\FEFF<>]');
+
+-- Deposits stop at $100,000 a run (this updates a table made before that limit).
+alter table public.scores drop constraint if exists scores_buy_in_check;
+alter table public.scores add constraint scores_buy_in_check check (buy_in between 2000 and 10000000);
 
 -- Spam limit: at most 20 new scores a minute and 500 a day across everyone.
 create index if not exists scores_created on public.scores (created_at);
