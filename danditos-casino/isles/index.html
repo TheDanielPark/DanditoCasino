@@ -22,6 +22,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{position:relative;height:100%;max-width:640px;margin:auto;padding:6px 8px 8px;display:flex;flex-direction:column}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+
+/* no blinking text line on buttons or cards, only where you type */
+html{caret-color:transparent;-webkit-user-select:none;user-select:none}input{caret-color:auto;-webkit-user-select:text;user-select:text}#over:focus,#wheelr:focus{outline:none}
 </style>
 </head>
 <body>
@@ -163,7 +166,7 @@ body.bonus .cell{box-shadow:inset 0 0 0 1px #5a3a3d}
 <div id="row"><div class="side"><button id="cash">Collect</button></div><button id="spin">Spin</button><div class="side"></div></div>
 </main></div>
 <div id="big"><b></b><span></span></div>
-<div id="over" role="dialog" aria-modal="true"></div>
+<div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
 <script src="page2.js"></script>
 <script src="game.js"></script>
 </body>

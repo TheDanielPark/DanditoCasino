@@ -14,6 +14,9 @@
 body{background:var(--wall2);color:var(--cream);font:700 17px/1.3 Josefin,system-ui,sans-serif;text-align:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* no blinking text line on buttons or cards, only where you type */
+html{caret-color:transparent;-webkit-user-select:none;user-select:none}input{caret-color:auto;-webkit-user-select:text;user-select:text}#over:focus,#wheelr:focus{outline:none}
 </style>
 </head>
 <body>
@@ -34,7 +37,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .dlg button{min-height:46px;border-radius:12px;padding:5px 20px 0;box-shadow:inset 0 0 0 2px var(--ink)}.dlg .main{background:var(--pink);box-shadow:none}.dlg .two,.tabs{display:flex;gap:8px;justify-content:center;margin-top:14px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
 #rows{list-style:none;padding:0;margin-top:12px;display:grid;gap:5px;text-align:left}#rows li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;background:#fff;border-radius:11px;padding:8px 12px 5px 8px;line-height:1.1}#rows li.me{background:#ffe08a}
 #rows i{font:400 21px/1 Limelight,Georgia,serif;text-align:center}#rows strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rows small{display:flex;flex-wrap:wrap;column-gap:7px;font-size:14px;color:#6b4a58}#rows small span{white-space:nowrap}@media(max-width:380px){#lb{font-size:15px;padding-inline:12px}}#rows em{font:400 22px/1 Limelight,Georgia,serif;color:#b3225a}
-.rule{font-size:15px;color:#6b4a58;margin-bottom:13px}#rl{display:grid;gap:6px;margin-top:13px}#rl[hidden]{display:none}#rname{font:700 18px Josefin,system-ui,sans-serif;padding:11px 12px 8px;border:2px solid var(--ink);border-radius:11px;background:#fff;color:var(--ink);text-align:center}#rnote{font-size:15px}#rerr{color:#b3122e;min-height:1.2em}
+.rule{font-size:15px;color:#6b4a58;margin-bottom:13px}#rs{display:grid;gap:5px;margin-top:12px}#rs div{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:11px;padding:9px 14px 5px}#rs dd{font:400 21px/1.1 Limelight,Georgia,serif}#rs .up{color:#0c7a45}#rs .down{color:#b3122e}#rl{display:grid;gap:6px;margin-top:13px}#rl[hidden]{display:none}#rname{font:700 18px Josefin,system-ui,sans-serif;padding:11px 12px 8px;border:2px solid var(--ink);border-radius:11px;background:#fff;color:var(--ink);text-align:center}#rnote{font-size:15px}#rerr{color:#b3122e;min-height:1.2em}
 #games{width:100%;flex:1;display:grid;gap:12px;grid-template-rows:repeat(3,clamp(104px,(100dvh - 435px)/3,190px));align-content:center;list-style:none;padding:0}
 #games li{display:grid}
 .g{display:grid;grid-template-columns:36% 1fr;border-radius:20px;overflow:hidden;background:var(--k);color:var(--t);text-align:left;box-shadow:0 0 0 4px var(--cream),0 8px 0 4px #061f18;transition:transform .15s}
@@ -77,7 +80,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 </style>
 <dialog id="cage"><form id="cform"><h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal"></label><p id="err" role="alert"></p><div><button>Deposit</button><button type="button" id="cno">Cancel</button></div></form></dialog>
 <dialog id="board" class="dlg"><h2>Leaderboard</h2><p>Biggest gain on a buy-in, from deposit to Collect.</p><div class="tabs"><button data-t="all" aria-pressed="true">All time</button><button data-t="week" aria-pressed="false">Last 7 days</button></div><ol id="rows"></ol><p id="bmsg" role="status"></p><p class="rule">To qualify: buy in for $20 or more, play 25 spins, then Collect while you’re ahead. Every deposit counts toward your buy-in.</p><button id="bno" class="main">Close</button></dialog>
-<dialog id="result" class="dlg"><form id="rform"><h2 id="rh"></h2><p id="rp"></p><label id="rl">Name for the leaderboard<input id="rname" maxlength="16" autocomplete="nickname" required></label><p id="rnote">Everyone can see this, so use a nickname.</p><p id="rerr" role="alert"></p><div class="two"><button id="rpost" class="main">Post it</button><button type="button" id="rno">Not now</button></div></form></dialog>
+<dialog id="result" class="dlg"><form id="rform"><h2 id="rh"></h2><dl id="rs"></dl><p id="rp"></p><label id="rl">Name for the leaderboard<input id="rname" maxlength="16" autocomplete="nickname" required></label><p id="rnote">Everyone can see this, so use a nickname.</p><p id="rerr" role="alert"></p><div class="two"><button id="rpost" class="main">Post it</button><button type="button" id="rno">Not now</button></div></form></dialog>
 <div id="play"><nav><button id="back"><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Lobby</button><span id="name"></span></nav><div id="frames"></div></div>
 <div id="curtain" aria-live="polite"><i></i><i></i><div><b></b><span id="reel" aria-hidden="true"><u>7</u><u>7</u><u>7</u></span><span id="cmsg"></span></div></div>
 <script src="cat/art.js"></script>

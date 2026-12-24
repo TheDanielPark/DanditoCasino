@@ -1,7 +1,7 @@
 /* Jingle Jackpot rules: odds, prizes and every Hold & Spin feature.
    PB sets how often Eevee lands (the wheel), PC how often ornaments land (Hold & Spin). solve() then sizes the
    line pays so that everything together returns RTP. */
-const DENOM=.01,BETS=[10,25,50,75,100],RTP=.95,PB=.07,PC=.137,Q=.06,KEEP={4:1,5:1},MULT=k=>k>3?k-2:1; // KEEP: share of 4/5-cat hits that stay
+const DENOM=.01,BETS=[10,25,50,75,100],RTP=.96,PB=.073,PC=.1484,Q=.06,KEEP={4:1,5:1},MULT=k=>k>3?k-2:1; // KEEP: share of 4/5-cat hits that stay
 const JP={GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10}; // × bet
 const S={
 S:{w:4,pay:[50,200,1000]},D:{w:5,pay:[30,120,500]},
@@ -9,7 +9,7 @@ M:{w:6,pay:[25,80,300]},G:{w:7,pay:[20,60,200]},
 A:{w:9,pay:[10,30,100]},K:{w:9,pay:[10,30,100]},
 Q:{w:10,pay:[5,20,75]},J:{w:10,pay:[5,20,75]},T:{w:11,pay:[5,15,50]},
 W:{w:3},B:{}};
-const COINS=[[1,32],[2,26],[3,16],[5,10],[8,7],['MINI',6],['MINOR',2.5],['MAJOR',.5]];
+const COINS=[[1,50],[2,27],[3,11],[5,5],[8,2.3],['MINI',3.3],['MINOR',1.15],['MAJOR',.25]];
 // Eevee's wheel: Hold & Spin with chosen features (I ignite, M dual screen, L lights), or a jackpot. [slice, x bet, weight]
 const WHEEL=[['M','M',19.5],['IL','IL',9],['MAJOR',100,8],['I','I',19.5],['ML','ML',9],['MAXI',250,2.5],['L','L',19.5],['IM','IM',9],['GRAND',1000,.4],['IML','IML',3.6]];
 const LINES='11111 00000 22222 01210 21012 00100 22122 12221 10001 10101 12121 01010 21212 11011 11211 01110 21112 02020 20202 00122 22100 12100 10121 02220 20002'.split(' ');
@@ -92,7 +92,7 @@ function trigDist(){
  return P;
 }
 // Average Hold & Spin pay (x bet) per feature mix, measured by simulating this engine
-const EVN=52.93,EVMW={I:49.23,M:82.07,L:49.06,IM:98.37,IL:65.34,ML:91.73,IML:117.47};
+const EVN=38.56,EVMW={I:36.74,M:56.86,L:35.71,IM:73.62,IL:52.29,ML:66.46,IML:92.81};
 function solve(){
  const dist=r=>{const t=keys(r).reduce((s,k)=>s+S[k].w,0),m=1-PB/3;return[['B',PB/3],['C',m*PC],...keys(r).map(k=>[k,m*(1-PC)*S[k].w/t])]};
  const D=[0,1,2,3,4].map(dist);let ev=0,a=[];

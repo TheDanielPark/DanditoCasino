@@ -163,7 +163,7 @@ async function bigWin(amt){
 }
 
 /* ---------- volcano bonus ---------- */
-function popup(html,label,ms){return new Promise(res=>{const o=$('over');o.innerHTML=`<div class="card">${html}<button id="ok">${label}</button></div>`;o.style.display='grid';o.firstChild.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.04)',opacity:1},{transform:'none'}],{duration:320});$('ok').focus({preventScroll:true});const t0=performance.now();$('ok').onclick=()=>{if(performance.now()-t0<450)return;o.style.display='none';res()}})}
+function popup(html,label,ms){return new Promise(res=>{const o=$('over');o.innerHTML=`<div class="card">${html}<button id="ok">${label}</button></div>`;o.style.display='grid';o.firstChild.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.04)',opacity:1},{transform:'none'}],{duration:320});$('over').focus({preventScroll:true});const t0=performance.now();$('ok').onclick=()=>{if(performance.now()-t0<450)return;o.style.display='none';res()}})}
 const gemIcon=k=>`<svg style="color:${COL[k]}"><use href="#gem"/></svg>`;
 async function bonus(d){
  skip=false;skippable=false;ui();
@@ -271,7 +271,7 @@ addEventListener('keydown',e=>{
  e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();playKey();
 });
 let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},true);addEventListener('pointerdown',()=>tabbed=false,true);
-$('cash').onclick=()=>{if(busy||!bal)return;const a=bal;tellEvent('cash',a);bal=0;ui();snd.cash();coins(50);popup(`<h2>Cashed out</h2><div class="big">${money(a)}</div>`,'Done')};
+$('cash').onclick=()=>{if(busy||!bal)return;const a=bal;tellEvent('cash',a);bal=0;ui();snd.cash();coins(50);if(!inLobby)popup(`<h2>Cashed out</h2><div class="big">${money(a)}</div>`,'Done')};
 $('dep').onclick=()=>{if(busy)return;$('over').innerHTML='<div class="card"><h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div></div>';$('over').style.display='grid';
  const put=()=>{const c=Math.round($('amt').value/DENOM);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;tellEvent('deposit',c);close();ui();say('Good luck!');snd.win(3)};
  $('put').onclick=put;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')put()};$('amt').focus()};

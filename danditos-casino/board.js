@@ -23,12 +23,16 @@ async function teaser(){try{const[r]=await top('');$('lbtop').textContent=r?`${r
 tabs.forEach(b=>b.onclick=()=>pickTab(b.dataset.t));$('lb').onclick=openBoard;$('bno').onclick=()=>$('board').close();
 for(const id of['board','result'])$(id).addEventListener('close',()=>window.backToGame?.());
 let run=null;
+// Shown after every cash-out. Runs that qualify can also be posted.
 window.showResult=r=>{
- if(!on||!r.ok||r.out<=r.buy)return;run=r;const g=(r.out-r.buy)/r.buy*100,why=r.buy<MIN_BUY?`The leaderboard starts at a ${money(MIN_BUY)} buy-in, and yours was ${money(r.buy)}.`:r.spins<MIN_SPINS?`The leaderboard needs ${MIN_SPINS} spins, and you played ${r.spins}.`:'';
- $('rh').textContent=`You’re up ${pct(g)}!`;$('rp').textContent=`${money(r.buy)} in, ${money(r.out)} out, ${r.spins} spin${r.spins==1?'':'s'}.`+(why?' '+why:'');
- for(const id of['rl','rnote','rpost'])$(id).hidden=!!why;$('rpost').style.display=why?'none':'';$('rno').textContent=why?'OK':'Not now';$('rname').required=!why;$('rerr').textContent='';$('rpost').disabled=false;$('rpost').textContent='Post it';
+ const up=r.out>r.buy,even=r.out==r.buy,g=r.buy?Math.abs(r.out-r.buy)/r.buy*100:0,p=g&&g<.05?'under 0.1%':pct(g),known=r.ok&&r.buy;
+ const why=!on||!known?'-':!up?'Finish ahead to post a score on the leaderboard.':r.buy<MIN_BUY?`The leaderboard starts at a ${money(MIN_BUY)} buy-in, so this one can’t be posted.`:r.spins<MIN_SPINS?`The leaderboard needs ${MIN_SPINS} spins, so this one can’t be posted.`:'';
+ run=why?null:r;$('rh').textContent=!known?'Cashed out':even?'You broke even':up?`You’re up ${p}!`:`You’re down ${p}`;
+ $('rs').replaceChildren(...(known?[['Bought in',money(r.buy)],['Cashed out',money(r.out)],[up?'Won':even?'Won or lost':'Lost',money(Math.abs(r.out-r.buy))],['Change',(up?'+':even?'':'-')+p.replace('under ',''),up?'up':even?'':'down'],['Spins',r.spins.toLocaleString('en-US')]]:[['Cashed out',money(r.out)]]).map(([k,v,c])=>{const d=document.createElement('div'),t=document.createElement('dt'),x=document.createElement('dd');t.textContent=k;x.textContent=v;if(c)x.className=c;d.append(t,x);return d}));
+ $('rp').textContent=why=='-'?'':why;
+ for(const id of['rl','rnote'])$(id).hidden=!!why;$('rpost').style.display=why?'none':'';$('rno').textContent=why?'Done':'Not now';$('rname').required=!why;$('rerr').textContent='';$('rpost').disabled=false;$('rpost').textContent='Post it';
  try{$('rname').value=localStorage.getItem('dc-name')||''}catch{}
- if(!$('result').open)$('result').showModal();(why?$('rno'):$('rname')).focus()};
+ if(!$('result').open)$('result').showModal();$('result').scrollTop=0;(why?$('rno'):$('rname')).focus()};
 $('rno').onclick=()=>$('result').close();
 $('rform').onsubmit=async e=>{e.preventDefault();if($('rpost').disabled||!run)return;const name=$('rname').value.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);if(!name){$('rerr').textContent='Add a name first.';return}
  $('rpost').disabled=true;$('rpost').textContent='Posting...';$('rerr').textContent='';const row={name,buy_in:run.buy,cash_out:run.out,spins:run.spins};

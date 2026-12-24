@@ -151,13 +151,13 @@ async function bigWin(amt){const x=amt/bet,b=$('bigw');b.children[0].textContent
 
 /* ---------- bonuses ---------- */
 const open=html=>{const o=$('over');o.innerHTML=`<div class="card">${html}</div>`;o.style.display='grid';o.scrollTop=0;o.firstChild.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.04)',opacity:1},{transform:'none'}],{duration:300});return o},close=()=>$('over').style.display='none';
-const popup=(html,label)=>new Promise(r=>{open(html+`<button id="ok">${label}</button>`);$('ok').focus({preventScroll:true});const t0=performance.now();$('ok').onclick=()=>{if(performance.now()-t0<450)return;close();r()}});
+const popup=(html,label)=>new Promise(r=>{open(html+`<button id="ok">${label}</button>`);$('over').focus({preventScroll:true});const t0=performance.now();$('ok').onclick=()=>{if(performance.now()-t0<450)return;close();r()}});
 async function bonus(d){
  canSkip(false);const extra=Math.max(0,d.tins-3),shown0=performance.now();
  const kind=d.pickKind||await new Promise(r=>{open(`<h2>What will Eevee do?</h2>${extra?`<p>${d.tins} tins, so every choice runs longer.</p>`:''}
-  <button class="pick" data-k="zoom">${catRun()}<span><b>Zoomies</b>${TUNE.zoomSpins+extra} free spins. Paw prints stay put and multiply wins.</span></button>
-  <button class="pick" data-k="chonk">${catChonk()}<span><b>Big Chonk</b>${TUNE.chonkSpins+extra*2} free spins. Feed a wild Eevee until she takes over the board.</span></button>
-  <button class="pick" data-k="heist">${ITEM.vase}<span><b>Counter Heist</b>Shove things off the shelves. The only way to the jackpots.</span></button>`).querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(performance.now()-shown0<600)return;close();r(b.dataset.k)})});
+  <button class="pick" data-k="chonk">${catChonk()}<span><b>Big Chonk</b><em class="var low">Low variance</em>${TUNE.chonkSpins+extra*2} free spins. Feed a wild Eevee until she takes over the board.</span></button>
+  <button class="pick" data-k="zoom">${catRun()}<span><b>Zoomies</b><em class="var med">Medium variance</em>${TUNE.zoomSpins+extra} free spins. Paw prints stay put and multiply wins.</span></button>
+  <button class="pick" data-k="heist">${ITEM.vase}<span><b>Counter Heist</b><em class="var high">High variance</em>Shove things off the shelves. The only way to the jackpots.</span></button>`).querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(performance.now()-shown0<600)return;close();r(b.dataset.k)})});
  shown=0;$('info').textContent='';const h=await{zoom,chonk,heist}[kind](extra);music();
  const win=round(Math.max(TUNE.least,h.win)*bet);bal+=win;ui();$('info').textContent='Bonus '+money(win);if(h.win>=10)await bigWin(win);canSkip(false);
  await popup(`<h2>${{zoom:'All zoomed out',chonk:'Time for a nap',heist:h.sweep?'Clean sweep!':'Caught in the act'}[kind]}</h2><p>${{zoom:'Eevee left you',chonk:`${h.eaten} treat${h.eaten==1?'':'s'} eaten. Eevee left you`,heist:h.sweep?'Every shelf cleared, so cash prizes doubled. You got':`${h.shoved} thing${h.shoved==1?'':'s'} shoved. You got away with`}[kind]}</p><div class="huge">${money(win)}</div>${h.win<TUNE.least?`<p>Topped up from ${money(h.win*bet)} to the bonus minimum.</p>`:''}`,'Collect');
@@ -234,7 +234,7 @@ addEventListener('keydown',e=>{
  e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();playKey();
 });
 let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},true);addEventListener('pointerdown',()=>tabbed=false,true);
-$('cash').onclick=()=>{if(busy||!bal)return;const a=bal;tellEvent('cash',a);bal=0;ui();snd.cash();coins(50);popup(`<h2>Cashed out</h2><div class="huge">${money(a)}</div>`,'Done')};
+$('cash').onclick=()=>{if(busy||!bal)return;const a=bal;tellEvent('cash',a);bal=0;ui();snd.cash();coins(50);if(!inLobby)popup(`<h2>Cashed out</h2><div class="huge">${money(a)}</div>`,'Done')};
 $('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
  const go=()=>{const c=Math.round($('amt').value/DENOM);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;tellEvent('deposit',c);close();ui();$('bar').textContent='Three tins open a bonus';snd.bell(1)};$('put').onclick=go;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')go()};$('amt').focus()};
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};

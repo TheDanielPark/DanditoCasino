@@ -20,11 +20,11 @@ addEventListener('message',e=>{for(const k in frames)if(e.source===frames[k].con
  // a game you left mid-spin can still pay: pass it on to the one you are playing now
  if(now&&k!=now&&ready[now])give(now,d)}});
 addEventListener('message',e=>{const m=e.data;if(!m?.ev||!Object.values(frames).some(f=>f.contentWindow===e.source))return;const n=Number.isFinite(m.n)?m.n:0;
- if(m.ev=='deposit'){pay();run.buy+=n}if(m.ev=='spin')run.spins++;if(m.ev=='admin')run.ok=false;if(m.ev=='cash')endRun(n,900)});
+ if(m.ev=='deposit'){pay();run.buy+=n}if(m.ev=='spin')run.spins++;if(m.ev=='admin')run.ok=false;if(m.ev=='cash')endRun(n,600)});
 const tell=(k,m)=>{try{frames[k].contentWindow.postMessage(m,'*')}catch{}};
 // Send a game money. It is counted as already reported, so the game's reply changes nothing.
 const give=(k,d)=>{if(d){seen[k]=(seen[k]||0)+d;tell(k,{add:d})}},sync=k=>give(k,wallet-(seen[k]||0));
-function endRun(out,wait){const r=run;run={buy:0,spins:0,ok:true};if(r.buy)setTimeout(()=>window.showResult?.({...r,out}),wait)}
+function endRun(out,wait){const r=run;run={buy:0,spins:0,ok:true};setTimeout(()=>window.showResult?.({...r,out}),wait)}
 window.backToGame=()=>{if(now)frames[now].focus()};
 async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b').textContent=title;$('cmsg').textContent=msg;$('curtain').classList.add('shut');await wait(520);await work();$('curtain').classList.remove('shut');moving=false}
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
