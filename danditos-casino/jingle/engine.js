@@ -1,5 +1,7 @@
-/* Jingle Jackpot rules, unchanged from the first version: odds, prizes and every Hold & Spin feature. */
-const DENOM=.01,BETS=[10,25,50,75,100],RTP=.95,PB=.12,PC=.13,Q=.06,KEEP={4:.5,5:.5},MULT=k=>k>3?k-2:1; // KEEP: share of 4/5-cat hits that stay
+/* Jingle Jackpot rules: odds, prizes and every Hold & Spin feature.
+   PB sets how often Eevee lands (the wheel), PC how often ornaments land (Hold & Spin). solve() then sizes the
+   line pays so that everything together returns RTP. */
+const DENOM=.01,BETS=[10,25,50,75,100],RTP=.95,PB=.07,PC=.137,Q=.06,KEEP={4:1,5:1},MULT=k=>k>3?k-2:1; // KEEP: share of 4/5-cat hits that stay
 const JP={GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10}; // × bet
 const S={
 S:{w:4,pay:[50,200,1000]},D:{w:5,pay:[30,120,500]},
@@ -8,7 +10,8 @@ A:{w:9,pay:[10,30,100]},K:{w:9,pay:[10,30,100]},
 Q:{w:10,pay:[5,20,75]},J:{w:10,pay:[5,20,75]},T:{w:11,pay:[5,15,50]},
 W:{w:3},B:{}};
 const COINS=[[1,32],[2,26],[3,16],[5,10],[8,7],['MINI',6],['MINOR',2.5],['MAJOR',.5]];
-const WHEEL=[['5× bet',5,26],['MINI',10,14],['10× bet',10,22],['Hold & Spin','H',10],['20× bet',20,12],['MINOR',25,8],['50× bet',50,5],['H&S +<br>Mini Wheel','HM',5],['MAJOR',100,2],['MAXI',250,.7],['GRAND',1000,.1]];
+// Eevee's wheel: Hold & Spin with chosen features (I ignite, M dual screen, L lights), or a jackpot. [slice, x bet, weight]
+const WHEEL=[['M','M',19.5],['IL','IL',9],['MAJOR',100,8],['I','I',19.5],['ML','ML',9],['MAXI',250,2.5],['L','L',19.5],['IM','IM',9],['GRAND',1000,.4],['IML','IML',3.6]];
 const LINES='11111 00000 22222 01210 21012 00100 22122 12221 10001 10101 12121 01010 21212 11011 11211 01110 21112 02020 20202 00122 22100 12100 10121 02220 20002'.split(' ');
 function lineWin(a){const p=S[a[0]]?.pay;if(!p)return[0,0];let n=1;while(n<5&&(a[n]===a[0]||a[n]==='W'))n++;return n>2?[p[n-3],n]:[0,0]}
 const keys=r=>Object.keys(S).filter(k=>S[k].w&&(k!=='W'||(r>0&&r<4)));
@@ -17,7 +20,7 @@ const pick=(a,i)=>{let r=Math.random()*a.reduce((s,x)=>s+x[i],0);return a.find(x
 const TINT={I:.05,M:.03,L:.05}; // chance of each colour on a numbered ball (M = Dual Screen)
 const coin=()=>{const c={s:'C',v:pick(COINS,1)[0]};if(!JP[c.v]){const r=Math.random();c.t=r<TINT.I?'I':r<TINT.I+TINT.M?'M':r<TINT.I+TINT.M+TINT.L?'L':''}return c};
 const featOf=cells=>['I','M','L'].filter(f=>cells.some(c=>c&&c.t==f)).join('');
-// give a set of balls exactly these colours (mini wheel)
+// give a set of balls exactly these colours (wheel)
 function tint(balls,feat){balls.forEach(c=>c.t='');for(const f of feat){const c=balls.find(c=>!c.t&&!JP[c.v])||balls.find(c=>!c.t);if(JP[c.v])c.v=1;c.t=f}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // Hold & Spin features: I = ignite, M = dual screen, L = lights
@@ -25,7 +28,6 @@ const STEP=1,IGN=.15,LIT=.6;
 const NEED={MINI:3,MINOR:3,MAJOR:4,MAXI:4,GRAND:5};
 const ALLOW={MINI:.95,MINOR:.9,MAJOR:.35,MAXI:.15,GRAND:.02}; // chance a meter is able to fill
 const TIER=[['MINI',35],['MINOR',30],['MAJOR',18],['MAXI',11],['GRAND',6]];
-const MINIW=[['I',22],['M',22],['L',22],['IM',10],['IL',10],['ML',10],['IML',4]];
 function special(h,i,f){
  const c=h.c[i]={...h.c[i]};
  if(f=='I')c.t='I';
@@ -90,17 +92,17 @@ function trigDist(){
  return P;
 }
 // Average Hold & Spin pay (x bet) per feature mix, measured by simulating this engine
-const EVN=52.74,EVW=52.13,EVMW={I:49.08,M:82.17,L:48.63,IM:98.75,IL:65.47,ML:91.29,IML:117.26};
+const EVN=52.93,EVMW={I:49.23,M:82.07,L:49.06,IM:98.37,IL:65.34,ML:91.73,IML:117.47};
 function solve(){
  const dist=r=>{const t=keys(r).reduce((s,k)=>s+S[k].w,0),m=1-PB/3;return[['B',PB/3],['C',m*PC],...keys(r).map(k=>[k,m*(1-PC)*S[k].w/t])]};
  const D=[0,1,2,3,4].map(dist);let ev=0,a=[];
  (function go(r,p){if(r>4){ev+=p*lineWin(a)[0];return}for(const[k,q]of D[r]){a[r]=k;go(r+1,p*q)}})(0,1);
  const C=(n,k)=>k?C(n-1,k-1)*n/k:1,bin=(n,k,p)=>C(n,k)*p**k*(1-p)**(n-k);
- const P=trigDist(),mix=(w,e)=>w.reduce((s,[k,x])=>s+x*(e[k]||0),0)/w.reduce((s,x)=>s+x[1],0);
+ const P=trigDist();
  const hold=P.reduce((s,p,n)=>s+(n>5?p:0),0)*EVN;
  const pw=[3,4,5].reduce((s,k)=>s+bin(5,k,PB),0),p4=bin(5,4,PB)*KEEP[4],p5=bin(5,5,PB)*KEEP[5];
- const tw=WHEEL.reduce((s,x)=>s+x[2],0),prizes=WHEEL.reduce((s,[,x,w])=>s+(typeof x=='string'?0:w*x),0)/tw,at=k=>WHEEL.find(x=>x[1]==k)[2]/tw,hs=at('H')*EVW+at('HM')*mix(MINIW,EVMW);
- const wheel=prizes*(pw+p4*(MULT(4)-1)+p5*(MULT(5)-1))+hs*pw;
+ const tw=WHEEL.reduce((s,x)=>s+x[2],0),avg=WHEEL.reduce((s,[,x,w])=>s+w*(EVMW[x]||x),0)/tw; // average wheel prize
+ const wheel=avg*(pw+p4*(MULT(4)-1)+p5*(MULT(5)-1)); // 4 and 5 Eevees multiply whatever it lands on
  return{K:(RTP-hold-wheel)/ev,line:RTP-hold-wheel,hold,wheel,holdOdds:1/P.slice(6).reduce((s,p)=>s+p,0),wheelOdds:1/pw,odds4:1/p4,odds5:1/p5};
 }
 const M=solve();

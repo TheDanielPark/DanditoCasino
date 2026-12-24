@@ -118,8 +118,8 @@ async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');clearWins();$('won').textContent='';say('');ui();$('cab').classList.add('fast');
  const g=last=[0,1,2,3,4].map(makeReel);
  const strips=r=>g[r]=g[r].map(c=>c.s=='B'?{s:pick(keys(r).map(k=>[k,S[k].w]),1)[0]}:c),cats=[0,1,2,3,4].filter(r=>g[r].some(c=>c.s=='B'));
- const feat=force[0]=='h'&&force.length>1?force.slice(1).replace('-',''):undefined,to=force=='mw'?'HM':null;
- if(force[0]=='w'||force=='mw'){const n=+force[1]||3;[0,2,4,1,3].forEach((r,i)=>{strips(r);if(i<n)g[r][1]={s:'B'}})}
+ const feat=force[0]=='h'&&force.length>1?force.slice(1).replace('-',''):undefined,to=force[0]=='W'?force.slice(1):null;
+ if(force[0]=='w'||force[0]=='W'){const n=+force[1]||3;[0,2,4,1,3].forEach((r,i)=>{strips(r);if(i<n)g[r][1]={s:'B'}})}
  else if(cats.length>3&&Math.random()>=KEEP[cats.length])shuffle(cats).slice(3).forEach(strips);
  if(force[0]=='h')for(let i=0;i<6;i++)g[i%5][i<5?0:2]=coin();
  if(feat!==undefined)tint(g.flat().filter(c=>c.s=='C'),feat);
@@ -170,10 +170,10 @@ async function tally(B,start=0){const o=$('won');let sum=start,n=0; // start: li
  for(const h of B){for(let i=0;i<15;i++){const c=h.c[i];if(!c||c.blank)continue;const v=(JP[c.v]||c.v)*bet,el=cellB(h.el,i),big=!!JP[c.v],[x,y]=mid(el);pop(el.firstElementChild,1.3);burst(x,y,big?40:12,big?FEST:['#ffe685','#fff'],big?9:5,{k:2,s:5});el.insertAdjacentHTML('beforeend',`<b class="plus">+${money(v)}</b>`);if(big&&!skip)jingle();else ballSound(n);n++;const f=sum;sum+=v;await count(o,f,sum,big?600:190,'Bonus ');el.classList.add('counted');await pause(big?450:90)}
   if(!gaps(h)){say('Grand for filling the board!');jingle();coins(120);$('jGRAND').classList.add('hit');const f=sum;sum+=JP.GRAND*bet;await count(o,f,sum,1500,'Bonus ');$('jGRAND').classList.remove('hit')}}
  [523,659,784,1047].forEach((f,k)=>bell(f,k*.08,.13));skippable=false;ui();await wait(skip?200:700);o.classList.remove('tally');document.querySelectorAll('.counted').forEach(e=>e.classList.remove('counted'));document.querySelectorAll('.plus').forEach(e=>e.remove())}
-async function holdSpin(g){
+async function holdSpin(g,m=1){ // m: 4 or 5 Eevees on the wheel multiply the whole bonus
  party();const feat=featOf(g.flat()),has=k=>feat.includes(k),body=document.body.classList;jingle();clearWins();$('won').textContent='';
  last.forEach((col,r)=>col.forEach((c,y)=>{if(c.s=='C'&&cell(r,y))pop(cell(r,y).firstElementChild,1.3)}));await wait(500);
- await popup(`<h2>Hold &amp; Spin</h2>${[...feat].map(ftRow).join('')}<p>Press Respin for each spin; a new ball resets you to 3. Fill all 15 for the Grand.</p>`,'Start');
+ await popup(`<h2>Hold &amp; Spin</h2>${[...feat].map(ftRow).join('')}<p>Press Respin for each spin; a new ball resets you to 3. Fill all 15 for the Grand.</p>${m>1?`<p><b>${m+2} Eevees: this whole bonus pays ${m}×!</b></p>`:''}`,'Start');
  const B=newBoards(g.flat().map(c=>c.s=='C'?c:null)),S0=B[0],dual=B.length>1;
  const drawI=(b,i)=>draw(cellB(b,i),B[b].c[i]),all=()=>B.forEach((h,b)=>h.c.forEach((c,i)=>drawI(b,i)));
  const label=()=>B.forEach((h,b)=>{const st=!gaps(h)?'Full!':h.left?'':h.resolving?'Last spin':'Done';$('l'+b).innerHTML=`${dual?`<em>${b?'Top':'Bottom'}</em>`:''}Spins ${[1,2,3].map(k=>`<i class="${k<=h.left?'on':''}">${k}</i>`).join('')}${st?`<span>${st}</span>`:''}`});
@@ -205,13 +205,14 @@ async function holdSpin(g){
    h.resolving=false;if(h.hit){h.left=3;label();$('l'+b).querySelectorAll('i').forEach((e,k)=>e.animate([{transform:'scale(1.6)'},{transform:'none'}],{duration:350,delay:k*60}))}else label()}
   skippable=false;ui();await jackpots();label()}
  stopMusic();$('cab').classList.remove('fast');const fulls=B.filter(h=>!gaps(h)).length;say(fulls?'Full board!':'No respins left');if(fulls){shake(12,700);coins(120)}await wait(700);
- const win=round(B.reduce((s,h)=>s+total(h),0)*bet)+paid;await tally(B,paid);meters=null;award(win);if(win>=bet*10)await bigWin(win);
- await popup(`<h2>${fulls?'Grand! Full board!':'All wrapped up'}</h2><div class="huge">${money(win)}</div>${dual||paid?`<p>${[dual?'From both boards':'',paid?`${dual?'including':'Including'} ${money(paid)} in light jackpots`:''].filter(Boolean).join(', ')}</p>`:''}`,'Collect');
+ const sub=round(B.reduce((s,h)=>s+total(h),0)*bet)+paid,win=sub*m;await tally(B,paid);meters=null;
+ if(m>1){say(`${m+2} Eevees! Bonus × ${m}`);jingle();coins(80);await wait(500);await count($('won'),sub,win,1100,'Bonus ');pop($('won'),1.4);await wait(500)}award(win);if(win>=bet*10)await bigWin(win);
+ await popup(`<h2>${fulls?'Grand! Full board!':'All wrapped up'}</h2><div class="huge">${money(win)}</div>${m>1?`<p>${money(sub)} × ${m} for ${m+2} Eevees</p>`:''}${dual||paid?`<p>${[dual?'From both boards':'',paid?`${dual?'including':'Including'} ${money(paid)} in light jackpots`:''].filter(Boolean).join(', ')}</p>`:''}`,'Collect');
  await blizzard(()=>{body.remove('night','dual');$('l0').textContent=$('l1').textContent='';reels[1].forEach((_,r)=>strip(r,1).innerHTML='');show();ui()});say('');return win}
 
 /* ---------- the wheel ---------- */
 function wheelSVG(segs){const n=segs.length,d=360/n,P=(r,a)=>`${(r*Math.sin(a*Math.PI/180)).toFixed(2)} ${(-r*Math.cos(a*Math.PI/180)).toFixed(2)}`,C=['#d61f33','#0f8a5a'];
- const slice=(s,i)=>{const a=(i+.5)*d,f=s.c||(i==n-1&&n%2?'#1b6fd0':C[i%2]);return `<path d="M0 0L${P(100,i*d)}A100 100 0 0 1 ${P(100,(i+1)*d)}Z" fill="${f}" stroke="#ffe9a8" stroke-width="1.6"/><g transform="rotate(${a})">${s.t.map((t,k)=>`<text y="${-84+k*s.f*1.12}" text-anchor="middle" font-family="Lilita" font-size="${s.f}" fill="${k&&s.m?'#ffe27a':'#fff'}" stroke="#0006" stroke-width="2.4" paint-order="stroke">${t}</text>`).join('')}</g>`};
+ const slice=(s,i)=>{const a=(i+.5)*d,f=s.c||(i==n-1&&n%2?'#1b6fd0':C[i%2]);return `<path d="M0 0L${P(100,i*d)}A100 100 0 0 1 ${P(100,(i+1)*d)}Z" fill="${f}" stroke="#ffe9a8" stroke-width="1.6"/><g transform="rotate(${a})">${s.t.map((t,k)=>`<text y="${-84+k*s.f*1.12}" text-anchor="middle" font-family="Lilita" font-size="${s.f}" fill="${k&&s.m?'#ffe27a':'#fff'}" stroke="#0006" stroke-width="2.4" paint-order="stroke">${t}</text>`).join('')}${(s.balls||[]).map((c,k,a)=>`<circle cx="${(k-(a.length-1)/2)*12.5}" cy="-49" r="5.6" fill="${c}" stroke="#fff" stroke-width="1.3"/><circle cx="${(k-(a.length-1)/2)*12.5-1.8}" cy="-51" r="1.5" fill="#fff" opacity=".8"/>`).join('')}</g>`};
  return `<svg viewBox="-116 -122 232 238"><circle r="113" fill="#8a5a00"/><circle r="111" fill="#ffc83d"/><circle r="104" fill="#c98a00"/><g id="rot">${segs.map(slice).join('')}${segs.map((_,i)=>`<circle transform="rotate(${i*d})" cy="-97" r="3" fill="#fff3c4" stroke="#8a5a00"/>`).join('')}</g>${Array.from({length:24},(_,i)=>`<circle class="tl ${i%2?'b':''}" transform="rotate(${i*15})" cy="-107.5" r="3.2" fill="#fff"/>`).join('')}
  <circle r="26" fill="#ffc83d" stroke="#8a5a00" stroke-width="2"/><circle r="22" fill="#0f6b48"/><image href="eevee.webp" x="-21" y="-20" width="42" height="38.6"/><g id="tick"><path d="M-9-120H9L0-90Z" fill="#fff" stroke="#8d0f22" stroke-width="3" stroke-linejoin="round"/></g></svg>`}
 async function spinWheel(title,segs,at){const o=$('wheelr'),d=360/segs.length;o.querySelector('h2').textContent=title;$('wh').innerHTML=wheelSVG(segs);const go=$('go');go.textContent='Spin the wheel';go.disabled=false;o.style.display='grid';$('wh').animate([{transform:'scale(.2) rotate(-90deg)',opacity:0},{transform:'scale(1.06)',opacity:1},{transform:'none'}],{duration:600,easing:'ease-out'});play(CAROL,.3);
@@ -219,17 +220,13 @@ async function spinWheel(title,segs,at){const o=$('wheelr'),d=360/segs.length;o.
  const end=a+2160+(((-(at+.5)*d-a)%360)+360)%360+(Math.random()-.5)*d*.6;play(CAROL,.17);whoosh(.8);go.textContent='Skip';go.onclick=()=>hurry();
  const from=a,t0=performance.now();let seg=Math.floor(a/d),on=true;const run=now=>{if(!on)return;const p=Math.min(1,Math.max(0,now-t0)/6000),x=from+(end-from)*(1-(1-p)**4);set(x);const n=Math.floor(x/d);if(n!=seg){seg=n;tone(1300,0,.04,'square',.05);$('tick').animate([{transform:'rotate(-14deg)'},{transform:'none'}],{duration:110})}if(p<1)requestAnimationFrame(run)};$('tick').style.transformOrigin='0 -118px';requestAnimationFrame(run);
  await pause(6250);on=false;set(end);go.disabled=true;stopMusic();[523,659,784,1047,1319,1568].forEach((f,i)=>bell(f,i*.09,.13));const[x,y,,h]=mid($('wh'));burst(x,y-h*.38,110,FEST,12,{k:2,s:6});burst(x,y,60,FEST,14);coins(40);await wait(1200);o.style.display='none'}
-const JC={MINI:'#17a267',MINOR:'#1b8fe0',MAJOR:'#e8458b',MAXI:'#8d0f22',GRAND:'#5b1fb0'};
+const JC={MINI:'#17a267',MINOR:'#1b8fe0',MAJOR:'#e8458b',MAXI:'#c4162c',GRAND:'#e0a100'};
 async function wheel(g,land){
  party();jingle();clearWins();last.forEach((col,r)=>col.forEach((c,y)=>{if(c.s=='B'){const e=cell(r,y);pop(e.firstElementChild,1.5);const[a,b]=mid(e);burst(a,b,40,FEST,9,{k:2,s:6})}}));await wait(800);
- const m=MULT(g.filter(col=>col.some(c=>c.s=='B')).length),label=([n,x])=>n.includes('bet')?x*m+'× bet':n,hit=land?WHEEL.find(x=>x[1]==land):pick(WHEEL,2);
- await spinWheel(`${m>1?m+'× ':''}Eevee’s Bonus Wheel`,WHEEL.map(s=>s[1]=='H'?{t:['Hold','& Spin'],f:11,c:'#1b6fd0'}:s[1]=='HM'?{t:['Mini','Wheel','+ H&amp;S'],f:9.5,c:'#ff8a1f'}:{t:[JC[s[0]]?cap(s[0]):label(s),short(s[1]*m*bet)],f:10.5,m:1,c:JC[s[0]]}),WHEEL.indexOf(hit));
- if(typeof hit[1]=='string'){let feat;
-  if(hit[1]=='HM'){await popup('<h2>Mini Wheel!</h2><p>It picks your Hold &amp; Spin features.</p>','Continue');const f=pick(MINIW,1);feat=f[0];const N={I:'Ignite',M:'Dual',L:'Lights'};
-   await spinWheel('Mini Wheel',MINIW.map(([x])=>({t:[...x].map(k=>N[k]),f:13,c:x.length>1?undefined:{I:'#ff5316',M:'#7d2ae0',L:'#db1933'}[x]})),MINIW.indexOf(f))}
-  else await popup('<h2>Hold &amp; Spin!</h2>','Continue');
-  const cells=Array(15).fill(0).map(()=>({s:'T'}));shuffle([...cells.keys()]).slice(0,6).forEach(n=>cells[n]=coin());if(feat)tint(cells.filter(c=>c.s=='C'),feat);return holdSpin([cells])}
- const win=hit[1]*m*bet;award(win);if(win>=bet*20)await bigWin(win);await popup(`<h2>${JC[hit[0]]?cap(hit[0])+' jackpot!':label(hit)}</h2><div class="huge">${money(win)}</div>`,'Collect');return win}
+ const m=MULT(g.filter(col=>col.some(c=>c.s=='B')).length),hit=land?WHEEL.find(x=>x[0]==land):pick(WHEEL,2),N={I:'Ignite',M:'Dual',L:'Lights'},BC={I:'#ff7a1f',M:'#a45bff',L:'#ff3b52'};
+ await spinWheel(`${m>1?m+'× ':''}Eevee’s Bonus Wheel`,WHEEL.map(([k,x],i)=>JP[k]?{t:[cap(k),short(x*m*bet)],f:12.5,m:1,c:JC[k]}:{t:k=='IML'?['All','three']:[...k].map(f=>N[f]),f:12.5,c:k=='IML'?'#0b7f8c':['#17408f','#0f6b48'][i%2],balls:[...k].map(f=>BC[f])}),WHEEL.indexOf(hit));
+ if(!JP[hit[0]]){const cells=Array(15).fill(0).map(()=>({s:'T'}));shuffle([...cells.keys()]).slice(0,6).forEach(n=>cells[n]=coin());tint(cells.filter(c=>c.s=='C'),hit[0]);return holdSpin([cells],m)}
+ const win=hit[1]*m*bet;party();coins(120);shake(12,700);award(win);await bigWin(win);await popup(`<h2>${cap(hit[0])} jackpot!</h2><div class="huge">${money(win)}</div>${m>1?`<p>${money(hit[1]*bet)} × ${m} for ${m+2} Eevees</p>`:''}`,'Collect');return win}
 
 /* ---------- controls ---------- */
 $('den').onclick=()=>{if(busy)return;
@@ -262,6 +259,6 @@ $('cash').onclick=()=>{if(busy||bal<=0)return;const a=bal;tellEvent('cash',a);ba
 $('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
  const put=()=>{const c=Math.round($('amt').value/DENOM);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;tellEvent('deposit',c);close();ui();say('Good luck!');[784,1047,1319].forEach((f,i)=>bell(f,i*.09))};$('put').onclick=put;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')put()};$('amt').focus()};
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
-$('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more from the left on any of 25 lines. Sydney is wild on the middle three reels.</p><p class="l"><b>Eevee’s Wheel:</b> 3 Eevees spin it. 4 double the prizes and 5 triple them.</p><p class="l"><b>Hold &amp; Spin:</b> 6 or more ornaments lock in place. Colored ones turn on features:</p>${['I','M','L'].map(ftRow).join('')}<h2 style="font-size:23px">Pays per line, × bet</h2><div class="ptab"><span></span><b>3</b><b>4</b><b>5</b>${Object.keys(S).filter(k=>S[k].pay).map(k=>symbol(k)+S[k].pay.map(p=>`<span>${(p*M.K/25).toFixed(2)}</span>`).join('')).join('')}</div><p>Pays back about 95% over time. Play money only.</p>`,'Got it');
+$('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more from the left on any of 25 lines. Sydney is wild on the middle three reels.</p><p class="l"><b>Eevee’s Wheel:</b> 3 Eevees spin it for a Hold &amp; Spin with special features, or the Major, Maxi or Grand. 4 Eevees double whatever it lands on and 5 triple it.</p><p class="l"><b>Hold &amp; Spin:</b> 6 or more ornaments lock in place. Colored ones turn on features:</p>${['I','M','L'].map(ftRow).join('')}<h2 style="font-size:23px">Pays per line, × bet</h2><div class="ptab"><span></span><b>3</b><b>4</b><b>5</b>${Object.keys(S).filter(k=>S[k].pay).map(k=>symbol(k)+S[k].pay.map(p=>`<span>${(p*M.K/25).toFixed(2)}</span>`).join('')).join('')}</div><p>Pays back about 95% over time. Play money only.</p>`,'Got it');
 last=[0,1,2,3,4].map(makeReel);show();ui();
 }
