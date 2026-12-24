@@ -1,12 +1,13 @@
 # Dandito's Casino
 
-Three play-money slot games behind one lobby. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+Four play-money slot games behind one lobby. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
 
 | Game | What it's about |
 | --- | --- |
 | **Jingle Jackpot** | 25-line Christmas slot with a prize wheel and a Hold & Spin bonus |
 | **Rumble Isles** | 243 ways to win; feed three sleepy volcanoes until they erupt |
 | **Counter Crimes** | Food tumbles onto a grid while Eevee the cat causes trouble; pick one of three bonuses |
+| **Fetch, Sydney!** | 30-line slot with a prize board; Sydney the dog fetches prizes, treats boost them, and a wheel leads to free games |
 
 ## Put it online with GitHub Pages
 
@@ -48,7 +49,7 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**. W
 
 - `index.html`: the lobby and the shared balance
 - `jingle/`, `isles/`, `cat/`: one folder per game
-- `jingle/engine.js`, `cat/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
+- `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
 
 Each game is tuned in simulation to pay back about 95% over time.
 

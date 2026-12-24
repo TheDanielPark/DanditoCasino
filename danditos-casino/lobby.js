@@ -1,6 +1,6 @@
 {
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const GAMES={jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes'},frames={},ready={},seen={}; // seen: the balance each game last reported
+const GAMES={jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes',sydney:'Fetch, Sydney!'},frames={},ready={},seen={}; // seen: the balance each game last reported
 // Messages are matched by window, not by address: some viewers give every frame a blank address.
 let wallet=0,run={buy:0,spins:0,ok:true};const busyIn={},pay=()=>{if(!wallet&&!Object.values(busyIn).some(Boolean))run={buy:0,spins:0,ok:true}};
 const cash=c=>'$'+(c/100).toFixed(2);
@@ -40,7 +40,7 @@ document.querySelectorAll('.g').forEach(b=>b.onclick=()=>enter(b.dataset.g));$('
 // If the keyboard is still pointed at the lobby while a game is open, hand it (and this key press) to the game
 addEventListener('keydown',e=>{if(!now||moving||document.querySelector('dialog[open]')||(e.code!='Space'&&e.key!='Enter'))return;if(document.activeElement==$('back')&&$('back').matches(':focus-visible'))return;e.preventDefault();if(e.repeat)return;frames[now].focus();tell(now,'lobby-key')});
 $('play').addEventListener('pointerup',()=>now&&!moving&&setTimeout(()=>now&&!moving&&frames[now].focus(),0));
-// The cashier: one wallet for all three games
+// The cashier: one wallet for every game
 $('wdep').onclick=()=>{$('cage').showModal();$('amt').value='';$('err').textContent=''};$('cno').onclick=()=>$('cage').close();
 $('cform').onsubmit=e=>{e.preventDefault();const c=Math.round($('amt').value*100);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}pay();run.buy+=c;wallet+=c;tags();$('cage').close();$('wal').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:350})};
 $('wout').onclick=()=>{endRun(wallet,0);$('paid').textContent=`Cashed out ${cash(wallet)}`;wallet=0;tags();setTimeout(()=>$('paid').textContent='Pick a game',3500)};tags();
