@@ -3,9 +3,9 @@
    multiple of the bet, so wins, bonuses and jackpots all scale with it and the odds stay the same. */
 const DENS=[1,2,5,25];let den=1,cred=10;
 const fmt=(c,d)=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:2});
-const short=c=>fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>c<100?c+'¢':fmt(c,c%100?2:0);
+const short=c=>c>=1e8?tiny(c):fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>tiny(c)||(c<100?c+'¢':fmt(c,c%100?2:0));
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),round=x=>Math.floor(x+Math.random());
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,money=c=>fmt(c,2),cap=s=>s[0]+s.slice(1).toLowerCase();
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,money=c=>c>=1e8?fmt(Math.round(c/100)*100,0):fmt(c,2),cap=s=>s[0]+s.slice(1).toLowerCase();
 const LC={MINI:'#5dffa0',MINOR:'#5cc8ff',MAJOR:'#ff9ed0',MAXI:'#ff5a6a',GRAND:'#ffd257'},ORDER=['GRAND','MAXI','MAJOR','MINOR','MINI'];
 let last=null,bal=0,bet=10,busy=false,muted=false,force='',skippable=false,skip=false,hurry=()=>{},ready=null,meters=null,beat=0,away=false;
 
@@ -95,7 +95,7 @@ const cabWatch=new ResizeObserver(marquee);cabWatch.observe($('cab'));
 let oldM={};
 function ui(){tellLobby();
  for(const k of ORDER)$('j'+k).innerHTML=`<b>${cap(k)}</b><span>${short(JP[k]*bet)}</span>${meters?`<div class="meter">${Array.from({length:NEED[k]},(_,i)=>`<i class="${i<meters[k]?'on':''} ${i<meters[k]&&i>=(oldM[k]||0)?'new':''}"></i>`).join('')}</div>`:''}`;oldM=meters?{...meters}:{};
- {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=den+'¢';$('den').setAttribute('aria-label',`Denomination ${den} cents. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready||document.body.classList.contains('night')?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
+ {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=coinText(den);$('den').setAttribute('aria-label',`Coin size ${coinText(den)}. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready||document.body.classList.contains('night')?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
  $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');
  $('cash').disabled=busy||bal<=0;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!skippable&&!ready&&(busy||bal<bet)}
 const award=c=>{bal+=c;ui()},say=t=>$('msg').textContent=t;
@@ -205,9 +205,9 @@ async function holdSpin(g,m=1){ // m: 4 or 5 Eevees on the wheel multiply the wh
    h.resolving=false;if(h.hit){h.left=3;label();$('l'+b).querySelectorAll('i').forEach((e,k)=>e.animate([{transform:'scale(1.6)'},{transform:'none'}],{duration:350,delay:k*60}))}else label()}
   skippable=false;ui();await jackpots();label()}
  stopMusic();$('cab').classList.remove('fast');const fulls=B.filter(h=>!gaps(h)).length;say(fulls?'Full board!':'No respins left');if(fulls){shake(12,700);coins(120)}await wait(700);
- const sub=round(B.reduce((s,h)=>s+total(h),0)*bet)+paid,win=sub*m;await tally(B,paid);meters=null;
- if(m>1){say(`${m+2} Eevees! Bonus × ${m}`);jingle();coins(80);await wait(500);await count($('won'),sub,win,1100,'Bonus ');pop($('won'),1.4);await wait(500)}award(win);if(win>=bet*10)await bigWin(win);
- await popup(`<h2>${fulls?'Grand! Full board!':'All wrapped up'}</h2><div class="huge">${money(win)}</div>${m>1?`<p>${money(sub)} × ${m} for ${m+2} Eevees</p>`:''}${dual||paid?`<p>${[dual?'From both boards':'',paid?`${dual?'including':'Including'} ${money(paid)} in light jackpots`:''].filter(Boolean).join(', ')}</p>`:''}`,'Collect');
+ const sub=round(B.reduce((s,h)=>s+total(h),0)*bet)+paid;let win=sub*m;await tally(B,paid);meters=null;
+ if(m>1){say(`${m+2} Eevees! Bonus × ${m}`);jingle();coins(80);await wait(500);await count($('won'),sub,win,1100,'Bonus ');pop($('won'),1.4);await wait(500)}lock();win=await boost2(win,{money,tone,coins});award(win);if(win>=bet*10)await bigWin(win);
+ await popup(`<h2>${fulls?'Grand! Full board!':'All wrapped up'}</h2><div class="huge">${money(win)}</div>${boostNote()}${m>1?`<p>${money(sub)} × ${m} for ${m+2} Eevees</p>`:''}${dual||paid?`<p>${[dual?'From both boards':'',paid?`${dual?'including':'Including'} ${money(paid)} in light jackpots`:''].filter(Boolean).join(', ')}</p>`:''}`,'Collect');
  await blizzard(()=>{body.remove('night','dual');$('l0').textContent=$('l1').textContent='';reels[1].forEach((_,r)=>strip(r,1).innerHTML='');show();ui()});say('');return win}
 
 /* ---------- the wheel ---------- */
@@ -226,13 +226,14 @@ async function wheel(g,land){
  const m=MULT(g.filter(col=>col.some(c=>c.s=='B')).length),hit=land?WHEEL.find(x=>x[0]==land):pick(WHEEL,2),N={I:'Ignite',M:'Dual',L:'Lights'},BC={I:'#ff7a1f',M:'#a45bff',L:'#ff3b52'};
  await spinWheel(`${m>1?m+'× ':''}Eevee’s Bonus Wheel`,WHEEL.map(([k,x],i)=>JP[k]?{t:[cap(k),short(x*m*bet)],f:12.5,m:1,c:JC[k]}:{t:k=='IML'?['All','three']:[...k].map(f=>N[f]),f:12.5,c:k=='IML'?'#0b7f8c':['#17408f','#0f6b48'][i%2],balls:[...k].map(f=>BC[f])}),WHEEL.indexOf(hit));
  if(!JP[hit[0]]){const cells=Array(15).fill(0).map(()=>({s:'T'}));shuffle([...cells.keys()]).slice(0,6).forEach(n=>cells[n]=coin());tint(cells.filter(c=>c.s=='C'),hit[0]);return holdSpin([cells],m)}
- const win=hit[1]*m*bet;party();coins(120);shake(12,700);award(win);await bigWin(win);await popup(`<h2>${cap(hit[0])} jackpot!</h2><div class="huge">${money(win)}</div>${m>1?`<p>${money(hit[1]*bet)} × ${m} for ${m+2} Eevees</p>`:''}`,'Collect');return win}
+ const win=await boost2(hit[1]*m*bet,{money,tone,coins});party();coins(120);shake(12,700);award(win);await bigWin(win);await popup(`<h2>${cap(hit[0])} jackpot!</h2><div class="huge">${money(win)}</div>${boostNote()}${m>1?`<p>${money(hit[1]*bet)} × ${m} for ${m+2} Eevees</p>`:''}`,'Collect');return win}
 
 /* ---------- controls ---------- */
+window.onMode=m=>{DENS.splice(0,9,...(m?[1,25,100,1000,10000,100000]:[1,2,5,25]));if(!DENS.includes(den)){den=1;bet=cred;clearWins();show()}ui()};
 $('den').onclick=()=>{if(busy)return;
- const H=`<h2>Coin size</h2><p>Bets, wins, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${d}¢</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`;
+ const H=`<h2>Coin size</h2><p>Bets, wins, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`;
  open(H);$('no').onclick=close;
- $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();clearWins();show();ui();say(bal<bet?'Deposit or pick a smaller bet':`Playing ${den}¢ coins`)})};
+ $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();clearWins();show();ui();say(bal<bet?'Deposit or pick a smaller bet':`Playing ${coinText(den)} coins`)})};
 $('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){cred=b;bet=cred*den;clearWins();ui();show()}};
 const press=()=>{if(ready){const r=ready;ready=null;r()}else skippable?hurry():spin()};$('spin').onclick=press;
 /* Space and Enter play the game whatever was clicked last. The Spin button never keeps focus, because a browser

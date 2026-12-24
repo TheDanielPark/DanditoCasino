@@ -1,7 +1,7 @@
 /* Shared by every table game: the wallet, chips, bets, cards, sound and cards that pop up. Money is in cents. */
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),short=c=>c%100?money(c):'$'+(c/100).toLocaleString('en-US');
+const money=c=>c>=1e8?'$'+Math.round(c/100).toLocaleString('en-US'):'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),short=c=>c%100?money(c):'$'+(c/100).toLocaleString('en-US');
 let bal=0,busy=false,muted=false;
 document.querySelector('#app').insertAdjacentHTML('beforeend',`<div id="dock"><div id="say" aria-live="polite"></div><div id="rack"></div><div id="cash"><div><span>Balance</span><b id="bal"></b></div><div><span id="betl">Bet</span><b id="bet"></b></div></div><div id="acts"><button id="out">Collect</button><button id="main"></button><button id="dep">Deposit</button></div></div>`);
 document.body.insertAdjacentHTML('beforeend','<div id="pop" aria-live="polite"></div><canvas id="fx" aria-hidden="true"></canvas><div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>');
@@ -44,8 +44,9 @@ function result(back,stake,label=''){const e=$('pop'),net=back-stake;e.innerHTML
  if(net>0){const x=back/Math.max(1,stake);x>=10?(snd.fan(),coins(90)):(snd.win(Math.min(3,x|0)),burst(innerWidth/2,innerHeight*.38,50));}else net==0?snd.push():snd.lose()}
 
 /* ---------- chips and bets ---------- */
-const CHIPS=[[25,'#6b7a90','25¢'],[100,'#4a6fd6','$1'],[500,'#c9303f','$5'],[2500,'#1f8f55','$25'],[10000,'#26222e','$100'],[50000,'#7d3cc4','$500']];let chip=100;
-const chipLabel=c=>c<100?c+'¢':c>=1e6?'$'+(c/1e5>=1e4?Math.round(c/1e8*10)/10+'M':Math.round(c/1e4)/10+'K'):c%100&&c<10000?'$'+(c/100).toFixed(2):'$'+Math.round(c/100);
+const CHIPS=[[25,'#6b7a90','25¢'],[100,'#4a6fd6','$1'],[500,'#c9303f','$5'],[2500,'#1f8f55','$25'],[10000,'#26222e','$100'],[50000,'#7d3cc4','$500']];let chip=100;const SMALL=[...CHIPS],BIG=[[100,'#4a6fd6','$1'],[2500,'#1f8f55','$25'],[50000,'#7d3cc4','$500'],[1000000,'#c9303f','$10K'],[25000000,'#26222e','$250K'],[500000000,'#c98a00','$5M']];
+window.onMode=m=>{CHIPS.splice(0,9,...(m?BIG:SMALL));if(!CHIPS.some(x=>x[0]==chip))chip=100;bets.clear();hist=[];last=null;$('limit').textContent=m?'No limits':G.limit;G.drawBets();ui()};
+const chipLabel=c=>c<100?c+'¢':c>=1e6?tiny(c):c%100&&c<10000?'$'+(c/100).toFixed(2):'$'+Math.round(c/100);
 const chipColor=c=>[...CHIPS].reverse().find(x=>c>=x[0])?.[1]||CHIPS[0][1];
 function chipEl(c,size=30){const l=chipLabel(c),e=document.createElement('span');e.className='chip';e.style.cssText=`--k:${chipColor(c)};width:${size}px;height:${size}px;font-size:${Math.min(size*.42,size*1.25/l.length)}px`;e.innerHTML=`<i>${l}</i>`;return e}
 let bets=new Map(),hist=[],last=null;
@@ -53,13 +54,13 @@ const staked=()=>[...bets.values()].reduce((a,b)=>a+b,0);
 // G is the game: {main(): label or null, go(), drawBets(), canBet, keep: bets stay after a round}
 let G={};
 // The house limits: $1,000 on main bets, $100 on long shots, and no single bet can pay back more than $100,000
-const MAXBET=100000,MAXLONG=10000,MAXPAY=10000000,maxFor=k=>G.max(k),tooBig=()=>[...bets].some(([k,v])=>v>maxFor(k));
+const MAXBET=100000,MAXLONG=10000,MAXPAY=10000000,maxFor=k=>houseMode?Infinity:G.max(k),tooBig=()=>[...bets].some(([k,v])=>v>maxFor(k));
 function placeBet(k){if(busy||G.canBet===false)return false;const had=bets.get(k)||0,most=maxFor(k),add=Math.min(chip,most-had);if(add<=0){say(`${short(most)} is the most you can bet here`);snd.tick(300);return false}if(staked()+add>bal){say(bal?'Not enough balance for that chip':'Deposit to start');snd.tick(300);return false}hist.push([k,add]);bets.set(k,had+add);snd.chip();G.drawBets(k);ui();return true}
 function undo(){if(busy)return;const h=hist.pop();if(!h)return;const n=(bets.get(h[0])||0)-h[1];n>0?bets.set(h[0],n):bets.delete(h[0]);snd.tick(700);G.drawBets();ui()}
 function clearBets(){if(busy)return;bets.clear();hist=[];snd.tick(500);G.drawBets();ui()}
 function rebet(){if(busy||!last)return;const t=[...last.values()].reduce((a,b)=>a+b,0);if(t>bal)return say('Not enough balance to repeat that bet');bets=new Map(last);hist=[...last];snd.chip();G.drawBets();ui()}
 // Plinko and Crash have one bet, so it can be typed too. Chips add to whatever is in the box
-function typeBet(){const v=Math.round(parseFloat($('amount').value.replace(/[^\d.]/g,''))*100),c=v>0?Math.min(v,1e11):0;if(busy)return;if(c){bets.set(G.typed,c);hist=[[G.typed,c]]}else{bets.clear();hist=[]}G.drawBets();ui();if(c>maxFor(G.typed))say(`The most you can bet is ${short(maxFor(G.typed))}`);else if(G.stake()>bal)say(bal?`That is more than your ${money(bal)} balance`:'Deposit to start');else if(c)say('')}
+function typeBet(){const v=Math.round(parseFloat($('amount').value.replace(/[^\d.]/g,''))*100),c=v>0?Math.min(v,houseMode?HUGE:1e11):0;if(busy)return;if(c){bets.set(G.typed,c);hist=[[G.typed,c]]}else{bets.clear();hist=[]}G.drawBets();ui();if(c>maxFor(G.typed))say(`The most you can bet is ${short(maxFor(G.typed))}`);else if(G.stake()>bal)say(bal?`That is more than your ${money(bal)} balance`:'Deposit to start');else if(c)say('')}
 function showBet(){const i=$('amount'),c=bets.get(G.typed)||0;if(document.activeElement!=i)i.value=c?c%100?(c/100).toFixed(2):c/100:'';i.disabled=busy;$('betbox').classList.toggle('bad',!busy&&(G.stake()>bal||tooBig()))}
 // with nothing on the table, the main button repeats the last bet and plays it
 const canAgain=()=>!busy&&!bets.size&&!!last?.size&&[...last.values()].reduce((a,b)=>a+b,0)<=bal,again=()=>{if(bets.size)return true;if(!canAgain())return false;rebet();return true};
@@ -103,6 +104,6 @@ let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},tru
 addEventListener('keydown',e=>{if(e.key=='Escape'&&isOpen())return close();const a=document.activeElement;if(a?.matches('input'))return;if(!isOpen()&&!e.repeat&&G.keys?.(e.key.toLowerCase()))return e.preventDefault();
  if(e.code!='Space'&&e.key!='Enter')return;if(a?.matches('button,a')&&tabbed&&a.matches(':focus-visible')&&!a.disabled){if(e.repeat)e.preventDefault();return}e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();mainKey()});
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
-$('help').onclick=()=>popup(G.help()+`<p><b>Table limits:</b> ${G.limits} No single bet pays back more than $100,000.</p>`);
-const start=g=>{G=g;$('limit').textContent=g.limit;if(g.typed){$('bet').hidden=true;$('bet').insertAdjacentHTML('afterend','<label id="betbox">$<input id="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="13" placeholder="0" aria-label="Bet amount in dollars"></label>');const i=$('amount');i.oninput=typeBet;i.onfocus=()=>i.select();i.onblur=showBet; // only the box: redrawing the chips here would swallow the tap that caused the blur
+$('help').onclick=()=>popup(G.help()+(houseMode?'<p><b>Table limits:</b> none right now.</p>':`<p><b>Table limits:</b> ${G.limits} No single bet pays back more than $100,000.</p>`));
+const start=g=>{G=g;$('limit').textContent=houseMode?'No limits':g.limit;if(g.typed){$('bet').hidden=true;$('bet').insertAdjacentHTML('afterend','<label id="betbox">$<input id="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="13" placeholder="0" aria-label="Bet amount in dollars"></label>');const i=$('amount');i.oninput=typeBet;i.onfocus=()=>i.select();i.onblur=showBet; // only the box: redrawing the chips here would swallow the tap that caused the blur
  i.onkeydown=e=>{if(e.key=='Enter'){e.stopPropagation();i.blur()}}}say(bal?g.hint:'Deposit to start');g.drawBets();ui()};

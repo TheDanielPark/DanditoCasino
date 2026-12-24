@@ -3,14 +3,14 @@
    multiple of the bet, so wins, bonuses and jackpots all scale with it and the odds stay the same. */
 const DENS=[1,2,5,25];let den=1,cred=10;
 const fmt=(c,d)=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:2});
-const short=c=>fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>c<100?c+'¢':fmt(c,c%100?2:0);
+const short=c=>c>=1e8?tiny(c):fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>tiny(c)||(c<100?c+'¢':fmt(c,c%100?2:0));
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),rnd=n=>Math.random()*n|0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const DENOM=.01,BETS=[10,25,50,75,100],COL=['#2fe3d2','#ffe23d','#ff5a2e'];
 const VOL=[{n:'Drip',p:'Second wave',d:'When respins run out, a wave washes in one gem and two more respins. Once per bonus.'},
  {n:'Zap',p:'Doubles gems',d:'Every respin that lands a gem fires lightning at the board and doubles one gem.'},
  {n:'Toast',p:'Boosts neighbors',d:'Some gems land flaming HOT. Every gem touching one, corners included, gains 2× your bet.'}];
-const money=c=>fmt(c,2),round=x=>Math.floor(x+Math.random());
+const money=c=>c>=1e8?fmt(Math.round(c/100)*100,0):fmt(c,2),round=x=>Math.floor(x+Math.random());
 let bal=0,bet=10,busy=false,muted=false,force=null,skippable=false,skip=false,ready=null,hurry=()=>{},g,lv=[1,2,0];
 
 /* ---------- sound ---------- */
@@ -100,7 +100,7 @@ const show=()=>g.forEach((col,r)=>strip(r).innerHTML=col.map(cellHTML).join(''))
 function ui(){
  tellLobby();
  for(const k in JP)$('j-'+k).textContent=short(JP[k]*bet);
- {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=den+'¢';$('den').setAttribute('aria-label',`Denomination ${den} cents. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready||document.body.classList.contains('bonus')?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
+ {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=coinText(den);$('den').setAttribute('aria-label',`Coin size ${coinText(den)}. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready||document.body.classList.contains('bonus')?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
  $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');
  $('cash').disabled=busy||!bal;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!skippable&&!ready&&(busy||bal<bet);
 }
@@ -244,18 +244,19 @@ async function bonus(d){
  }
  music(false);skippable=true;skip=false;ui();
  let n=0;for(let i=0;i<15;i++)if(view[i]){spark(i,view[i].k,20);pop(i,1.3);snd.gem(n++);await total(view[i].v,170);cell(i).style.filter='brightness(.45)';await pause(70)}
- const win=round((h.paid+rest(h))*bet);bal+=win;$('info').textContent='Bonus '+money(win);
+ lock();const win=await boost2(round((h.paid+rest(h))*bet),{money,tone,coins});bal+=win;$('info').textContent='Bonus '+money(win);
  if(win>=bet*10)await bigWin(win);skippable=false;ui();
- await popup(`<h2>Back to sleep</h2><p>The islands paid you</p><div class="big">${money(win)}</div><p>${h.rung} reel${h.rung==1?'':'s'} burst${h.jp?', with '+money(h.jp*bet)+' in jackpots':''}.</p>`,'Collect');
+ await popup(`<h2>Back to sleep</h2><p>The islands paid you</p><div class="big">${money(win)}</div>${boostNote()}<p>${h.rung} reel${h.rung==1?'':'s'} burst${h.jp?', with '+money(h.jp*bet)+' in jackpots':''}.</p>`,'Collect');
  document.body.classList.remove('bonus');vols.forEach((v,i)=>{v.classList.remove('awake','dim');if(h.wake.includes(i))level(i,0)});show();$('info').textContent='Won '+money(win);return win;
 }
 
 /* ---------- controls ---------- */
 const close=()=>$('over').style.display='none';
+window.onMode=m=>{DENS.splice(0,9,...(m?[1,25,100,1000,10000,100000]:[1,2,5,25]));if(!DENS.includes(den)){den=1;bet=cred;show()}ui()};
 $('den').onclick=()=>{if(busy)return;
- const H=`<h2>Coin size</h2><p>Bets, wins, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${d}¢</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`;
+ const H=`<h2>Coin size</h2><p>Bets, wins, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`;
  $('over').innerHTML=`<div class="card">${H}</div>`;$('over').style.display='grid';$('no').onclick=close;
- $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show();ui();say(bal<bet?'Deposit or pick a smaller bet':`Playing ${den}¢ coins`)})};
+ $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show();ui();say(bal<bet?'Deposit or pick a smaller bet':`Playing ${coinText(den)} coins`)})};
 $('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){cred=b;bet=cred*den;ui();document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show()}};
 const press=()=>{if(ready){const r=ready;ready=null;r()}else if(skippable)hurry();else spin()};
 $('spin').onclick=press;

@@ -2,7 +2,7 @@
    With no settings in leaderboard.js the button stays hidden and the casino plays as normal. */
 {
 const $=id=>document.getElementById(id),cfg=window.LEADERBOARD||{},url=String(cfg.url||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,''),key=String(cfg.key||'').trim();
-const MIN_BUY=2000,MIN_SPINS=25,money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const MIN_BUY=50000,MIN_SPINS=25,money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const pct=g=>(g>=100?Math.round(g).toLocaleString('en-US'):(Math.round(g*10)/10).toString())+'%';
 const secret=key.startsWith('sb_secret_')||(()=>{try{return JSON.parse(atob(key.split('.')[1])).role=='service_role'}catch{return false}})();
 const on=/^https?:\/\//.test(url)&&key&&!secret;let mine=null,tab='all',ask=0;
@@ -28,7 +28,7 @@ let run=null;
 // Shown after every cash-out. Runs that qualify can also be posted.
 window.showResult=r=>{
  const up=r.out>r.buy,even=r.out==r.buy,g=r.buy?Math.abs(r.out-r.buy)/r.buy*100:0,p=g&&g<.05?'under 0.1%':pct(g),known=r.ok&&r.buy;
- const why=!on||!known?'-':!up?'Finish ahead to post a score on the leaderboard.':r.buy<MIN_BUY?`The leaderboard starts at a ${money(MIN_BUY)} buy-in, so this one can’t be posted.`:r.spins<MIN_SPINS?`The leaderboard needs ${MIN_SPINS} spins or rounds, so this one can’t be posted.`:'';
+ const why=!on||!known?'-':r.off?'Runs without limits don’t count for the leaderboard.':!up?'Finish ahead to post a score on the leaderboard.':r.buy<MIN_BUY?`The leaderboard starts at a ${money(MIN_BUY)} buy-in, so this one can’t be posted.`:r.spins<MIN_SPINS?`The leaderboard needs ${MIN_SPINS} spins or rounds, so this one can’t be posted.`:'';
  run=why?null:r;$('rh').textContent=!known?'Cashed out':even?'You broke even':up?`You’re up ${p}!`:`You’re down ${p}`;
  $('rs').replaceChildren(...(known?[['Bought in',money(r.buy)],['Cashed out',money(r.out)],[up?'Won':even?'Won or lost':'Lost',money(Math.abs(r.out-r.buy))],['Change',(up?'+':even?'':'-')+p.replace('under ',''),up?'up':even?'':'down'],['Spins and rounds',r.spins.toLocaleString('en-US')]]:[['Cashed out',money(r.out)]]).map(([k,v,c])=>{const d=document.createElement('div'),t=document.createElement('dt'),x=document.createElement('dd');t.textContent=k;x.textContent=v;if(c)x.className=c;d.append(t,x);return d}));
  $('rp').textContent=why=='-'?'':why;

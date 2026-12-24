@@ -3,10 +3,10 @@
    multiple of the bet, so wins, bonuses and jackpots all scale with it and the odds stay the same. */
 const DENS=[1,2,5,25];let den=1,cred=10;
 const fmt=(c,d)=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:2});
-const short=c=>fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>c<100?c+'¢':fmt(c,c%100?2:0);
+const short=c=>c>=1e8?tiny(c):fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>tiny(c)||(c<100?c+'¢':fmt(c,c%100?2:0));
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const DENOM=.01,BETS=[10,25,50,75,100],money=c=>fmt(c,2),round=x=>Math.floor(x+Math.random());
+const DENOM=.01,BETS=[10,25,50,75,100],money=c=>c>=1e8?fmt(Math.round(c/100)*100,0):fmt(c,2),round=x=>Math.floor(x+Math.random());
 const cap=s=>s[0]+s.slice(1).toLowerCase();
 let bal=0,bet=10,busy=false,muted=false,force=null,skippable=false,skip=false,hurry=()=>{};
 
@@ -152,7 +152,7 @@ async function fetchShow(plan,start,pre){
 
 /* ---------- a spin ---------- */
 let mode='base';
-function ui(){tellLobby();{const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=den+'¢';$('den').setAttribute('aria-label',`Denomination ${den} cents. Change it`);$('den').disabled=busy;if(bal>=bet&&$('bar').textContent==POOR)$('bar').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Skip':'Spin';
+function ui(){tellLobby();{const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=coinText(den);$('den').setAttribute('aria-label',`Coin size ${coinText(den)}. Change it`);$('den').disabled=busy;if(bal>=bet&&$('bar').textContent==POOR)$('bar').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Skip':'Spin';
  $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');
  $('cash').disabled=busy||!bal;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!skippable&&(busy||bal<bet)}
 const POOR='Deposit or pick a smaller bet',say=t=>{$('bar').className='';$('bar').textContent=t};
@@ -197,7 +197,7 @@ async function wheelVisit(title,fw){ // returns {games, grand}
 async function wheelBonus(fw){
  lock();G.forEach((col,r)=>col.forEach((c,y)=>{if(c.s=='O'){const e=cell(r,y),[x,yy]=mid(e);e.classList.add('live');burst(x,yy,40,['#dcf34a','#fff','#9a4dff'],8)}}));say('The wheel!');snd.fan();sydJump();await wait(1300);document.querySelectorAll('.live').forEach(e=>e.classList.remove('live'));
  const v=await wheelVisit('Spin for free games',fw);let win=0;
- if(v.grand){win=round(v.grand*bet);bal+=win;ui();await bigWin(win);await popup(`<h2>Grand jackpot!</h2><div class="huge">${money(win)}</div>`,'Collect')}
+ if(v.grand){win=await boost2(round(v.grand*bet),{money,tone,coins});bal+=win;ui();await bigWin(win);await popup(`<h2>Grand jackpot!</h2><div class="huge">${money(win)}</div>${boostNote()}`,'Collect')}
  else{await popup(`<h2>${v.games} free games</h2><p>Boosts stay on the board for every free game, even after Sydney fetches a prize.</p><p>Two wheels bring the wheel back.</p>`,'Play');
   let left=v.games,played=0,sum=0,extra=0;mode='free';music('free');$('info').textContent='Bonus '+money(0);
   while(left&&played<MAXFREE){left--;played++;$('bar').className='hud';$('bar').innerHTML=`<span>Free game <b>${played}</b></span><span><b>${left}</b> left</span>`;
@@ -206,14 +206,15 @@ async function wheelBonus(fw){
    const plan=fetchPlan(g,mults());if(plan)sum+=round(await fetchShow(plan,sum,'Bonus '));
    if(again){lock();music();say('Two wheels! Spin again');snd.fan();await wait(900);const w=await wheelVisit('The wheel is back');if(w.grand){extra+=w.grand;const a=sum;sum+=round(w.grand*bet);await count($('info'),a,sum,900,'Bonus ')}left+=Math.min(w.games,MAXFREE-played-left);music('free')}
    if(skippable)await pause(L.won.length?150:330);else await wait(200)}
-  mode='base';music();lock();const low=sum<FREEMIN*bet;win=Math.max(sum,FREEMIN*bet);bal+=win;ui();$('info').textContent='Bonus '+money(win);if(win>=bet*10)await bigWin(win);
-  await popup(`<h2>Game, set, treat</h2><p>${played} free games brought back</p><div class="huge">${money(win)}</div>${low?`<p>Topped up from ${money(sum)} to the bonus minimum.</p>`:''}`,'Collect')}
+  mode='base';music();lock();const low=sum<FREEMIN*bet;win=await boost2(Math.max(sum,FREEMIN*bet),{money,tone,coins});bal+=win;ui();$('info').textContent='Bonus '+money(win);if(win>=bet*10)await bigWin(win);
+  await popup(`<h2>Game, set, treat</h2><p>${played} free games brought back</p><div class="huge">${money(win)}</div>${boostNote()}${low?`<p>Topped up from ${money(sum)} to the bonus minimum.</p>`:''}`,'Collect')}
  $('info').textContent='Won '+money(win);await newBoard();return win}
 
 /* ---------- controls ---------- */
+window.onMode=m=>{DENS.splice(0,9,...(m?[1,25,100,1000,10000,100000]:[1,2,5,25]));if(!DENS.includes(den)){den=1;bet=cred;syncBoard()}ui()};
 $('den').onclick=()=>{if(busy)return;
- open(`<h2>Coin size</h2><p>Bets, prizes, bonuses and jackpots all scale together. Each bet keeps its own boosts.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${d}¢</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`);$('no').onclick=close;
- $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();$('info').textContent='';syncBoard();ui();say(bal<bet?POOR:`Playing ${den}¢ coins`)})};
+ open(`<h2>Coin size</h2><p>Bets, prizes, bonuses and jackpots all scale together. Each bet keeps its own boosts.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`);$('no').onclick=close;
+ $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();$('info').textContent='';syncBoard();ui();say(bal<bet?POOR:`Playing ${coinText(den)} coins`)})};
 $('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){cred=b;bet=cred*den;syncBoard();ui()}};
 const press=()=>skippable?hurry():spin();$('spin').onclick=press;
 /* Space and Enter play the game whatever was clicked last. Buttons never keep focus, because a browser
