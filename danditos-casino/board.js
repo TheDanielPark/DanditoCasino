@@ -15,10 +15,12 @@ const top=since=>call('scores?select=id,name,buy_in,cash_out,spins,gain,created_
 async function load(){const n=++ask;$('rows').replaceChildren();$('bmsg').textContent='Loading scores...';
  try{const rows=(await top(tab=='week'?new Date(Date.now()-6048e5).toISOString():'')).slice(0,20);if(n!=ask)return;$('bmsg').textContent=rows.length?'':tab=='week'?'No scores in the last 7 days. Go take the top spot.':'No scores yet. Be the first.';
   rows.forEach((r,i)=>{const li=document.createElement('li'),add=(p,t,x)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};add(li,'i',i+1);const d=add(li,'div','');add(d,'strong',r.name);const m=add(d,'small','');add(m,'span',`${money(r.buy_in)} to ${money(r.cash_out)}`);add(m,'span',new Date(r.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}));add(li,'em','+'+pct(+r.gain));
-   if(mine&&r.name==mine.name&&r.buy_in==mine.buy_in&&r.cash_out==mine.cash_out)li.className='me';$('rows').append(li)})}
+   if(mine&&r.name==mine.name&&r.buy_in==mine.buy_in&&r.cash_out==mine.cash_out)li.className='me';$('rows').append(li)});
+  // a lower score under a name that already has a better one is saved but not shown, so say why
+  if(mine&&!$('rows').querySelector('.me')){const b=rows.find(r=>String(r.name).trim().toLowerCase()==mine.name.toLowerCase());$('bmsg').textContent=b?`Saved, but ${b.name}’s best is still +${pct(+b.gain)}, so that one stays up. Use a new name to list both.`:'Saved, but it didn’t make this list.'}}
  catch(e){if(n!=ask)return;console.warn('Leaderboard:',e);$('bmsg').textContent='The leaderboard isn’t answering right now. Try again in a minute.'}}
 const tabs=[...document.querySelectorAll('.tabs button')],pickTab=t=>{tab=t;tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));load()};
-const openBoard=()=>{$('board').showModal();$('board').scrollTop=0;pickTab(tab)};
+const openBoard=keep=>{if(keep!==true)mine=null;$('board').showModal();$('board').scrollTop=0;pickTab(tab)};
 async function teaser(){try{const[r]=await top('');$('lbtop').textContent=r?`${r.name} +${pct(+r.gain)}`:''}catch{}}
 tabs.forEach(b=>b.onclick=()=>pickTab(b.dataset.t));$('lb').onclick=openBoard;$('bno').onclick=()=>$('board').close();
 for(const id of['board','result'])$(id).addEventListener('close',()=>window.backToGame?.());
@@ -36,7 +38,7 @@ window.showResult=r=>{
 $('rno').onclick=()=>$('result').close();
 $('rform').onsubmit=async e=>{e.preventDefault();if($('rpost').disabled||!run)return;const name=$('rname').value.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);if(!name){$('rerr').textContent='Add a name first.';return}
  $('rpost').disabled=true;$('rpost').textContent='Posting...';$('rerr').textContent='';const row={name,buy_in:run.buy,cash_out:run.out,spins:run.spins};
- try{await call('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)});try{localStorage.setItem('dc-name',name)}catch{}mine=row;run=null;$('result').close();tab='all';openBoard();teaser()}
+ try{await call('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)});try{localStorage.setItem('dc-name',name)}catch{}mine=row;run=null;$('result').close();tab='all';openBoard(true);teaser()}
  catch(err){console.warn('Leaderboard:',err);$('rpost').disabled=false;$('rpost').textContent='Try again';$('rerr').textContent=/too many scores/i.test(err.message)?'The board is busy. Wait a minute and try again.':'That didn’t post. Check your connection and try again.'}};
 if(on){$('lb').hidden=false;$('fine').textContent='Play money only. One balance for every game.';teaser()}
 }

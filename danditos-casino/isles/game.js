@@ -137,7 +137,7 @@ async function spin(){
  }
  const flying=feed(d);
  if(d.wake.length){await flying;total+=await bonus(d)}
- if(total)say(total>=bet*10?'What a haul!':total>=bet?'Nice one':'A little back');else say('Feed the volcanoes');
+ if(total)say(total>=bet*10?'What a haul!':total>=bet?'Nice one':'A little back');else say(d.g.flat().filter(c=>c.s=='O').length==SIX-1?'So close! 6 gems wake a volcano':'Feed the volcanoes');
  skippable=false;busy=false;ui();
 }
 // gems fly from the reels into their volcano; it swells, stirs and sometimes wakes
@@ -171,10 +171,10 @@ async function bonus(d){
   if(n>=d.direct){ // set off by the volcano that erupted first: throw a lava bomb across
    const p=d.wake[0],[x,y]=crater(p),[X,Y]=crater(k),f=document.createElement('div');say(`${VOL[p].n} sets off ${VOL[k].n}!`);f.className='fireball';f.style.cssText=`left:${x-24}px;top:${y-24}px;width:48px;height:48px;background:radial-gradient(circle,#fff 0 18%,${COL[p]} 55%,${COL[p]}00)`;document.body.append(f);fount(x,y,50,[COL[p],'#fff'],12);tone(300,0,.6,'sine',.18,1000);
    await f.animate([{transform:'scale(.4)'},{transform:`translate(${(X-x)/2}px,${Math.min(0,Y-y)-70}px) scale(1.5)`,easing:'ease-in'},{transform:`translate(${X-x}px,${Y-y}px) scale(.8)`}],{duration:750,easing:'ease-out'}).finished;f.remove();fount(X,Y,40,[COL[p],COL[k]],9);snd.gulp();shake(6,250)}
-  else say(VOL[k].n+' is stirring...');vols[k].classList.add('peek');snd.rumble(1.4);snd.tense(1.4);shake(4,1400);await wait(1400);
+  else say((d.six&&!n?d.g.flat().filter(c=>c.s=='O').length+' gems! ':'')+VOL[k].n+' is stirring...');vols[k].classList.add('peek');snd.rumble(1.4);snd.tense(1.4);shake(4,1400);await wait(1400);
   vols[k].classList.remove('peek');vols[k].classList.add('awake');level(k,6);const[x,y]=crater(k);fount(x,y,160,[COL[k],COL[k],'#fff'],15,{d:.009,s:6});snd.boom();shake(13,700);say(VOL[k].n+' is awake!');await wait(850)}
  vols.forEach((v,i)=>v.classList.toggle('dim',!d.wake.includes(i)));
- await popup(`<h2>${d.wake.length==3?'Full eruption!':d.wake.map(k=>VOL[k].n).join(' + ')+' woke up!'}</h2>${d.wake.map(k=>`<div class="pw">${gemIcon(k)}<div><b>${VOL[k].n}: ${VOL[k].p.toLowerCase()}</b><br>${VOL[k].d}</div></div>`).join('')}<p>Press Respin. Gems lock in place, and each new gem resets you to 3 respins. Fill a reel and it bursts: it pays, clears, and climbs the lava ladder.</p>`,'Start');
+ await popup(`<h2>${d.wake.length==3?'Full eruption!':d.wake.map(k=>VOL[k].n).join(' + ')+' woke up!'}</h2>${d.wake.map(k=>`<div class="pw">${gemIcon(k)}<div><b>${VOL[k].n}: ${VOL[k].p.toLowerCase()}</b><br>${VOL[k].d}</div></div>`).join('')}<p>Press Respin. Gems lock in place, and each new gem resets you to 3 respins. Fill a reel and it bursts: it pays, clears, and climbs the lava ladder.</p>${d.wake.length<3?'<p>Watch for a gem of another colour. It might wake its volcano too and add that power on top.</p>':''}`,'Start');
  document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));$('info').textContent='';document.body.classList.add('bonus');
  const h=begin(d.wake,d.g.flat()),view=h.c.map((c,i)=>c&&!h.seed.includes(i)?{...c}:null);let paid=0,first=true;
  const put=i=>{cell(i).className='cell';cell(i).innerHTML=view[i]?gem(view[i]):''};
@@ -202,7 +202,7 @@ async function bonus(d){
   await pause(900);$('reels').classList.remove('heating');document.querySelectorAll('.near').forEach(c=>c.classList.remove('near'));if(view[e.i]){view[e.i].hot=false;put(e.i)}banner()}
  ladder(0);left(3);ui();
  // lava bombs: the awake volcanoes throw the first gems onto the board
- for(const[n,i]of h.seed.entries()){const k=h.c[i].k,[x,y]=crater(d.wake[n%d.wake.length]),[a,b,w]=mid(cell(i)),f=document.createElement('div');f.innerHTML=gem(h.c[i]);f.style.cssText=`position:fixed;z-index:6;left:${a-w/2}px;top:${b-w/2}px;width:${w}px;height:${w}px`;document.body.append(f);
+ for(const[n,i]of h.seed.entries()){const k=h.c[i].k,[x,y]=crater(k),[a,b,w]=mid(cell(i)),f=document.createElement('div');f.innerHTML=gem(h.c[i]);f.style.cssText=`position:fixed;z-index:6;left:${a-w/2}px;top:${b-w/2}px;width:${w}px;height:${w}px`;document.body.append(f);
   fount(x,y,30,[COL[k],'#fff'],10);tone(300,0,.35,'sine',.15,900);
   await f.animate([{transform:`translate(${x-a}px,${y-b}px) scale(.2)`},{transform:`translate(${(x-a)*.5}px,${y-b-70}px) scale(1.1) rotate(180deg)`,offset:.45},{transform:'rotate(360deg)'}],{duration:430,easing:'ease-in'}).finished;
   f.remove();view[i]={...h.c[i]};put(i);snd.gem(n);spark(i,k);shake(4,180)}
@@ -220,6 +220,14 @@ async function bonus(d){
     // a hot gem with nothing beside it just cools off, and says so
     const used=new Set(ev.filter(x=>x.t=='heat').map(x=>x.i));for(const[i,c]of e.land)if(c.hot&&!used.has(i)){lock();banner('Hot gem, but nothing is touching it');tone(700,0,.5,'sine',.06,180);await pause(850);view[i].hot=false;put(i);banner()}
     if(n){left(3);$('left').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:300})}}
+   // a gem of a sleeping volcano: it stirs, then either joins in (a bonus in the bonus) or drops off again
+   if(e.t=='fizz'||e.t=='join'){const v=vols[e.k],[cx,cy]=crater(e.k);cell(e.i).classList.add('near');$('reels').classList.add('heating');banner(`A ${VOL[e.k].n} gem! Will ${VOL[e.k].n} wake up?`);pop(e.i,1.6);spark(e.i,e.k,30);v.classList.remove('dim');v.classList.add('peek');snd.rumble(1.2);snd.tense(1.2);shake(4,1100);await wait(1250);v.classList.remove('peek');$('reels').classList.remove('heating');cell(e.i).classList.remove('near');
+    if(e.t=='fizz'){v.classList.add('dim');tone(300,0,.5,'sine',.12,130);banner(`${VOL[e.k].n} went back to sleep`);view[e.i].k=e.to;put(e.i);pop(e.i);await wait(700);banner()}
+    else{banner();v.classList.add('awake');level(e.k,6);fount(cx,cy,170,[COL[e.k],COL[e.k],'#fff'],15,{d:.009,s:6});snd.boom();snd.fan();shake(13,700);coins(40);await wait(700);
+     await popup(`<h2>Bonus in a bonus!</h2><div class="pw">${gemIcon(e.k)}<div><b>${VOL[e.k].n} joins in: ${VOL[e.k].p.toLowerCase()}</b><br>${VOL[e.k].d}</div></div><p>${VOL[e.k].n} throws in ${e.land.length} more gem${e.land.length==1?'':'s'}, and your respins refill to 3.</p>`,'Keep going');
+     for(const[i,c]of e.land){view[i]=c;put(i);const[a,b]=mid(cell(i)),f=document.createElement('div');cell(i).style.visibility='hidden';f.className='fireball';f.style.cssText=`left:${cx-24}px;top:${cy-24}px;width:48px;height:48px;background:radial-gradient(circle,#fff 0 18%,${COL[e.k]} 55%,${COL[e.k]}00)`;document.body.append(f);tone(300,0,.35,'sine',.15,900);
+      await f.animate([{transform:'scale(.4)'},{transform:`translate(${(a-cx)*.5}px,${b-cy-70>0?(b-cy)*.3-60:-60}px) scale(1.4)`,offset:.45},{transform:`translate(${a-cx}px,${b-cy}px) scale(.8)`}],{duration:480,easing:'ease-in'}).finished;f.remove();cell(i).style.visibility='';pop(i,1.5);spark(i,e.k,30);snd.gem(6);shake(5,200)}
+     left(3);await wait(300)}}
    if(e.t=='heat')await heat(e);
    if(e.t=='zap'){const to=mid(cell(e.i));vols[1].animate([{filter:'brightness(2.4)'},{filter:'none'}],{duration:400});bolt(crater(1),to);await pause(130);bolt(crater(1),to);snd.zap();shake(7,300);view[e.i].v=e.v;put(e.i);pop(e.i,1.7);spark(e.i,1,40);
     cell(e.i).insertAdjacentHTML('beforeend','<b class="w" style="bottom:auto;top:-4%;z-index:3">2×</b>');cell(e.i).lastChild.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],{duration:900,fill:'forwards'});await pause(620)}
@@ -239,7 +247,7 @@ async function bonus(d){
  const win=round((h.paid+rest(h))*bet);bal+=win;$('info').textContent='Bonus '+money(win);
  if(win>=bet*10)await bigWin(win);skippable=false;ui();
  await popup(`<h2>Back to sleep</h2><p>The islands paid you</p><div class="big">${money(win)}</div><p>${h.rung} reel${h.rung==1?'':'s'} burst${h.jp?', with '+money(h.jp*bet)+' in jackpots':''}.</p>`,'Collect');
- document.body.classList.remove('bonus');vols.forEach((v,i)=>{v.classList.remove('awake','dim');if(d.wake.includes(i))level(i,0)});show();$('info').textContent='Won '+money(win);return win;
+ document.body.classList.remove('bonus');vols.forEach((v,i)=>{v.classList.remove('awake','dim');if(h.wake.includes(i))level(i,0)});show();$('info').textContent='Won '+money(win);return win;
 }
 
 /* ---------- controls ---------- */
@@ -276,7 +284,7 @@ $('dep').onclick=()=>{if(busy)return;$('over').innerHTML='<div class="card"><h2>
  const put=()=>{const c=Math.round($('amt').value/DENOM);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}bal+=c;tellEvent('deposit',c);close();ui();say('Good luck!');snd.win(3)};
  $('put').onclick=put;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')put()};$('amt').focus()};
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
-$('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more symbols on neighbouring reels from the left, in any row: 243 ways. A gecko in a win climbs to fill its whole reel with wilds.</p><p class="l">Gems feed the volcano of their colour. Any gem can wake it, and a waking volcano can set off the others.</p>${VOL.map((v,k)=>`<div class="pw">${gemIcon(k)}<div><b>${v.n}: ${v.p.toLowerCase()}</b><br>${v.d}</div></div>`).join('')}<p class="l">In the bonus, a full reel bursts and climbs the ladder. Bursts for each jackpot: Mini 2, Minor 3, Major 5, Maxi 7, Grand 9.</p><b>Prize per way, × bet (3, 4, 5 reels)</b><div class="pay">${Object.entries(SYM).filter(x=>x[1].pay).map(([k,x])=>art({s:k})+x.pay.map(p=>`<span>${p}×</span>`).join('')).join('')}</div><p>Built to pay back about 95% over time. A volcano's size is just for show and doesn't change its odds. Play money only.</p>`,'Got it');
+$('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more symbols on neighbouring reels from the left, in any row: 243 ways. A gecko in a win climbs to fill its whole reel with wilds.</p><p class="l"><b>6 or more gems always start a bonus</b>, waking the volcano whose colour you have most of. Fewer gems can still wake one by surprise, and a waking volcano can set off the others.</p>${VOL.map((v,k)=>`<div class="pw">${gemIcon(k)}<div><b>${v.n}: ${v.p.toLowerCase()}</b><br>${v.d}</div></div>`).join('')}<p class="l">In the bonus, a gem of another colour can wake its volcano too. Its power joins in, it throws in more gems, and your respins refill.</p><p class="l">A full reel bursts and climbs the ladder. Bursts for each jackpot: Mini 2, Minor 3, Major 5, Maxi 7, Grand 9.</p><b>Prize per way, × bet (3, 4, 5 reels)</b><div class="pay">${Object.entries(SYM).filter(x=>x[1].pay).map(([k,x])=>art({s:k})+x.pay.map(p=>`<span>${p}×</span>`).join('')).join('')}</div><p>Built to pay back about 95% over time. A volcano's size is just for show and doesn't change its odds. Play money only.</p>`,'Got it');
 
 g=[0,1,2,3,4].map(r=>[0,1,2].map(()=>rcell(r)));show();ui();
 }
