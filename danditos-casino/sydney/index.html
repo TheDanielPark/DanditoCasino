@@ -55,7 +55,7 @@ h1{font-size:clamp(20px,5.9vw,30px);line-height:1;color:var(--ball);white-space:
 .cell.D{background:radial-gradient(circle,var(--b),color-mix(in srgb,var(--b) 45%,#0b1645) 82%)}.cell.F{background:#c2410c}.cell.T{background:#6b3a12}.cell.O{background:#5b21b6}
 .tx{font-family:Bowlby;stroke:var(--ink);stroke-width:4.5;paint-order:stroke fill;stroke-linejoin:round}.tg{font-family:Bowlby;stroke:#0b1645;stroke-width:2;paint-order:stroke fill}
 .let{font:400 calc(var(--c)*.58)/1 Bowlby;-webkit-text-stroke:calc(var(--c)*.09) var(--ink);paint-order:stroke fill}.lA{color:#ff8a65}.lK{color:#8db4ff}.lQ{color:#ff9dbb}.lJ{color:#8fe0a8}
-.reels-dim .cell:not(.win):not(.live){filter:brightness(.55) saturate(.7)}
+.reels-dim .cell:not(.win):not(.live):not(.paid){filter:brightness(.55) saturate(.7)}
 .cell.win>*{animation:pop .24s 5 alternate}@keyframes pop{to{transform:scale(1.13)}}
 .cell.live{animation:live .32s infinite alternate;position:relative;z-index:2}@keyframes live{to{box-shadow:inset 0 0 0 4px #fff,0 0 18px 3px #fff}}
 .reel.tease{animation:tz .16s infinite alternate}@keyframes tz{from{box-shadow:inset 0 0 0 5px var(--ball)}to{box-shadow:inset 0 0 0 5px #fff}}
@@ -63,6 +63,8 @@ h1{font-size:clamp(20px,5.9vw,30px);line-height:1;color:var(--ball);white-space:
 .cell{position:relative}.cell.treatfx{z-index:4}.treatfx>svg{animation:gnaw .11s infinite alternate}@keyframes gnaw{from{transform:rotate(-11deg) scale(1.16)}to{transform:rotate(11deg) scale(1.32)}}
 .cell.fetchfx{z-index:4}.fetchfx>svg{animation:serve .3s infinite alternate}@keyframes serve{to{transform:scale(1.28) rotate(-5deg)}}.ring{position:absolute;inset:0;border:6px solid var(--ball);border-radius:50%;animation:ring .65s ease-out forwards;pointer-events:none}@keyframes ring{from{transform:scale(.4)}to{transform:scale(2.6);opacity:0}}
 .cell.treatfx,.cell.fetchfx{overflow:visible}
+.won{position:absolute;left:50%;bottom:4%;translate:-50% 0;z-index:2;font:400 calc(var(--c)*var(--f,.2))/1 Bowlby;background:var(--ball);color:var(--ink);border-radius:6px;padding:.22em .32em .16em;white-space:nowrap;box-shadow:0 0 0 2px var(--ink)}
+.cashfly{width:auto;height:auto;margin:0;font:400 25px/1 Bowlby;color:var(--ball);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;white-space:nowrap}
 /* controls */
 #mid{z-index:3;display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;height:56px;padding-top:8px}.side{display:flex;gap:5px}.side svg{display:block}#mid .side button:not(#den){padding:0 9px}
 #info{font-size:clamp(17px,5vw,26px);line-height:1.02;text-shadow:0 2px 0 var(--ink)}

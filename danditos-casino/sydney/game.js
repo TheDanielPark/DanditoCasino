@@ -61,7 +61,7 @@ const calmAnim=(el,k,o)=>calm?Promise.resolve():el.animate(k,o).finished.catch((
 /* ---------- the scoreboard ----------
    Boosts build up between spins. Each bet and coin size keeps its own board, so changing the bet can't carry them over. */
 const boards={},mults=()=>boards[cred+'|'+den]||=fresh();let view=[];
-const pz=i=>$('board').children[i],worth=i=>BOARD[i][1]*view[i]*bet;
+const pz=i=>$('board').children[i],worth=i=>BOARD[i][1]*bet; // the board shows the plain prize, with its multiplier above it
 function drawBoard(){$('board').innerHTML=BOARD.map((b,i)=>`<div class="pz ${b[0]?'j':''} ${i?'':'G'}"><div class="n"><b>${b[0]&&cap(b[0])}</b><em></em></div><span></span></div>`).join('');BOARD.forEach((_,i)=>drawPz(i))}
 function drawPz(i){const e=pz(i),t=short(worth(i));e.querySelector('span').textContent=t;e.style.setProperty('--f',Math.min(.3,(i?1.55:3.2)/t.length));e.querySelector('em').textContent=view[i]>1?'×'+view[i]:''}
 const syncBoard=()=>{view=[...mults()];drawBoard()};
@@ -99,16 +99,16 @@ async function spinReels(g,quick){
   if(hope){$('reels').classList.remove('reels-dim');lit.forEach(e=>e.classList.remove('live'));if(wheels>wasWheels){shake(12,700);coins(30)}else tone(260,0,.5,'sine',.12,130)}
   // a treat or a fetch stops everything for its own moment before the next reel
   for(let y=0;y<3;y++)if(g[r][y].s=='T'){lock();await treatMoment(cell(r,y),quick)}
-  for(let y=0;y<3;y++)if(g[r][y].s=='F'){lock();await fetchMoment(cell(r,y),r,quick,dogs);if(r<4)hunt=true}
+  for(let y=0;y<3;y++)if(g[r][y].s=='F'&&(r<4||dogs)){lock();await fetchMoment(cell(r,y),r,quick,dogs);if(r<4)hunt=true}
   if(r<4&&!hunt&&!skippable)unlock()}
 }
 // TREAT!: the symbol shakes, bones rain around it, then a prize on the board grows
 async function treatMoment(e,quick){const u=boost(mults()),[x,y,w]=mid(e),T=quick?900:1300;e.classList.add('live','treatfx');say('TREAT!');snd.treat();sydJump();bark(1.15,.05,.25);shake(9,T);burst(x,y,40,['#f2b26b','#fff3dc','#ffc928'],8);
  const bone=()=>add({x:x+(Math.random()-.5)*w*3.2,y:y-w*(1.6+Math.random()),vx:(Math.random()-.5)*2,vy:1+Math.random()*3,g:.22,d:.011,s:w*(.13+Math.random()*.1),c:'#f2b26b',k:4});
  for(let i=0;i<8;i++)bone();const rain=setInterval(()=>{bone();bone();if(Math.random()<.4)noise(0,.05,1900+Math.random()*1200,.13)},55);await wait(T*.55);snd.treat();shake(7,T*.45);await wait(T*.45);clearInterval(rain);
- if(u){say(`${prizeName(u.i)} is boosted!`);await showBoost(u,[x,y]);await wait(quick?120:220)}e.classList.remove('live','treatfx')}
+ if(u){say(`${prizeName(u.i)} is now ×${u.to}!`);await showBoost(u,[x,y]);await wait(quick?120:220)}e.classList.remove('live','treatfx')}
 // FETCH!: tennis balls fly and Sydney barks, then the rest of the reels drop slowly
-async function fetchMoment(e,r,quick,dogs){const last=r==4,T=last?(dogs?900:600):quick?1000:1600,[x,y]=mid(e);e.classList.add('live','fetchfx');say(last&&!dogs?'FETCH! But no Sydney this time':'FETCH!');sydJump();[0,.17,.42].forEach((t,i)=>bark(1+i*.07,t,.34));shake(10,T);
+async function fetchMoment(e,r,quick,dogs){const last=r==4,T=last?900:quick?1000:1600,[x,y]=mid(e);e.classList.add('live','fetchfx');say('FETCH!');sydJump();[0,.17,.42].forEach((t,i)=>bark(1+i*.07,t,.34));shake(10,T);
  const balls=n=>{for(let i=0;i<n;i++){const a=Math.random()*6.3,v=4+Math.random()*9;add({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,g:.3,d:.014,s:7+Math.random()*7,c:'#dcf34a',k:5})}};balls(16);snd.pock();const more=setInterval(()=>{balls(5);snd.pock(1+Math.random()*.4);const m=document.createElement('i');m.className='ring';e.append(m);setTimeout(()=>m.remove(),650)},300);
  await wait(T*.6);if(!last)bark(1.2,0,.3);await wait(T*.4);clearInterval(more);e.classList.remove('fetchfx');if(last)e.classList.remove('live')}
 const LCOL=['#dcf34a','#ff7043','#ff9dbb','#59d0ff','#ffc928','#8fe0a8'];
@@ -119,6 +119,11 @@ function drawLines(won){$('reels').classList.add('reels-dim');for(const[L,n]of w
 const sydJump=()=>{const s=$('syd');s.classList.remove('jump');s.offsetWidth;s.classList.add('jump')};$('syd').addEventListener('animationend',e=>e.animationName=='jump'&&$('syd').classList.remove('jump'));
 
 const prizeName=i=>BOARD[i][0]?cap(BOARD[i][0]):short(BOARD[i][1]*bet);
+
+// the full amount runs back down and stays under the Sydney that fetched it, adding up if there is more than one
+async function bringBack(e,v,X,Y,after){const was=+e.dataset.won||0;e.dataset.won=was+v;await wait(after);const[x,y,w]=mid(e),f=document.createElement('div');f.className='fly cashfly';f.textContent=short(v);f.style.left=X+'px';f.style.top=Y+'px';document.body.append(f);
+ await calmAnim(f,[{transform:'translate(-50%,-50%) scale(1.15)'},{transform:`translate(-50%,-50%) translate(${x-X}px,${y+w*.32-Y}px) scale(.8)`}],{duration:360,easing:'ease-in'});f.remove();
+ let b=e.querySelector('.won');if(!b){b=document.createElement('b');b.className='won';e.append(b);e.classList.add('paid')}const t=short(+e.dataset.won);b.textContent=t;b.style.setProperty('--f',Math.min(.2,1.02/t.length));calmAnim(b,[{transform:'scale(1.6)'},{transform:'none'}],{duration:220});snd.pock(1.3);burst(x,y+w*.32,12,['#dcf34a','#fff'],4)}
 
 /* ---------- fetch: each Sydney brings prizes off the board ---------- */
 async function fetchShow(plan,start,pre){
@@ -140,9 +145,9 @@ async function fetchShow(plan,start,pre){
    {const[x,y]=mid(e),[X,Y]=mid(el),f=document.createElement('div');f.className='fly';f.innerHTML=svg(ball(col));f.style.left=x+'px';f.style.top=y+'px';document.body.append(f);bark(1.15+j*.05,0,.2);
    const tr=calm?0:setInterval(()=>{const[a,b]=mid(f);add({x:a,y:b,vx:0,vy:0,g:0,d:.06,s:7,c:col})},22);await calmAnim(f,[{transform:'scale(.7)'},{transform:`translate(${(X-x)*.55+(j%2?40:-40)}px,${(Y-y)*.6}px) scale(1.5) rotate(300deg)`,offset:.5},{transform:`translate(${X-x}px,${Y-y}px) scale(.9) rotate(620deg)`}],{duration:430,easing:'ease-in'});clearInterval(tr);f.remove();
    const v=p.v*bet,g=document.createElement('div');$('board').classList.remove('picking');el.classList.add('hit');snd.pock();snd.got(n++);burst(X,Y,jack?60:20,[col,'#fff','#ffc928'],jack?10:6);if(jack){shake(6,350);if(p.i<4)coins(70);snd.fan()}
-   g.className='gain';g.innerHTML=p.meter>1?`<small>${short(worth(p.i))} × ${p.meter}</small>+${short(v)}`:`+${short(v)}`;const b=$('board').getBoundingClientRect();g.style.left=Math.max(52,Math.min(b.width-52,X-b.x))+'px';g.style.top=Y-b.y+'px';$('board').append(g);calmAnim(g,[{transform:'scale(.4)'},{transform:'scale(1.25)',offset:.15},{transform:'none',offset:.25},{transform:'translateY(-6px)',opacity:1,offset:.8},{transform:'translateY(-22px)',opacity:0}],{duration:1300}).then(()=>g.remove());if(calm)setTimeout(()=>g.remove(),1200);
-   const from=sum;sum+=v;count($('info'),from,sum,300,pre);setTimeout(()=>el.classList.remove('hit'),650);await wait(jack?1100:j<s.got.length-1?340:480)}}
-  e.classList.remove('live');await wait(rain?420:120)}
+   g.className='gain';g.innerHTML=p.m*p.meter>1?`<small>${[short(worth(p.i)),...[p.m,p.meter].filter(x=>x>1)].join(' × ')}</small>${short(v)}`:short(v);const b=$('board').getBoundingClientRect();g.style.left=Math.max(52,Math.min(b.width-52,X-b.x))+'px';g.style.top=Y-b.y+'px';$('board').append(g);calmAnim(g,[{transform:'scale(.4)'},{transform:'scale(1.25)',offset:.15},{transform:'none',offset:.25},{transform:'translateY(-6px)',opacity:1,offset:.8},{transform:'translateY(-22px)',opacity:0}],{duration:1300}).then(()=>g.remove());if(calm)setTimeout(()=>g.remove(),1200);
+   const from=sum;sum+=v;count($('info'),from,sum,300,pre);setTimeout(()=>el.classList.remove('hit'),650);bringBack(e,v,X,Y,jack?620:380);await wait(jack?1100:j<s.got.length-1?340:480)}}
+  await wait(rain?420:300);e.classList.remove('live')}
  Fs.forEach(e=>e.classList.remove('live'));await wait(450);m.classList.remove('on');$('reels').classList.remove('reels-dim');$('info').textContent=pre+money(sum);return plan.win*bet}
 
 /* ---------- a spin ---------- */
@@ -174,7 +179,7 @@ const popup=(html,label)=>new Promise(r=>{open(html+`<button id="ok">${label}</b
 /* ---------- the wheel ---------- */
 const WC={treat:'#8a4b17',free:['#2458d8','#22934d','#7a35d6','#c2410c'],GRAND:'#ffc928'};
 function wheelSVG(used){const n=WHEEL.length,d=360/n,P=(r,a)=>`${(r*Math.sin(a*Math.PI/180)).toFixed(2)} ${(-r*Math.cos(a*Math.PI/180)).toFixed(2)}`;let k=0;
- const slice=(s,i)=>{const f=s[0]=='free'?WC.free[k++]:WC[s[0]],T=(t,y,z,b)=>`<text y="${y}" font-family="${b?'Bowlby':'Barlow'}" font-weight="${b?400:800}" font-size="${z}">${t}</text>`,g=short(worth(0)),
+ const slice=(s,i)=>{const f=s[0]=='free'?WC.free[k++]:WC[s[0]],T=(t,y,z,b)=>`<text y="${y}" font-family="${b?'Bowlby':'Barlow'}" font-weight="${b?400:800}" font-size="${z}">${t}</text>`,g=short(worth(0))+(view[0]>1?' ×'+view[0]:''),
    t=s[0]=='treat'?T('Treat!',-66,11.5,1)+T('boosts',-54,11):s[0]=='free'?T(s[1],-62,23,1)+T('free',-51,10.5)+T('games',-41.5,10):T('Grand',-66,12,1)+T(g,-53,g.length>7?9.5:12);
   return`<g opacity="${used.has(i)?.28:1}"><path d="M0 0L${P(100,i*d)}A100 100 0 0 1 ${P(100,(i+1)*d)}Z" fill="${f}" stroke="#f4f8ff" stroke-width="1.6"/><g transform="rotate(${(i+.5)*d})" text-anchor="middle" fill="${s[0]=='GRAND'?INK:'#fff'}">${t}</g></g>`};
  return`<svg viewBox="-114 -120 228 234"><circle r="110" fill="#0b1645"/><circle r="105" fill="#dcf34a"/><g id="rot">${WHEEL.map(slice).join('')}</g><circle r="27" fill="#f4f8ff" stroke="#0b1645" stroke-width="3"/><image href="dog.webp" x="-22" y="-22" width="44" height="45"/><path id="tick" d="M-9-118H9L0-92Z" fill="#ff7043" stroke="#0b1645" stroke-width="3" stroke-linejoin="round"/></svg>`}
@@ -235,6 +240,6 @@ $('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more fr
  ${who(dogArt('blue'),'Blue Sydney','Fetches one prize.',BAND.blue)}${who(dogArt('green'),'Green Sydney','Multiplies every prize in this fetch, up to ×5, and brings one too.',BAND.green)}${who(dogArt('purple'),'Purple Sydney','Brings 2 to 5 prizes.',BAND.purple)}${who(dogArt('gold'),'Gold Sydney','Always brings a jackpot.',BAND.gold)}
  ${who(ART.T,'TREAT!','On reel 1 or 5. Boosts a prize by 1 to 5. Cash prizes and the Mini go up to ×10, bigger jackpots to ×5. Boosts stay until Sydney fetches, then the board resets.','#6b3a12')}
  ${who(ART.O,'WHEEL','One each on reels 1, 3 and 5 spins the wheel: five treats that boost the board and spin again, 5 to 12 free games, or the Grand.','#5b21b6')}
- <p class="l">The board always shows what each prize pays right now, boosts included. Smaller prizes come up more often than bigger ones, and the wheel’s slices aren’t equally likely.</p><h2 style="font-size:20px">Pays per line, × bet</h2><div class="ptab"><span></span><b>3</b><b>4</b><b>5</b>${Object.entries(PAY).map(([k,p])=>symArt({s:k})+p.slice(1).map(x=>`<span>${(x*K/LINES.length).toFixed(2)}</span>`).join('')).join('')}</div><p>Built to pay back about 96% over time. Play money only.</p>`,'Got it');
+ <p class="l">A prize pays the amount shown times the multiplier above it. What each Sydney brought back stays under that Sydney. Smaller prizes come up more often than bigger ones, and the wheel’s slices aren’t equally likely.</p><h2 style="font-size:20px">Pays per line, × bet</h2><div class="ptab"><span></span><b>3</b><b>4</b><b>5</b>${Object.entries(PAY).map(([k,p])=>symArt({s:k})+p.slice(1).map(x=>`<span>${(x*K/LINES.length).toFixed(2)}</span>`).join('')).join('')}</div><p>Built to pay back about 96% over time. Play money only.</p>`,'Got it');
 show();syncBoard();ui();
 }
