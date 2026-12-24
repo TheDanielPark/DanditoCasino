@@ -158,7 +158,7 @@ function ui(){tellLobby();{const t=money(bal);$('bal').textContent=t;$('bal').st
 const POOR='Deposit or pick a smaller bet',say=t=>{$('bar').className='';$('bar').textContent=t};
 async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');$('info').textContent='';say('');ui();
- force||=lucky(.063,()=>({O:3}));const g=deal('base',force||{}),fw=force?.w;force=null;await spinReels(g);
+ force||=lucky(.034,()=>({O:3}));const g=deal('base',force||{}),fw=force?.w;force=null;await spinReels(g);
  let total=0;const L=lineWins(g),T=symCount(g,'T'),wheels=symCount(g,'O')>2,willFetch=symCount(g,'F')&&symCount(g,'D');if(wheels||willFetch)lock();else if(!skippable)unlock();
  if(L.won.length){total=L.sum;bal+=total;ui();drawLines(L.won);snd.line(L.won.length);$('info').textContent='Win '+money(total);say(L.won.length>1?L.won.length+' lines':'Winner!');if(wheels||willFetch)await wait(700)}
  const plan=fetchPlan(g,mults());

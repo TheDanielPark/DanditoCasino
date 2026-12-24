@@ -115,7 +115,7 @@ async function count(el,from,to,D,pre=''){const t0=performance.now();for(;;){con
 async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');$('info').textContent='';say('');ui();
  document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));
- force||=lucky(.055,()=>({six:true}));const d=deal(force||{});force=null;const old=g;g=d.g;
+ force||=lucky(.0256,()=>({six:true}));const d=deal(force||{});force=null;const old=g;g=d.g;
  if(d.tremor){say('Tremor! Gems are falling');snd.rumble(1.3);shake(7,1300);vols.forEach(v=>{v.classList.add('peek');setTimeout(()=>v.classList.remove('peek'),1500)})}
  const stops=[0,1,2,3,4].map(r=>{
   const n=9+r*5+(d.tremor?12:0),s=strip(r);
