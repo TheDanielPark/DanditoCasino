@@ -56,6 +56,15 @@ function placeBet(k){if(busy||G.canBet===false)return false;if(staked()+chip>bal
 function undo(){if(busy)return;const h=hist.pop();if(!h)return;const n=(bets.get(h[0])||0)-h[1];n>0?bets.set(h[0],n):bets.delete(h[0]);snd.tick(700);G.drawBets();ui()}
 function clearBets(){if(busy)return;bets.clear();hist=[];snd.tick(500);G.drawBets();ui()}
 function rebet(){if(busy||!last)return;const t=[...last.values()].reduce((a,b)=>a+b,0);if(t>bal)return say('Not enough balance to repeat that bet');bets=new Map(last);hist=[...last];snd.chip();G.drawBets();ui()}
+// Plinko and Crash have one bet, so it can be typed too. Chips add to whatever is in the box
+function typeBet(){const v=Math.round(parseFloat($('amount').value.replace(/[^\d.]/g,''))*100),c=v>0?Math.min(v,1e11):0;if(busy)return;if(c){bets.set(G.typed,c);hist=[[G.typed,c]]}else{bets.clear();hist=[]}G.drawBets();ui();if(G.stake()>bal)say(bal?`That is more than your ${money(bal)} balance`:'Deposit to start');else if(c)say('')}
+function showBet(){const i=$('amount'),c=bets.get(G.typed)||0;if(document.activeElement!=i)i.value=c?c%100?(c/100).toFixed(2):c/100:'';i.disabled=busy;$('betbox').classList.toggle('bad',!busy&&G.stake()>bal)}
+// with nothing on the table, the main button repeats the last bet and plays it
+const canAgain=()=>!busy&&!bets.size&&!!last?.size&&[...last.values()].reduce((a,b)=>a+b,0)<=bal,again=()=>{if(bets.size)return true;if(!canAgain())return false;rebet();return true};
+const mainLabel=(t,b)=>busy?[b,false]:canAgain()?[t+' again',true]:[t,bets.size>0];
+// a chip slides from one spot on the table to another
+async function slide(el,to,ms=450){const a=mid(el),b=mid(to),e=el.cloneNode(true);el.style.visibility='hidden';e.classList.remove('spotchip','new');e.style.cssText+=`;position:fixed;z-index:5;pointer-events:none;left:${a[0]-a[2]/2}px;top:${a[1]-a[3]/2}px`;document.body.append(e);
+ if(!calm)e.animate([{transform:'none'},{transform:`translate(${b[0]-a[0]}px,${b[1]-a[1]}px) scale(.8)`}],{duration:ms,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'});await wait(calm?1:ms);e.remove()}
 // take the money and start a round; false if the balance moved in another game and no longer covers it
 function begin(amount=staked()){if(!amount||amount>bal){say(amount?'Not enough balance':'Place a bet first');return false}busy=true;bal-=amount;tellEvent('spin');ui();return true}
 const pay=c=>{bal+=Math.round(c);ui()};
@@ -63,14 +72,22 @@ function endRound(){busy=false;last=new Map(bets);if(!G.keep){bets.clear();hist=
 
 function ui(){if(inLobby)parent.postMessage({balance:bal,busy},'*');$('bal').textContent=money(bal);$('bet').textContent=money(G.stake?G.stake():staked());
  const m=G.main?.();$('main').textContent=m?.[0]||'Deal';$('main').disabled=!m||m[1]===false;const lock=busy||G.canBet===false;
- $('rack').innerHTML=G.rack?.()??CHIPS.map(([c,k,l])=>`<button class="chip ${c==chip?'on':''}" style="--k:${k};font-size:${l.length>3?'clamp(11px,3vw,13px)':'15px'}" data-c="${c}" aria-label="${l} chip" aria-pressed="${c==chip}" ${lock?'disabled':''}><i>${l}</i></button>`).join('')+(bets.size?`<button class="tool" data-t="undo" ${lock?'disabled':''}>Undo</button><button class="tool" data-t="clear" ${lock?'disabled':''}>Clear</button>`:last&&last.size?`<button class="tool" data-t="rebet" ${lock?'disabled':''}>Rebet</button>`:'');
- $('out').disabled=busy||!bal;$('dep').disabled=busy;G.ui?.()}
-$('rack').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){chip=+b.dataset.c;snd.tick(1100);G.onChip?.();ui()}if(b.dataset.t)({undo,clear:clearBets,rebet})[b.dataset.t]();if(b.dataset.g)G.act(b.dataset.g)};
+ $('rack').innerHTML=G.rack?.()??CHIPS.map(([c,k,l])=>`<button class="chip ${c==chip&&!G.typed?'on':''}" style="--k:${k};font-size:${l.length>3?'clamp(11px,3vw,13px)':'15px'}" data-c="${c}" aria-label="${l} chip" ${G.typed?'':`aria-pressed="${c==chip}"`} ${lock?'disabled':''}><i>${l}</i></button>`).join('')+(bets.size?`<button class="tool" data-t="undo" ${lock?'disabled':''}>Undo</button><button class="tool" data-t="clear" ${lock?'disabled':''}>Clear</button>`:last&&last.size?`<button class="tool" data-t="rebet" ${lock?'disabled':''}>Rebet</button>`:'');
+ $('out').disabled=busy||!bal;$('dep').disabled=busy;if(G.typed)showBet();G.ui?.()}
+$('rack').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(G.typed)$('amount').blur();if(b.dataset.c){chip=+b.dataset.c;snd.tick(1100);G.onChip?.();ui()}if(b.dataset.t)({undo,clear:clearBets,rebet})[b.dataset.t]();if(b.dataset.g)G.act(b.dataset.g)};
 
 /* ---------- cards ---------- */
 const PIP={s:'M12 2C8 8 3 10.5 3 15a4.5 4.5 0 0 0 7.5 3.3L9 22h6l-1.5-3.7A4.5 4.5 0 0 0 21 15c0-4.5-5-7-9-13Z',h:'M12 21.5C5 15.500 2 12 2 8a5.2 5.2 0 0 1 10-2 5.2 5.2 0 0 1 10 2c0 4-3 7.5-10 13.5Z',d:'M12 1.5 20 12l-8 10.5L4 12Z',c:'M12 2a4.6 4.6 0 0 0-4.200 6.500A4.6 4.6 0 1 0 10.600 16L9 22h6l-1.600-6a4.6 4.6 0 1 0 2.800-7.5A4.6 4.6 0 0 0 12 2Z'};
 const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],pip=s=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${PIP['shdc'[s]]}"/></svg>`,SUIT=['spades','hearts','diamonds','clubs'];
 function cardEl(c,down){const e=document.createElement('div');e.className='card in'+(down?' down':'');e.setAttribute('role','img');const name=RANKS[rank(c)]+' of '+SUIT[suit(c)];e.setAttribute('aria-label',down?'Face-down card':name);e.innerHTML=`<div><div class="f ${suit(c)%3?'r':''}"><b>${RANKS[rank(c)]}${pip(suit(c))}</b>${pip(suit(c))}</div><div class="b"></div></div>`;e.flip=()=>{e.classList.remove('down');e.setAttribute('aria-label',name);snd.flip()};snd.card();return e}
+
+/* ---------- history: the last 50 bets, newest first ---------- */
+const played=[];
+// what happened, then each bet as [name, amount, 1 won / 0 lost / 2 returned], then money in and money back
+function record(what,items,stake,back){played.unshift({what,items,stake,back,at:new Date()});if(played.length>50)played.pop()}
+const gain=n=>(n>0?'+':n<0?'-':'')+money(Math.abs(n));
+function showHistory(){popup(`<h2>Last ${played.length>1?played.length+' bets':'bets'}</h2>`+(played.length?`<ol id="hist">${played.map(({what,items,stake,back,at})=>`<li><div><b>${what}</b>${items.map(([t,a,w])=>`<span class="w${w}">${t}${a?', '+money(a):''}${['',' won',' returned'][w]}</span>`).join('')}</div><div><b class="${back>stake?'up':back<stake?'dn':''}">${back==stake?'Even':gain(back-stake)}</b><span>Bet ${money(stake)}</span><span>${at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span></div></li>`).join('')}</ol>`:'<p>Your bets at this table will show up here with their results.</p>'),'Close')}
+$('log').onclick=showHistory;
 
 /* ---------- pop-up cards, cashier and keys ---------- */
 const open=h=>{const o=$('over');o.innerHTML=`<div class="dlg">${h}</div>`;o.style.display='grid';o.scrollTop=0;o.focus({preventScroll:true});return o},close=()=>{$('over').style.display='none'},isOpen=()=>$('over').style.display=='grid';
@@ -85,4 +102,5 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&isOpen())return close();const
  if(e.code!='Space'&&e.key!='Enter')return;if(a?.matches('button,a')&&tabbed&&a.matches(':focus-visible')&&!a.disabled){if(e.repeat)e.preventDefault();return}e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();mainKey()});
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
 $('help').onclick=()=>popup(G.help());
-const start=g=>{G=g;say(bal?g.hint:'Deposit to start');g.drawBets();ui()};
+const start=g=>{G=g;if(g.typed){$('bet').hidden=true;$('bet').insertAdjacentHTML('afterend','<label id="betbox">$<input id="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="13" placeholder="0" aria-label="Bet amount in dollars"></label>');const i=$('amount');i.oninput=typeBet;i.onfocus=()=>i.select();i.onblur=showBet; // only the box: redrawing the chips here would swallow the tap that caused the blur
+ i.onkeydown=e=>{if(e.key=='Enter')i.blur()}}say(bal?g.hint:'Deposit to start');g.drawBets();ui()};
