@@ -1,0 +1,38 @@
+# Dandito's Casino
+
+Three play-money slot games behind one lobby. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+
+| Game | What it's about |
+| --- | --- |
+| **Jingle Jackpot** | 25-line Christmas slot with a prize wheel and a Hold & Spin bonus |
+| **Rumble Isles** | 243 ways to win; feed three sleepy volcanoes until they erupt |
+| **Counter Crimes** | Food tumbles onto a grid while Eevee the cat causes trouble; pick one of three bonuses |
+
+## Put it online with GitHub Pages
+
+1. Upload everything in this folder to a repository, keeping the folders as they are.
+2. In the repository, open **Settings > Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save.
+4. After a minute or two the casino is at `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/`.
+
+## Run it on your computer
+
+The shared balance needs a web server, so opening `index.html` by double-clicking won't fully work. From this folder run:
+
+```
+python3 -m http.server
+```
+
+Then open http://localhost:8000.
+
+## Files
+
+- `index.html`: the lobby and the shared balance
+- `jingle/`, `isles/`, `cat/`: one folder per game
+- `jingle/engine.js`, `cat/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
+
+Each game is tuned in simulation to pay back about 95% over time.
+
+## Credits
+
+Built with Claude. Eevee and Sydney appear as themselves. The carols are traditional melodies. Fonts are from Google Fonts under the SIL Open Font License: Limelight, Josefin Sans, Lilita One, Fredoka, Titan One, Nunito, Shrikhand and Baloo 2.

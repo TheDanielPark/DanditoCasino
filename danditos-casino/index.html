@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dandito’s Casino</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Limelight;src:url(limelight.woff2)}@font-face{font-family:Josefin;font-weight:700;src:url(josefin.woff2)}
+:root{color-scheme:dark;--wall:#0d4636;--wall2:#0a382b;--pink:#ff6f9f;--cream:#fff1d6;--ink:#2a0f1c;--bulb:#ffe08a}
+*{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%}
+body{background:var(--wall2);color:var(--cream);font:700 17px/1.3 Josefin,system-ui,sans-serif;text-align:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#lobby{position:fixed;inset:0;overflow:auto;background:repeating-linear-gradient(90deg,var(--wall) 0 46px,var(--wall2) 46px 92px)}
+#lobby.off{visibility:hidden}
+.room{min-height:100%;max-width:1080px;margin:auto;padding:14px 14px 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+#sign{position:relative;width:min(100%,720px);background:var(--pink);color:var(--ink);border-radius:26px;padding:28px 26px 22px;box-shadow:0 0 0 5px var(--cream),0 14px 40px #0008}
+#sign h1{font:400 clamp(33px,10.6vw,76px)/.98 Limelight,Georgia,serif;white-space:nowrap}
+#sign h1 span{display:block}#sign p{margin-top:9px;font-size:clamp(16px,4.4vw,21px);line-height:1.15}
+#bulbs i{position:absolute;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:#fff7dc;box-shadow:0 0 9px 2px var(--bulb);animation:chase 1.2s infinite;animation-delay:calc(var(--n)*-.4s)}
+@keyframes chase{0%,30%{opacity:1}45%,85%{opacity:.35}100%{opacity:1}}
+#bank{display:flex;align-items:center;gap:8px;width:min(100%,480px);background:var(--ink);border-radius:16px;padding:6px 6px 6px 16px;box-shadow:0 0 0 3px var(--bulb)}#bank span{flex:1;text-align:left;font-size:14px;line-height:1}#bank b{display:block;font:400 26px/1 Limelight,Georgia,serif;color:var(--bulb);transform-origin:0 50%;margin-top:2px}
+#bank button,#cage button{min-height:44px;border-radius:11px;padding:4px 14px 0;background:var(--pink);color:var(--ink)}#bank button+button,#cno{background:var(--cream)!important}#bank button:disabled{opacity:.45;cursor:default}
+#cage{margin:auto;border:5px solid var(--pink);border-radius:22px;background:var(--cream);color:var(--ink);padding:20px;width:min(92vw,360px);text-align:center}#cage::backdrop{background:#061f18cc}#cage form{display:grid;gap:12px;justify-items:center}#cage h2{font:400 32px/1 Limelight,Georgia,serif}#cage input{font:700 17px Josefin;width:130px;padding:9px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}#cage div{display:flex;gap:8px}#cno{box-shadow:inset 0 0 0 2px var(--ink)}
+#games{width:100%;flex:1;display:grid;gap:12px;grid-template-rows:repeat(3,clamp(104px,(100dvh - 386px)/3,190px));align-content:center;list-style:none;padding:0}
+#games li{display:grid}
+.g{display:grid;grid-template-columns:36% 1fr;border-radius:20px;overflow:hidden;background:var(--k);color:var(--t);text-align:left;box-shadow:0 0 0 4px var(--cream),0 8px 0 4px #061f18;transition:transform .15s}
+.g:hover{transform:translateY(-4px)}.g:active{transform:translateY(4px)}
+.pic{position:relative;overflow:hidden;background:var(--b)}.pic>svg{position:absolute;inset:0;width:100%;height:100%}
+.txt{align-self:center;padding:10px 12px 8px 14px;display:grid;gap:5px;justify-items:start}
+.txt b{white-space:nowrap;font:400 clamp(20px,5.7vw,30px)/1 Limelight,Georgia,serif}.txt span{font-size:16px;line-height:1.15}
+.txt em{font-style:normal;background:var(--t);color:var(--k);border-radius:99px;padding:8px 16px 5px;font-size:16px;line-height:1;margin-top:2px;white-space:nowrap}
+#floor{width:100vw;margin-inline:calc(50% - 50vw);padding:12px 14px 10px;background:#7d1f43;color:var(--cream);font-size:15px;line-height:1.2;box-shadow:inset 0 5px 0 var(--bulb)}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 1.6s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.lids{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:lid 4.6s infinite}@keyframes lid{0%,95%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}.tail{transform-origin:86px 104px;animation:sway 1.6s ease-in-out infinite alternate}
+.blink{animation:chase 1.4s infinite}.snow{animation:snow 5s linear infinite}@keyframes snow{to{transform:translateY(150px)}}
+@media(min-width:760px){.room{gap:26px;padding-top:30px}#sign h1 span{display:inline}#sign h1{font-size:min(7.4vw,72px)}#sign{width:auto;padding-inline:44px}
+#games{grid-template:minmax(320px,430px)/repeat(3,1fr);gap:26px}.g{grid-template:1fr auto/1fr;border-radius:120px 120px 20px 20px}.txt{padding:16px 18px 16px;justify-items:center;text-align:center;align-content:start;min-height:158px}}
+@media(max-width:759px) and (max-height:660px){.txt span{display:none}}
+@media(max-width:759px){.room{gap:10px;padding-top:12px}#sign{padding:20px 20px 14px}#sign h1{font-size:min(8vw,34px)}#games{grid-template-rows:repeat(3,clamp(100px,(100dvh - 296px)/3,190px))}#sign h1 span{display:inline}#floor{padding-block:8px 6px}}
+</style>
+<div id="lobby"><div class="room">
+<header id="sign"><div id="bulbs" aria-hidden="true"></div><h1><span>Dandito’s</span> <span>Casino</span></h1><p id="paid" aria-live="polite">Pick a game</p></header>
+<div id="bank"><span>Your balance<b id="wal">$0.00</b></span><button id="wdep">Deposit</button><button id="wout">Collect</button></div>
+<ul id="games">
+<li><button class="g" data-g="jingle" style="--k:#c1121f;--t:#fff4e2;--b:#17365f"><div class="pic"><svg viewBox="0 0 160 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="snow" fill="#fff"><circle cx="20" cy="-20" r="3"/><circle cx="52" cy="-70" r="2.5"/><circle cx="112" cy="-40" r="3"/><circle cx="140" cy="-90" r="3"/><circle cx="24" cy="70" r="3"/><circle cx="134" cy="40" r="2.5"/><circle cx="46" cy="20" r="2.5"/><circle cx="118" cy="96" r="3"/></g><path d="M-60 124Q40 104 110 122T240 116V160H-60Z" fill="#fff"/><rect x="73" y="112" width="14" height="18" fill="#7a4a2c"/><path d="M80 26 104 58H94L114 86H102L124 118H36L58 86H46L66 58H56Z" fill="#1c8a4f"/><path d="M80 26 104 58H94L114 86H102L124 118H80Z" fill="#136b3b"/><path d="M80 10l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="#ffd257"/><g class="blink"><circle cx="70" cy="62" r="4" fill="#ff5a4e"/><circle cx="98" cy="80" r="4" fill="#6fd8ff"/><circle cx="58" cy="106" r="4" fill="#ffd257"/><circle cx="104" cy="108" r="4" fill="#ff8fc0"/></g><g class="blink" style="animation-delay:-.7s"><circle cx="90" cy="54" r="4" fill="#ffd257"/><circle cx="66" cy="84" r="4" fill="#ff8fc0"/><circle cx="82" cy="104" r="4" fill="#ff5a4e"/></g><path d="M20 112H46V136H20Z" fill="#c1121f"/><path d="M30 112h6v24h-6zM20 120h26v5H20z" fill="#ffd257"/><path d="M114 116H140V138H114Z" fill="#2ab7a0"/><path d="M124 116h6v22h-6z" fill="#fff"/></svg></div><div class="txt"><b>Jingle Jackpot</b><span>A prize wheel and a dance party of elves</span><em data-b="jingle">Play</em></div></button></li>
+<li><button class="g" data-g="isles" style="--k:#ff8a4c;--t:#2f1016;--b:#17818a"><div class="pic"><svg viewBox="0 0 160 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="-60" y="-60" width="280" height="190" fill="#ffc27a"/><circle cx="80" cy="60" r="46" fill="#fff0b8"/><path d="M-60 118H220V170H-60Z" fill="#17818a"/><ellipse cx="80" cy="128" rx="68" ry="10" fill="#ffe2ae"/><g class="sway"><path d="M80 38Q66 22 58 6M80 38Q82 18 80 2M80 38Q94 24 104 8" stroke="#ff5a2e" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M26 128Q52 104 62 40 80 32 98 40 108 104 134 128Z" fill="#8569b8" stroke="#4b3480" stroke-width="4" stroke-linejoin="round"/><path d="M61 42q19 8 38 0l1 10q-3 14-8 6-4-8-8 4-1 16-7 14-5-2-4-14-3-9-7-1-6 6-6-8Z" fill="#ffe23d"/><circle cx="66" cy="88" r="10" fill="#fff"/><circle cx="96" cy="88" r="10" fill="#fff"/><circle cx="68" cy="87" r="5"/><circle cx="94" cy="87" r="5"/><path d="M66 104q15 18 30 0Z" fill="#24110f"/></g></svg></div><div class="txt"><b>Rumble Isles</b><span>Feed three sleepy volcanoes until they erupt</span><em data-b="isles">Play</em></div></button></li>
+<li><button class="g" data-g="cat" style="--k:#fff4dc;--t:#b81d32;--b:#a6dfc8"><div class="pic" id="cpic"></div><div class="txt"><b>Counter Crimes</b><span>Eevee is loose in the kitchen</span><em data-b="cat">Play</em></div></button></li>
+</ul>
+<footer id="floor">Play money only. One balance for every game, until you close the casino.</footer>
+</div></div>
+<style>
+#play{position:fixed;inset:0;display:none;grid-template-rows:44px 1fr;background:var(--ink)}#play.on{display:grid}
+#play nav{display:grid;grid-template-columns:104px 1fr 104px;align-items:center;background:var(--pink);color:var(--ink)}
+#back{height:44px;display:flex;align-items:center;gap:6px;padding:4px 14px 0 12px}#back svg{margin-top:-5px}#name{font:400 19px/1 Limelight,Georgia,serif;white-space:nowrap}
+#frames{position:relative}#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}#frames iframe.on{visibility:visible}
+#curtain{position:fixed;inset:0;z-index:5;overflow:hidden;visibility:hidden;transition:visibility 0s .55s}#curtain.shut{visibility:visible;transition-delay:0s}
+#curtain i{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#8f1f49 0 18px,#a92a5a 18px 34px,#761539 34px 48px);transition:transform .5s cubic-bezier(.6,0,.3,1)}
+#curtain i:first-child{left:0;transform:translateX(-102%)}#curtain i:nth-child(2){right:0;transform:translateX(102%)}#curtain.shut i{transform:none}
+#curtain div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:20px;opacity:0;transition:opacity .2s}#curtain.shut div{opacity:1;transition-delay:.35s}
+#curtain b{font:400 clamp(36px,11vw,72px)/1 Limelight,Georgia,serif}
+#reel{display:flex;gap:8px}#reel u{width:44px;height:54px;border-radius:9px;background:var(--cream);color:#b81d32;font:400 38px/58px Limelight,Georgia,serif;text-decoration:none;animation:hop .5s infinite alternate}#reel u:nth-child(2){animation-delay:-.17s}#reel u:nth-child(3){animation-delay:-.34s}@keyframes hop{to{transform:translateY(-10px)}}
+</style>
+<dialog id="cage"><form id="cform"><h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal"></label><p id="err" role="alert"></p><div><button>Deposit</button><button type="button" id="cno">Cancel</button></div></form></dialog>
+<div id="play"><nav><button id="back"><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Lobby</button><span id="name"></span></nav><div id="frames"></div></div>
+<div id="curtain" aria-live="polite"><i></i><i></i><div><b></b><span id="reel" aria-hidden="true"><u>7</u><u>7</u><u>7</u></span><span id="cmsg"></span></div></div>
+<script src="cat/art.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const GAMES={jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes'},frames={},ready={},seen={}; // seen: the balance each game last reported
+let wallet=0;const cash=c=>'$'+(c/100).toFixed(2);
+let now=null,moving=false;
+// Marquee bulbs sit evenly around the sign's edge
+function bulbs(){const w=$('sign').offsetWidth,h=$('sign').offsetHeight,q=11,nx=Math.round((w-22)/26),ny=Math.round((h-22)/26);let s='',n=0;const p=(x,y)=>s+=`<i style="left:${x}px;top:${y}px;--n:${n++%3}"></i>`;
+ for(let i=0;i<nx;i++)p(q+i*(w-22)/nx,q);for(let i=0;i<ny;i++)p(w-q,q+i*(h-22)/ny);for(let i=0;i<nx;i++)p(w-q-i*(w-22)/nx,h-q);for(let i=0;i<ny;i++)p(q,h-q-i*(h-22)/ny);$('bulbs').innerHTML=s}
+const signWatch=new ResizeObserver(bulbs);signWatch.observe($('sign'));
+// Eevee wears whatever was picked inside Counter Crimes
+function eevee(){let coat='';PHOTO='';REAL=true;EEVEE='cat/eevee.webp';try{coat=localStorage.getItem('cc-coat');REAL=!COATS[coat]||coat=='The real Eevee';EEVEE='cat/eevee.webp';const p=localStorage.getItem('cc-photo')||'';if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(p))PHOTO=p}catch{}
+ $('cpic').style.cssText=coatVars(coat)+';--red:#d3263a';
+ $('cpic').innerHTML=`<svg viewBox="0 0 160 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-60 20H220M-60 60H220M-60 100H220M0-60V130M40-60V130M80-60V130M120-60V130M160-60V130" stroke="#7fc9ac" stroke-width="2.5"/><rect x="-60" y="130" width="280" height="9" fill="#fff4dc"/><rect x="-60" y="139" width="280" height="40" fill="#d3263a"/><svg x="14" y="16" width="118" height="118" overflow="visible">${catSit()}</svg><svg x="118" y="76" width="42" height="56" overflow="visible">${ITEM.vase}</svg></svg>`}
+eevee();
+const tags=()=>{$('wal').textContent=cash(wallet);$('wout').disabled=!wallet};
+addEventListener('message',e=>{if(e.origin!==location.origin)return;for(const k in frames)if(e.source===frames[k].contentWindow&&Number.isFinite(e.data?.balance)){const d=e.data.balance-(seen[k]||0);seen[k]=e.data.balance;if(!d)continue;wallet+=d;tags();
+ // a game you left mid-spin can still pay: pass it on to the one you are playing now
+ if(now&&k!=now&&ready[now])give(now,d)}});
+const tell=(k,m)=>{try{frames[k].contentWindow.postMessage(m,location.origin)}catch{}};
+// Send a game money. It is counted as already reported, so the game's reply changes nothing.
+const give=(k,d)=>{if(d){seen[k]=(seen[k]||0)+d;tell(k,{add:d})}},sync=k=>give(k,wallet-(seen[k]||0));
+async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b').textContent=title;$('cmsg').textContent=msg;$('curtain').classList.add('shut');await wait(520);await work();$('curtain').classList.remove('shut');moving=false}
+async function enter(k){if(moving||now)return;const isNew=!frames[k];
+ await curtain(GAMES[k],isNew?'Warming up the machine':'Welcome back',async()=>{
+  now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k];
+  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html';$('frames').append(f)}
+  frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k)});
+ frames[k].focus()}
+async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
+ await curtain('Dandito’s','Back to the lobby',async()=>{frames[k].classList.remove('on');$('play').classList.remove('on');$('lobby').classList.remove('off');now=null;eevee();tags();await wait(350)});
+ document.querySelector(`[data-g="${k}"]`).focus({preventScroll:true})}
+document.querySelectorAll('.g').forEach(b=>b.onclick=()=>enter(b.dataset.g));$('back').onclick=leave;
+// The cashier: one wallet for all three games
+$('wdep').onclick=()=>{$('cage').showModal();$('amt').value='';$('err').textContent=''};$('cno').onclick=()=>$('cage').close();
+$('cform').onsubmit=e=>{e.preventDefault();const c=Math.round($('amt').value*100);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}wallet+=c;tags();$('cage').close();$('wal').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:350})};
+$('wout').onclick=()=>{$('paid').textContent=`Cashed out ${cash(wallet)}`;wallet=0;tags();setTimeout(()=>$('paid').textContent='Pick a game',3500)};tags();
+}
+</script>
+</body>
+</html>
