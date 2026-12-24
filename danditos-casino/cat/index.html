@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Counter Crimes</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -29,8 +32,7 @@ main{position:relative;height:100%;max-width:640px;margin:auto;padding:6px 8px 8
 html.solo #home{position:fixed;z-index:4;inset:0 0 auto;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;background:#ff6f9f;color:#2a0f1c;font-size:18px;font-weight:700;text-decoration:none}#home:focus-visible{outline:3px solid #2a0f1c;outline-offset:-5px}
 </style>
 <a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
-<script>/* On its own page the game links to the casino; inside the casino the lobby bar does that job. */
-{const lobby=parent!==window&&window.name=='dandito-lobby';document.documentElement.classList.toggle('solo',!lobby)}</script>
+<script src="page.js"></script>
 <div id="world"><main>
 <style>
 #top,#jps{position:relative;z-index:1}#top{display:flex;align-items:center;gap:10px}

@@ -30,9 +30,9 @@ window.showResult=r=>{
  try{$('rname').value=localStorage.getItem('dc-name')||''}catch{}
  if(!$('result').open)$('result').showModal();(why?$('rno'):$('rname')).focus()};
 $('rno').onclick=()=>$('result').close();
-$('rform').onsubmit=async e=>{e.preventDefault();if($('rpost').disabled||!run)return;const name=$('rname').value.replace(/\s+/g,' ').trim().slice(0,16);if(!name){$('rerr').textContent='Add a name first.';return}
+$('rform').onsubmit=async e=>{e.preventDefault();if($('rpost').disabled||!run)return;const name=$('rname').value.replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);if(!name){$('rerr').textContent='Add a name first.';return}
  $('rpost').disabled=true;$('rpost').textContent='Posting...';$('rerr').textContent='';const row={name,buy_in:run.buy,cash_out:run.out,spins:run.spins};
  try{await call('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)});try{localStorage.setItem('dc-name',name)}catch{}mine=row;run=null;$('result').close();tab='all';openBoard();teaser()}
- catch(err){console.warn('Leaderboard:',err);$('rpost').disabled=false;$('rpost').textContent='Try again';$('rerr').textContent='That didn’t post. Check your connection and try again.'}};
+ catch(err){console.warn('Leaderboard:',err);$('rpost').disabled=false;$('rpost').textContent='Try again';$('rerr').textContent=/too many scores/i.test(err.message)?'The board is busy. Wait a minute and try again.':'That didn’t post. Check your connection and try again.'}};
 if(on){$('lb').hidden=false;$('fine').textContent='Play money only. One balance for every game.';teaser()}
 }

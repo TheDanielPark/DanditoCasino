@@ -1,4 +1,6 @@
--- Dandito's Casino leaderboard. Paste all of this into the Supabase SQL Editor and press Run.
+-- Dandito's Casino leaderboard: the exact database setup, kept here for reference. It is already live.
+-- What is stored: a nickname, buy-in, cash-out, spin count and date. No emails, passwords, IP addresses or devices.
+-- To rebuild it in a new project, paste all of this into the Supabase SQL Editor and press Run.
 -- It is safe to run more than once: it never deletes scores.
 
 create table if not exists public.scores (
@@ -22,3 +24,23 @@ drop policy if exists "anyone can read scores" on public.scores;
 create policy "anyone can read scores" on public.scores for select to anon, authenticated using (true);
 drop policy if exists "anyone can add a score" on public.scores;
 create policy "anyone can add a score" on public.scores for insert to anon, authenticated with check (true);
+
+-- Names: no hidden or text-reversing characters, and no < or >.
+alter table public.scores drop constraint if exists scores_name_clean;
+alter table public.scores add constraint scores_name_clean check (
+  name !~ U&'[\0001-\001F\007F-\009F\200B\200E\200F\202A-\202E\2060-\2069\FEFF<>]');
+
+-- Spam limit: at most 20 new scores a minute and 500 a day across everyone.
+create index if not exists scores_created on public.scores (created_at);
+create or replace function public.limit_scores() returns trigger
+language plpgsql security invoker set search_path = '' as $$
+begin
+  if (select count(*) from public.scores where created_at > now() - interval '1 minute') >= 20
+  or (select count(*) from public.scores where created_at > now() - interval '1 day') >= 500 then
+    raise exception 'too many scores right now';
+  end if;
+  return new;
+end $$;
+revoke all on function public.limit_scores() from public, anon, authenticated;
+drop trigger if exists limit_scores on public.scores;
+create trigger limit_scores before insert on public.scores for each row execute function public.limit_scores();

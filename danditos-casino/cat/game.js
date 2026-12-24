@@ -61,7 +61,7 @@ const lock=()=>{skip=false;hurry=()=>{};grid.classList.remove('fast');canSkip(fa
 async function count(el,from,to,D,pre=''){const t0=performance.now();for(;;){const p=skip||!D?1:Math.min(1,(performance.now()-t0)/D);el.textContent=pre+money(from+(to-from)*(1-(1-p)**2));if(p==1)return;await new Promise(r=>requestAnimationFrame(r))}}
 
 /* ---------- cat and counter ---------- */
-let coat='The real Eevee';try{coat=localStorage.getItem('cc-coat')||coat;PHOTO=localStorage.getItem('cc-photo')||''}catch{}
+let coat='The real Eevee';try{coat=localStorage.getItem('cc-coat')||coat;PHOTO=localStorage.getItem('cc-photo')||'';if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]*$/.test(PHOTO))PHOTO=''}catch{}
 const cat=$('cat'),SPOT={milk:12,flour:31,pan:69,pepper:88},items={};
 for(const k in SPOT){const d=document.createElement('div');d.className='item';d.style.left=SPOT[k]+'%';d.innerHTML=ITEM[k];$('scene').append(d);items[k]=d}
 function dress(){document.documentElement.style.cssText=coatVars(COATS[coat]?coat:coat='The real Eevee');REAL=coat=='The real Eevee';cat.innerHTML=catSit()+'<b class="plate">Eevee</b>'}

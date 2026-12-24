@@ -35,6 +35,13 @@ The shared leaderboard ranks runs by percent gained, from first deposit to Colle
 
 To remove a score, delete its row in Supabase under **Table Editor > scores**. Without these settings the leaderboard stays hidden. Scores come from each player's browser, so treat it as a friendly board, not a secure one.
 
+## Security
+
+- The site is plain files with no logins, accounts, cookies or analytics, so there are no passwords to steal.
+- Each page has a Content-Security-Policy: only this site's own scripts run, and only the lobby can contact the leaderboard database.
+- Visitors can read scores and add one. The database refuses edits and deletes, and limits how many scores can be added.
+- Only the publishable key belongs in this repository. Never commit a secret key or the database password.
+
 ## Files
 
 - `leaderboard.js`, `board.js`, `leaderboard-setup.sql`: the leaderboard's settings, code and database setup

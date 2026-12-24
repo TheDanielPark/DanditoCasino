@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src https://qqujpezfeurnvmwodeav.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Dandito’s Casino</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -78,55 +81,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <div id="play"><nav><button id="back"><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Lobby</button><span id="name"></span></nav><div id="frames"></div></div>
 <div id="curtain" aria-live="polite"><i></i><i></i><div><b></b><span id="reel" aria-hidden="true"><u>7</u><u>7</u><u>7</u></span><span id="cmsg"></span></div></div>
 <script src="cat/art.js"></script>
-<script>
-{
-const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const GAMES={jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes'},frames={},ready={},seen={}; // seen: the balance each game last reported
-// Messages are matched by window, not by address: some viewers give every frame a blank address.
-let wallet=0,run={buy:0,spins:0,ok:true};const busyIn={},pay=()=>{if(!wallet&&!Object.values(busyIn).some(Boolean))run={buy:0,spins:0,ok:true}};
-const cash=c=>'$'+(c/100).toFixed(2);
-let now=null,moving=false;
-// Marquee bulbs sit evenly around the sign's edge
-function bulbs(){const w=$('sign').offsetWidth,h=$('sign').offsetHeight,q=11,nx=Math.round((w-22)/26),ny=Math.round((h-22)/26);let s='',n=0;const p=(x,y)=>s+=`<i style="left:${x}px;top:${y}px;--n:${n++%3}"></i>`;
- for(let i=0;i<nx;i++)p(q+i*(w-22)/nx,q);for(let i=0;i<ny;i++)p(w-q,q+i*(h-22)/ny);for(let i=0;i<nx;i++)p(w-q-i*(w-22)/nx,h-q);for(let i=0;i<ny;i++)p(q,h-q-i*(h-22)/ny);$('bulbs').innerHTML=s}
-const signWatch=new ResizeObserver(bulbs);signWatch.observe($('sign'));
-// Eevee wears whatever was picked inside Counter Crimes
-function eevee(){let coat='';PHOTO='';REAL=true;EEVEE='cat/eevee.webp';try{coat=localStorage.getItem('cc-coat');REAL=!COATS[coat]||coat=='The real Eevee';EEVEE='cat/eevee.webp';const p=localStorage.getItem('cc-photo')||'';if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(p))PHOTO=p}catch{}
- $('cpic').style.cssText=coatVars(coat)+';--red:#d3263a';
- $('cpic').innerHTML=`<svg viewBox="0 0 160 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-60 20H220M-60 60H220M-60 100H220M0-60V130M40-60V130M80-60V130M120-60V130M160-60V130" stroke="#7fc9ac" stroke-width="2.5"/><rect x="-60" y="130" width="280" height="9" fill="#fff4dc"/><rect x="-60" y="139" width="280" height="40" fill="#d3263a"/><svg x="14" y="16" width="118" height="118" overflow="visible">${catSit()}</svg><svg x="118" y="76" width="42" height="56" overflow="visible">${ITEM.vase}</svg></svg>`}
-eevee();
-const tags=()=>{$('wal').textContent=cash(wallet);$('wout').disabled=!wallet};
-addEventListener('message',e=>{for(const k in frames)if(e.source===frames[k].contentWindow&&Number.isFinite(e.data?.balance)){busyIn[k]=!!e.data.busy;const d=e.data.balance-(seen[k]||0);seen[k]=e.data.balance;if(!d)continue;if(d>0&&!run.buy)run.buy=d; // a late win after cashing out starts the next run
- wallet+=d;tags();
- // a game you left mid-spin can still pay: pass it on to the one you are playing now
- if(now&&k!=now&&ready[now])give(now,d)}});
-addEventListener('message',e=>{const m=e.data;if(!m?.ev||!Object.values(frames).some(f=>f.contentWindow===e.source))return;const n=Number.isFinite(m.n)?m.n:0;
- if(m.ev=='deposit'){pay();run.buy+=n}if(m.ev=='spin')run.spins++;if(m.ev=='admin')run.ok=false;if(m.ev=='cash')endRun(n,900)});
-const tell=(k,m)=>{try{frames[k].contentWindow.postMessage(m,'*')}catch{}};
-// Send a game money. It is counted as already reported, so the game's reply changes nothing.
-const give=(k,d)=>{if(d){seen[k]=(seen[k]||0)+d;tell(k,{add:d})}},sync=k=>give(k,wallet-(seen[k]||0));
-function endRun(out,wait){const r=run;run={buy:0,spins:0,ok:true};if(r.buy)setTimeout(()=>window.showResult?.({...r,out}),wait)}
-window.backToGame=()=>{if(now)frames[now].focus()};
-async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b').textContent=title;$('cmsg').textContent=msg;$('curtain').classList.add('shut');await wait(520);await work();$('curtain').classList.remove('shut');moving=false}
-async function enter(k){if(moving||now)return;const isNew=!frames[k];
- await curtain(GAMES[k],isNew?'Warming up the machine':'Welcome back',async()=>{
-  now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k];
-  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html';$('frames').append(f)}
-  frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k)});
- frames[k].focus()}
-async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
- await curtain('Dandito’s','Back to the lobby',async()=>{frames[k].classList.remove('on');$('play').classList.remove('on');$('lobby').classList.remove('off');now=null;eevee();tags();await wait(350)});
- document.querySelector(`[data-g="${k}"]`).focus({preventScroll:true})}
-document.querySelectorAll('.g').forEach(b=>b.onclick=()=>enter(b.dataset.g));$('back').onclick=leave;
-// If the keyboard is still pointed at the lobby while a game is open, hand it (and this key press) to the game
-addEventListener('keydown',e=>{if(!now||moving||document.querySelector('dialog[open]')||(e.code!='Space'&&e.key!='Enter'))return;if(document.activeElement==$('back')&&$('back').matches(':focus-visible'))return;e.preventDefault();if(e.repeat)return;frames[now].focus();tell(now,'lobby-key')});
-$('play').addEventListener('pointerup',()=>now&&!moving&&setTimeout(()=>now&&!moving&&frames[now].focus(),0));
-// The cashier: one wallet for all three games
-$('wdep').onclick=()=>{$('cage').showModal();$('amt').value='';$('err').textContent=''};$('cno').onclick=()=>$('cage').close();
-$('cform').onsubmit=e=>{e.preventDefault();const c=Math.round($('amt').value*100);if(!(c>0&&c<=1e9)){$('err').textContent='Enter an amount from $0.01 to $10,000,000';return}pay();run.buy+=c;wallet+=c;tags();$('cage').close();$('wal').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:350})};
-$('wout').onclick=()=>{endRun(wallet,0);$('paid').textContent=`Cashed out ${cash(wallet)}`;wallet=0;tags();setTimeout(()=>$('paid').textContent='Pick a game',3500)};tags();
-}
-</script>
+<script src="lobby.js"></script>
 <script src="leaderboard.js"></script>
 <script src="board.js"></script>
 </body>
