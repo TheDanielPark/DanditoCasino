@@ -36,14 +36,16 @@ function deal(force={}){
  return{g,tremor,six,wake:[...wake],direct,geckos,win:end.total,hit:end.hit};
 }
 const awake=h=>h.wake[R()*h.wake.length|0],asleep=h=>[0,1,2].filter(k=>!h.wake.includes(k));
+const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
+const RICHV=[[5,30],[10,34],[20,20],[50,9],[100,3],[250,.5]],gemV=()=>pick(wild()?RICHV:VALS),heatBy=()=>wild()?10:2;
 // Bonus. wake: 0 Drip (second wave), 1 Zap (doubles), 2 Toast (heats neighbours)
 function begin(wake,cells){
  const h={c:Array(15).fill(null),wake:[...wake],left:3,rung:0,paid:0,wave:wake.includes(0),jp:0};
- cells.forEach((c,i)=>{if(c&&c.s=='O')h.c[i]={k:wake.includes(c.k)?c.k:awake(h),v:c.v}}); // the board only holds gems of volcanoes that are awake
+ cells.forEach((c,i)=>{if(c&&c.s=='O')h.c[i]={k:wake.includes(c.k)?c.k:awake(h),v:wild()?Math.max(c.v,gemV()):c.v}}); // the board only holds gems of volcanoes that are awake
  // never start with a full reel
  for(let r=0;r<5;r++)if(h.c[r*3]&&h.c[r*3+1]&&h.c[r*3+2])h.c[r*3+1]=null;
  const free=()=>[...h.c.keys()].filter(i=>!h.c[i]&&h.c.slice((i/3|0)*3,(i/3|0)*3+3).filter(Boolean).length<2);
- h.seed=[];for(let f;h.c.filter(Boolean).length<SEED&&(f=shuffle(free())).length;){h.c[f[0]]={k:awake(h),v:pick(VALS)};h.seed.push(f[0])}
+ h.seed=[];for(let f;h.c.filter(Boolean).length<SEED&&(f=shuffle(free())).length;){h.c[f[0]]={k:awake(h),v:gemV()};h.seed.push(f[0])}
  return h;
 }
 const near=i=>[...Array(15).keys()].filter(j=>j!=i&&Math.abs((j/3|0)-(i/3|0))<2&&Math.abs(j%3-i%3)<2);
@@ -55,18 +57,18 @@ function burst(h,ev){
 }
 function respin(h){
  const ev=[],land=[];h.left--;
- for(let i=0;i<15;i++)if(!h.c[i]&&R()<Q){const z=asleep(h);h.c[i]={k:z.length&&R()<STRAY?z[R()*z.length|0]:awake(h),v:pick(VALS)};if(h.wake.includes(2)&&R()<HOT)h.c[i].hot=true;land.push(i)}
+ for(let i=0;i<15;i++)if(!h.c[i]&&R()<(wild()?.062:Q)){const z=asleep(h);h.c[i]={k:z.length&&R()<STRAY?z[R()*z.length|0]:awake(h),v:gemV()};if(h.wake.includes(2)&&R()<HOT)h.c[i].hot=true;land.push(i)}
  ev.push({t:'land',land:land.map(i=>[i,{...h.c[i]}])});
  // a gem of a sleeping volcano may wake it: its power joins in, it throws in gems and respins refill. If not, the gem changes colour
  for(const i of land){const k=h.c[i].k;if(h.wake.includes(k))continue;
-  if(R()<POP){h.wake.push(k);if(k==0)h.wave=true;const add=shuffle([...h.c.keys()].filter(j=>!h.c[j])).slice(0,THROW);add.forEach(j=>h.c[j]={k,v:pick(VALS)});ev.push({t:'join',i,k,land:add.map(j=>[j,{...h.c[j]}])})}
+  if(R()<POP){h.wake.push(k);if(k==0)h.wave=true;const add=shuffle([...h.c.keys()].filter(j=>!h.c[j])).slice(0,THROW);add.forEach(j=>h.c[j]={k,v:gemV()});ev.push({t:'join',i,k,land:add.map(j=>[j,{...h.c[j]}])})}
   else{h.c[i].k=awake(h);ev.push({t:'fizz',i,k,to:h.c[i].k})}}
- for(const i of land)if(h.c[i].hot){const to=near(i).filter(j=>h.c[j]);to.forEach(j=>h.c[j].v+=2);if(to.length)ev.push({t:'heat',i,to:to.map(j=>[j,h.c[j].v])})}
- if(h.wake.includes(1)&&land.length){const a=[...h.c.keys()].filter(i=>h.c[i]&&h.c[i].v<=20),i=a[R()*a.length|0];if(i!=null){h.c[i].v*=2;ev.push({t:'zap',i,v:h.c[i].v})}}
+ for(const i of land)if(h.c[i].hot){const to=near(i).filter(j=>h.c[j]);to.forEach(j=>h.c[j].v+=heatBy());if(to.length)ev.push({t:'heat',i,to:to.map(j=>[j,h.c[j].v])})}
+ if(h.wake.includes(1)&&land.length){const a=[...h.c.keys()].filter(i=>h.c[i]&&h.c[i].v<=(wild()?500:20)),i=a[R()*a.length|0];if(i!=null){h.c[i].v*=2;ev.push({t:'zap',i,v:h.c[i].v})}}
  if(land.length)h.left=3;
  burst(h,ev);
  if(!h.left&&h.wave&&h.rung<9){h.wave=false;h.left=2;
-  const got=shuffle([...h.c.keys()].filter(i=>!h.c[i])).slice(0,1);got.forEach(i=>h.c[i]={k:0,v:pick(VALS)});
+  const got=shuffle([...h.c.keys()].filter(i=>!h.c[i])).slice(0,1);got.forEach(i=>h.c[i]={k:0,v:gemV()});
   ev.push({t:'wave',land:got.map(i=>[i,{...h.c[i]}])});burst(h,ev)}
  h.over=!h.left||h.rung>=9;
  return ev;

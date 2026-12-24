@@ -49,7 +49,7 @@ h1{font-size:clamp(20px,5.9vw,30px);line-height:1;color:var(--ball);white-space:
 #cab{position:relative;z-index:3;align-self:center;background:var(--line);border-radius:14px;padding:0 6px 6px;color:var(--ink);box-shadow:0 6px 0 #9fb4ea,0 14px 22px #0005}
 #bar{height:32px;width:calc(var(--c)*5);display:flex;align-items:center;justify-content:center;gap:8px;font:800 min(19px,calc(var(--c)*.31))/1 Barlow;white-space:nowrap}#bar.hud{justify-content:space-between}#bar b{font:400 1.05em/1 Bowlby;color:#c2410c}
 #reels{position:relative;display:flex;border-radius:9px;overflow:hidden;background:var(--court2)}
-.reel{width:var(--c);height:calc(var(--c)*3);overflow:hidden;position:relative}.reel+.reel{box-shadow:inset 2px 0 0 #ffffff59}
+.reel{width:var(--c);height:calc(var(--c)*3);overflow:hidden;position:relative}.reel+.reel::before{content:'';position:absolute;z-index:1;inset:0 auto 0 -1px;width:3px;background:#7f97df;pointer-events:none}.reel:has(.treatfx,.fetchfx)::before{z-index:0}
 .strip{will-change:transform}
 .cell{width:var(--c);height:var(--c);display:grid;place-items:center}.cell svg{width:90%;height:90%;overflow:visible;display:block}
 .cell.D{background:radial-gradient(circle,var(--b),color-mix(in srgb,var(--b) 45%,#0b1645) 82%)}.cell.F{background:#c2410c}.cell.T{background:#6b3a12}.cell.O{background:#5b21b6}
@@ -88,12 +88,13 @@ h1{font-size:clamp(20px,5.9vw,30px);line-height:1;color:var(--ball);white-space:
 #bigw{position:fixed;inset:0;z-index:7;display:none;place-content:center;pointer-events:none;background:#07103399}#bigw b,#bigw span{font:400 clamp(32px,10vw,74px)/1.12 Bowlby;color:var(--ball);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}#bigw span{color:#fff}
 .fly{position:fixed;z-index:7;pointer-events:none;width:34px;height:34px;margin:-17px}.fly svg{width:100%;height:100%;overflow:visible}
 @media(min-width:700px){.pz span{font-size:min(23px,calc(var(--p)*.44))}}
+#over .dens{gap:5px}#over .dens button{padding-block:3px;min-height:46px}#over .dens b{width:42px;height:42px;font-size:16px}
 </style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
-<script src="page.js?v=2612241239"></script>
+<script src="page.js?v=2612241258"></script>
 <div id="world"><svg id="court" viewBox="0 0 900 400" preserveAspectRatio="none" aria-hidden="true"><path d="M250 0H650L900 400H0Z" fill="#1c49bd"/><path d="M250 0H650L900 400H0ZM300 0 90 400M600 0 810 400M190 118H710" fill="none" stroke="#f4f8ff" stroke-width="5" vector-effect="non-scaling-stroke" opacity=".75"/></svg>
 <main>
 <div id="top"><h1>Fetch, Sydney!</h1><div id="meter" aria-live="polite"></div></div>
@@ -107,6 +108,6 @@ h1{font-size:clamp(20px,5.9vw,30px);line-height:1;color:var(--ball);white-space:
 </main></div>
 <div id="bigw"><b></b><span></span></div>
 <div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
-<script src="../deposit.js?v=2612241239"></script><script src="engine.js?v=2612241239"></script><script src="art.js?v=2612241239"></script><script src="game.js?v=2612241239"></script>
+<script src="../deposit.js?v=2612241258"></script><script src="engine.js?v=2612241258"></script><script src="art.js?v=2612241258"></script><script src="game.js?v=2612241258"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 {
 /* Denomination: a bet is a number of credits, and a credit is worth 1, 2, 5 or 25 cents. Every prize is a
    multiple of the bet, so wins, bonuses and jackpots all scale with it and the odds stay the same. */
-const DENS=[1,2,5,25];let den=1,cred=10;
+const DENS=[1,2,5,25,100,1000,10000,100000];let den=1,cred=10;
 const fmt=(c,d)=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:2});
-const short=c=>c>=1e8?tiny(c):fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>tiny(c)||(c<100?c+'¢':fmt(c,c%100?2:0));
+const short=c=>c>=1e8?tiny(c):fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>tiny(c)||(c>=1e5&&c%1e5==0?'$'+c/1e5+'K':c<100?c+'¢':fmt(c,c%100?2:0));
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const DENOM=.01,BETS=[10,25,50,75,100],money=c=>c>=1e8?fmt(Math.round(c/100)*100,0):fmt(c,2),round=x=>Math.floor(x+Math.random());
@@ -103,7 +103,7 @@ async function spinReels(g,quick){
   if(r<4&&!hunt&&!skippable)unlock()}
 }
 // TREAT!: the symbol shakes, bones rain around it, then a prize on the board grows
-async function treatMoment(e,quick){const u=boost(mults()),[x,y,w]=mid(e),T=quick?900:1300;e.classList.add('live','treatfx');say('TREAT!');snd.treat();sydJump();bark(1.15,.05,.25);shake(9,T);burst(x,y,40,['#f2b26b','#fff3dc','#ffc928'],8);
+async function treatMoment(e,quick){const u=boost(mults(),mode=='free'),[x,y,w]=mid(e),T=quick?900:1300;e.classList.add('live','treatfx');say('TREAT!');snd.treat();sydJump();bark(1.15,.05,.25);shake(9,T);burst(x,y,40,['#f2b26b','#fff3dc','#ffc928'],8);
  const bone=()=>add({x:x+(Math.random()-.5)*w*3.2,y:y-w*(1.6+Math.random()),vx:(Math.random()-.5)*2,vy:1+Math.random()*3,g:.22,d:.011,s:w*(.13+Math.random()*.1),c:'#f2b26b',k:4});
  for(let i=0;i<8;i++)bone();const rain=setInterval(()=>{bone();bone();if(Math.random()<.4)noise(0,.05,1900+Math.random()*1200,.13)},55);await wait(T*.55);snd.treat();shake(7,T*.45);await wait(T*.45);clearInterval(rain);
  if(u){say(`${prizeName(u.i)} is now ×${u.to}!`);await showBoost(u,[x,y]);await wait(quick?120:220)}e.classList.remove('live','treatfx')}
@@ -206,12 +206,11 @@ async function wheelBonus(fw){
    const plan=fetchPlan(g,mults());if(plan)sum+=round(await fetchShow(plan,sum,'Bonus '));
    if(again){lock();music();say('Two wheels! Spin again');snd.fan();await wait(900);const w=await wheelVisit('The wheel is back');if(w.grand){extra+=w.grand;const a=sum;sum+=round(w.grand*bet);await count($('info'),a,sum,900,'Bonus ')}left+=Math.min(w.games,MAXFREE-played-left);music('free')}
    if(skippable)await pause(L.won.length?150:330);else await wait(200)}
-  mode='base';music();lock();const low=sum<FREEMIN*bet;win=await boost2(Math.max(sum,FREEMIN*bet),{money,tone,coins});bal+=win;ui();$('info').textContent='Bonus '+money(win);if(win>=bet*10)await bigWin(win);
+  mode='base';music();lock();const low=sum<least()*bet;win=await boost2(Math.max(sum,least()*bet),{money,tone,coins});bal+=win;ui();$('info').textContent='Bonus '+money(win);if(win>=bet*10)await bigWin(win);
   await popup(`<h2>Game, set, treat</h2><p>${played} free games brought back</p><div class="huge">${money(win)}</div>${boostNote()}${low?`<p>Topped up from ${money(sum)} to the bonus minimum.</p>`:''}`,'Collect')}
  $('info').textContent='Won '+money(win);await newBoard();return win}
 
 /* ---------- controls ---------- */
-window.onMode=m=>{DENS.splice(0,9,...(m?[1,25,100,1000,10000,100000]:[1,2,5,25]));if(!DENS.includes(den)){den=1;bet=cred;syncBoard()}ui()};
 $('den').onclick=()=>{if(busy)return;
  open(`<h2>Coin size</h2><p>Bets, prizes, bonuses and jackpots all scale together. Each bet keeps its own boosts.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`);$('no').onclick=close;
  $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();$('info').textContent='';syncBoard();ui();say(bal<bet?POOR:`Playing ${coinText(den)} coins`)})};
@@ -231,8 +230,8 @@ addEventListener('keydown',e=>{
  e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();playKey()});
 let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},true);addEventListener('pointerdown',()=>tabbed=false,true);
 $('cash').onclick=()=>{if(busy||!bal)return;const a=bal;tellEvent('cash',a);bal=0;ui();snd.cash();coins(50);if(!inLobby)popup(`<h2>Cashed out</h2><div class="huge">${money(a)}</div>`,'Done')};
-$('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" placeholder="Max 100,000" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
- const go=()=>{const c=Math.round($('amt').value/DENOM);const no=deposits.problem(c,bal);if(no){$('err').textContent=no;return}deposits.took(c);bal+=c;tellEvent('deposit',c);close();ui();say('Ready when you are');bark(1.1,.05,.25)};$('put').onclick=go;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')go()};$('amt').focus()};
+$('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
+ const go=()=>{const c=Math.round($('amt').value/DENOM);const no=depositProblem(c);if(no){$('err').textContent=no;return}bal+=c;tellEvent('deposit',c);close();ui();say('Ready when you are');bark(1.1,.05,.25)};$('put').onclick=go;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')go()};$('amt').focus()};
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
 $('syd').onclick=()=>{bark(1+Math.random()*.2);sydJump()};
 const who=(a,b,t,c)=>`<div class="who"><i ${c?`style="--b:${c}"`:''}>${a}</i><div><b>${b}</b><br>${t}</div></div>`;

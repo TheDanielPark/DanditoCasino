@@ -1,9 +1,9 @@
 {
 /* Denomination: a bet is a number of credits, and a credit is worth 1, 2, 5 or 25 cents. Every prize is a
    multiple of the bet, so wins, bonuses and jackpots all scale with it and the odds stay the same. */
-const DENS=[1,2,5,25];let den=1,cred=10;
+const DENS=[1,2,5,25,100,1000,10000,100000];let den=1,cred=10;
 const fmt=(c,d)=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:2});
-const short=c=>c>=1e8?tiny(c):fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>tiny(c)||(c<100?c+'¢':fmt(c,c%100?2:0));
+const short=c=>c>=1e8?tiny(c):fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>tiny(c)||(c>=1e5&&c%1e5==0?'$'+c/1e5+'K':c<100?c+'¢':fmt(c,c%100?2:0));
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),round=x=>Math.floor(x+Math.random());
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,money=c=>c>=1e8?fmt(Math.round(c/100)*100,0):fmt(c,2),cap=s=>s[0]+s.slice(1).toLowerCase();
 const LC={MINI:'#5dffa0',MINOR:'#5cc8ff',MAJOR:'#ff9ed0',MAXI:'#ff5a6a',GRAND:'#ffd257'},ORDER=['GRAND','MAXI','MAJOR','MINOR','MINI'];
@@ -229,7 +229,6 @@ async function wheel(g,land){
  const win=await boost2(hit[1]*m*bet,{money,tone,coins});party();coins(120);shake(12,700);award(win);await bigWin(win);await popup(`<h2>${cap(hit[0])} jackpot!</h2><div class="huge">${money(win)}</div>${boostNote()}${m>1?`<p>${money(hit[1]*bet)} × ${m} for ${m+2} Eevees</p>`:''}`,'Collect');return win}
 
 /* ---------- controls ---------- */
-window.onMode=m=>{DENS.splice(0,9,...(m?[1,25,100,1000,10000,100000]:[1,2,5,25]));if(!DENS.includes(den)){den=1;bet=cred;clearWins();show()}ui()};
 $('den').onclick=()=>{if(busy)return;
  const H=`<h2>Coin size</h2><p>Bets, wins, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`;
  open(H);$('no').onclick=close;
@@ -257,8 +256,8 @@ addEventListener('keydown',e=>{
 });
 let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},true);addEventListener('pointerdown',()=>tabbed=false,true);
 $('cash').onclick=()=>{if(busy||bal<=0)return;const a=bal;tellEvent('cash',a);bal=0;ui();for(let i=0;i<24;i++)tone(2200+rnd(1800),i*.05,.1,'triangle',.07);coins(60);if(!inLobby)popup(`<h2>Cashed out</h2><div class="huge">${money(a)}</div>`,'Done')};
-$('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" placeholder="Max 100,000" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
- const put=()=>{const c=Math.round($('amt').value/DENOM);const no=deposits.problem(c,bal);if(no){$('err').textContent=no;return}deposits.took(c);bal+=c;tellEvent('deposit',c);close();ui();say('Good luck!');[784,1047,1319].forEach((f,i)=>bell(f,i*.09))};$('put').onclick=put;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')put()};$('amt').focus()};
+$('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
+ const put=()=>{const c=Math.round($('amt').value/DENOM);const no=depositProblem(c);if(no){$('err').textContent=no;return}bal+=c;tellEvent('deposit',c);close();ui();say('Good luck!');[784,1047,1319].forEach((f,i)=>bell(f,i*.09))};$('put').onclick=put;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')put()};$('amt').focus()};
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
 $('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more from the left on any of 25 lines. Sydney is wild on the middle three reels.</p><p class="l"><b>Eevee’s Wheel:</b> 3 Eevees spin it for a Hold &amp; Spin with special features, or the Major, Maxi or Grand. 4 Eevees double whatever it lands on and 5 triple it.</p><p class="l"><b>Hold &amp; Spin:</b> 6 or more ornaments lock in place. Colored ones turn on features:</p>${['I','M','L'].map(ftRow).join('')}<h2 style="font-size:23px">Pays per line, × bet</h2><div class="ptab"><span></span><b>3</b><b>4</b><b>5</b>${Object.keys(S).filter(k=>S[k].pay).map(k=>symbol(k)+S[k].pay.map(p=>`<span>${(p*M.K/25).toFixed(2)}</span>`).join('')).join('')}</div><p>Pays back about 96% over time. Play money only.</p>`,'Got it');
 last=[0,1,2,3,4].map(makeReel);show();ui();

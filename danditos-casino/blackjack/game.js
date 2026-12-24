@@ -42,7 +42,7 @@ async function settle(A,B){let back=0,stake=insured;const d=hand(D).t,nat=A||B;f
 function choose(list){return new Promise(r=>{ask={list,done:a=>{ask=null;ui();r(a)}};ui()})}
 const stakeNow=()=>busy?H.reduce((s,h)=>s+h.bet,0)+insured:staked();
 $('spot').onclick=()=>placeBet('main');
-start({max:()=>MAXBET,limit:'Max bet $1,000',limits:'$1,000 a hand. Splits and doubles can go past that.',hint:'Tap the circle to bet',drawBets,go,stake:stakeNow,main:()=>mainLabel('Deal',ask?'Your move':'Dealing'),ui:()=>$('spot').classList.toggle('ready',!busy&&!bets.size&&bal>0),noKey:()=>busy,
+start({hint:'Tap the circle to bet',drawBets,go,stake:stakeNow,main:()=>mainLabel('Deal',ask?'Your move':'Dealing'),ui:()=>$('spot').classList.toggle('ready',!busy&&!bets.size&&bal>0),noKey:()=>busy,
  rack:()=>{$('rack').classList.toggle('play',!!ask);return ask?ask.list.map(([k,t,c,off])=>`<button class="act ${c}" data-g="${k}" ${off?'disabled':''}>${t}</button>`).join(''):undefined},
  act:k=>{if(ask&&ask.list.some(x=>x[0]==k&&!x[3]))ask.done(k)},
  keys:k=>{const m={h:'hit',s:'stand',d:'double',p:'split'}[k];if(!m||!ask||!ask.list.some(x=>x[0]==m&&!x[3]))return false;ask.done(m);return true},

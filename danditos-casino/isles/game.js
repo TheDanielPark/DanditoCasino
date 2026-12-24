@@ -1,9 +1,9 @@
 {
 /* Denomination: a bet is a number of credits, and a credit is worth 1, 2, 5 or 25 cents. Every prize is a
    multiple of the bet, so wins, bonuses and jackpots all scale with it and the odds stay the same. */
-const DENS=[1,2,5,25];let den=1,cred=10;
+const DENS=[1,2,5,25,100,1000,10000,100000];let den=1,cred=10;
 const fmt=(c,d)=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:2});
-const short=c=>c>=1e8?tiny(c):fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>tiny(c)||(c<100?c+'¢':fmt(c,c%100?2:0));
+const short=c=>c>=1e8?tiny(c):fmt(c,c>=1e4&&Math.round(c)%100==0?0:2),coinText=c=>tiny(c)||(c>=1e5&&c%1e5==0?'$'+c/1e5+'K':c<100?c+'¢':fmt(c,c%100?2:0));
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),rnd=n=>Math.random()*n|0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const DENOM=.01,BETS=[10,25,50,75,100],COL=['#2fe3d2','#ffe23d','#ff5a2e'];
@@ -188,7 +188,7 @@ async function bonus(d){
  // Toast's move, slowed down: spotlight, shockwave, then a fireball and a big "+" for every gem it reaches
  async function heat(e){
   const box=$('reels').getBoundingClientRect(),spot=(i,cls,txt='')=>{const[x,y]=mid(cell(i)),d=document.createElement('b');d.className=cls;d.textContent=txt;d.style.left=x-box.x+'px';d.style.top=y-box.y+'px';$('reels').append(d);return d};
-  const[hx,hy,w]=mid(cell(e.i)),n=e.to.length,v=vols[2],add=short(2*bet);
+  const[hx,hy,w]=mid(cell(e.i)),n=e.to.length,v=vols[2],add=short(heatBy()*bet);
   $('reels').classList.add('heating');[e.i,...e.to.map(x=>x[0])].forEach(i=>cell(i).classList.add('near'));
   banner(`Toast heats ${n} gem${n>1?'s':''}! +${add}${n>1?' each':''}`);
   const[tx,ty]=crater(2);fount(tx,ty,70,['#ff5a2e','#ffb02e','#ffe27a'],12,{s:6});v.animate([{transform:'none'},{transform:'scale(1.25,.85)'},{transform:'scale(.95,1.3) translateY(-10px)'},{transform:'none'}],{duration:600});
@@ -252,7 +252,6 @@ async function bonus(d){
 
 /* ---------- controls ---------- */
 const close=()=>$('over').style.display='none';
-window.onMode=m=>{DENS.splice(0,9,...(m?[1,25,100,1000,10000,100000]:[1,2,5,25]));if(!DENS.includes(den)){den=1;bet=cred;show()}ui()};
 $('den').onclick=()=>{if(busy)return;
  const H=`<h2>Coin size</h2><p>Bets, wins, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`;
  $('over').innerHTML=`<div class="card">${H}</div>`;$('over').style.display='grid';$('no').onclick=close;
@@ -281,8 +280,8 @@ addEventListener('keydown',e=>{
 });
 let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},true);addEventListener('pointerdown',()=>tabbed=false,true);
 $('cash').onclick=()=>{if(busy||!bal)return;const a=bal;tellEvent('cash',a);bal=0;ui();snd.cash();coins(50);if(!inLobby)popup(`<h2>Cashed out</h2><div class="big">${money(a)}</div>`,'Done')};
-$('dep').onclick=()=>{if(busy)return;$('over').innerHTML='<div class="card"><h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" placeholder="Max 100,000" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div></div>';$('over').style.display='grid';
- const put=()=>{const c=Math.round($('amt').value/DENOM);const no=deposits.problem(c,bal);if(no){$('err').textContent=no;return}deposits.took(c);bal+=c;tellEvent('deposit',c);close();ui();say('Good luck!');snd.win(3)};
+$('dep').onclick=()=>{if(busy)return;$('over').innerHTML='<div class="card"><h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div></div>';$('over').style.display='grid';
+ const put=()=>{const c=Math.round($('amt').value/DENOM);const no=depositProblem(c);if(no){$('err').textContent=no;return}bal+=c;tellEvent('deposit',c);close();ui();say('Good luck!');snd.win(3)};
  $('put').onclick=put;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')put()};$('amt').focus()};
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
 $('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more symbols on neighbouring reels from the left, in any row: 243 ways. A gecko in a win climbs to fill its whole reel with wilds.</p><p class="l"><b>6 or more gems always start a bonus</b>, waking the volcano whose colour you have most of. Fewer gems can still wake one by surprise, and a waking volcano can set off the others.</p>${VOL.map((v,k)=>`<div class="pw">${gemIcon(k)}<div><b>${v.n}: ${v.p.toLowerCase()}</b><br>${v.d}</div></div>`).join('')}<p class="l">In the bonus, a gem of another colour can wake its volcano too. Its power joins in, it throws in more gems, and your respins refill.</p><p class="l">A full reel bursts and climbs the ladder. Bursts for each jackpot: Mini 2, Minor 3, Major 5, Maxi 7, Grand 9.</p><b>Prize per way, × bet (3, 4, 5 reels)</b><div class="pay">${Object.entries(SYM).filter(x=>x[1].pay).map(([k,x])=>art({s:k})+x.pay.map(p=>`<span>${p}×</span>`).join('')).join('')}</div><p>Built to pay back about 95% over time. A volcano's size is just for show and doesn't change its odds. Play money only.</p>`,'Got it');

@@ -22,9 +22,11 @@ const coin=()=>{const c={s:'C',v:pick(COINS,1)[0]};if(!JP[c.v]){const r=Math.ran
 const featOf=cells=>['I','M','L'].filter(f=>cells.some(c=>c&&c.t==f)).join('');
 // give a set of balls exactly these colours (wheel)
 function tint(balls,feat){balls.forEach(c=>c.t='');for(const f of feat){const c=balls.find(c=>!c.t&&!JP[c.v])||balls.find(c=>!c.t);if(JP[c.v])c.v=1;c.t=f}}
+const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
+const RICH=[[10,34],[20,28],[50,15],['MINOR',10],[75,6],['MAJOR',5],['MAXI',1.6],['GRAND',.15]],bonusCoin=()=>wild()?pick(RICH,1)[0]:coin().v;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // Hold & Spin features: I = ignite, M = dual screen, L = lights
-const STEP=1,IGN=.15,LIT=.6;
+const step=()=>wild()?10:1,IGN=.15,LIT=.6;
 const NEED={MINI:3,MINOR:3,MAJOR:4,MAXI:4,GRAND:5};
 const ALLOW={MINI:.95,MINOR:.9,MAJOR:.35,MAXI:.15,GRAND:.02}; // chance a meter is able to fill
 const TIER=[['MINI',35],['MINOR',30],['MAJOR',18],['MAXI',11],['GRAND',6]];
@@ -40,7 +42,7 @@ function special(h,i,f){
  }
 }
 function newHold(cells){
- const h={c:cells.slice(),feat:featOf(cells),mult:Array(15).fill(1),lit:{},ok:{},won:[]};
+ const h={c:cells.map(c=>c&&!JP[c.v]&&wild()?{...c,v:Math.max(c.v,+bonusCoin()||10)}:c),feat:featOf(cells),mult:Array(15).fill(1),lit:{},ok:{},won:[]};
  for(const t in NEED){h.lit[t]=0;h.ok[t]=Math.random()<ALLOW[t]}
  h.c.forEach((c,i)=>{if(c&&c.t)special(h,i,c.t)});
  // lights spread until at least 3 balls carry them
@@ -59,7 +61,7 @@ function teaser(h,i){
 }
 function drop(h,i){
  if(Math.random()>=(h.feat.includes('L')?QL:Q))return teaser(h,i);
- h.c[i]={s:'C',v:coin().v};const r=Math.random(),f=r<IGN?'I':r<IGN+LIT?'L':'';
+ h.c[i]={s:'C',v:bonusCoin()};const r=Math.random(),f=r<IGN?'I':r<IGN+LIT?'L':'';
  if(!f||!h.feat.includes(f))return true;
  if(Math.random()<BLANK[f]&&blank(h,i,f))return true;
  if(f!='I'||!JP[h.c[i].v])special(h,i,f);
@@ -84,7 +86,7 @@ function simHold(cells){
  while((a=B.filter(h=>h.left&&gaps(h))).length)for(const h of a){h.left--;clearBlanks(h);ignite(h);let hit=false;for(let i=0;i<15;i++)if(!h.c[i]&&drop(h,i))hit=true;if(hit)h.left=3}
  return B.reduce((s,h)=>s+total(h),0)+B[0].won.reduce((s,t)=>s+JP[t],0);
 }
-const ignite=h=>h.c.forEach(c=>{if(c&&c.t=='I'&&!c.blank)c.v+=STEP});
+const ignite=h=>h.c.forEach(c=>{if(c&&c.t=='I'&&!c.blank)c.v+=step()});
 const total=h=>h.c.reduce((s,c,i)=>s+(c?(JP[c.v]||c.v)*h.mult[i]:0),0)+(gaps(h)?0:JP.GRAND);
 function trigDist(){
  const C=(n,k)=>k?C(n-1,k-1)*n/k:1,bin=(n,k,p)=>C(n,k)*p**k*(1-p)**(n-k);
