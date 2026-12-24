@@ -147,7 +147,7 @@ async function spin(){
  canSkip(false);busy=false;ui()}
 async function bigWin(amt){const x=amt/bet,b=$('bigw');b.children[0].textContent=x>=100?'Total catastrophe!':x>=50?'Kitchen disaster!':x>=25?'Huge haul!':'Big haul!';b.style.display='grid';lock();setTimeout(()=>{if(b.style.display=='grid'){skippable=true;ui()}},1200);snd.fan();coins(x>=50?120:60);shake(9,600);
  b.children[0].animate([{transform:'scale(.2) rotate(-9deg)'},{transform:'scale(1.12) rotate(2deg)'},{transform:'none'}],{duration:480});
- await Promise.all([count(b.children[1],0,amt,Math.min(4500,1300+x*25)),(async()=>{for(let i=0;i<3+x/25&&!skip;i++){burst(W*(.2+Math.random()*.6),H*(.3+Math.random()*.4),40,CRUMB,12);await pause(450)}})()]);await wait(skip?250:900);b.style.display='none'}
+ await Promise.all([count(b.children[1],0,amt,Math.min(4500,1300+x*25)),(async()=>{for(let i=0;i<Math.min(9,3+x/25)&&!skip;i++){burst(W*(.2+Math.random()*.6),H*(.3+Math.random()*.4),40,CRUMB,12);await pause(450)}})()]);await wait(skip?250:900);b.style.display='none'}
 
 /* ---------- bonuses ---------- */
 const open=html=>{const o=$('over');o.innerHTML=`<div class="card">${html}</div>`;o.style.display='grid';o.scrollTop=0;o.firstChild.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.04)',opacity:1},{transform:'none'}],{duration:300});return o},close=()=>$('over').style.display='none';

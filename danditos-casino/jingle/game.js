@@ -151,7 +151,7 @@ async function spin(){
  busy=false;ui()}
 async function bigWin(amt){const x=amt/bet,b=$('bigw');party(6000);b.children[0].textContent=x>=100?'Christmas miracle!':x>=50?'Blizzard win!':x>=25?'Huge win!':'Big win!';b.style.display='grid';lock();setTimeout(()=>{if(b.style.display=='grid'){skippable=true;ui()}},1200);jingle();coins(x>=50?130:70);gust=10;
  b.children[0].animate([{transform:'scale(.2) rotate(-8deg)'},{transform:'scale(1.14) rotate(2deg)'},{transform:'none'}],{duration:480});
- await Promise.all([count(b.children[1],0,amt,Math.min(4800,1400+x*22)),(async()=>{for(let i=0;i<3+x/25&&!skip;i++){burst(W*(.15+Math.random()*.7),H*(.2+Math.random()*.4),46,FEST,11,{k:i%2*2,s:5});tone(900,0,.25,'sine',.05,200);await pause(430)}})()]);await wait(skip?250:900);b.style.display='none';skippable=false;ui()}
+ await Promise.all([count(b.children[1],0,amt,Math.min(4800,1400+x*22)),(async()=>{for(let i=0;i<Math.min(9,3+x/25)&&!skip;i++){burst(W*(.15+Math.random()*.7),H*(.2+Math.random()*.4),46,FEST,11,{k:i%2*2,s:5});tone(900,0,.25,'sine',.05,200);await pause(430)}})()]);await wait(skip?250:900);b.style.display='none';skippable=false;ui()}
 
 /* ---------- gift-wrapped dialogs ---------- */
 const open=h=>{const o=$('over');o.innerHTML=`<div class="card">${BOW}${h}</div>`;o.style.display='grid';o.scrollTop=0;o.firstChild.animate([{transform:'translateY(-40px) scale(.5) rotate(-4deg)',opacity:0},{transform:'scale(1.05) rotate(1deg)',opacity:1},{transform:'none'}],{duration:360,easing:'ease-out'});return o},close=()=>$('over').style.display='none';

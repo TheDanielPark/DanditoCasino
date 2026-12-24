@@ -158,7 +158,7 @@ async function bigWin(amt){
  const x=amt/bet,b=$('big');b.children[0].textContent=x>=100?'Cataclysmic!':x>=50?'Volcanic!':x>=25?'Huge win!':'Big win!';b.style.display='grid';
  lock();setTimeout(()=>{if(b.style.display=='grid'){skippable=true;ui()}},1200);snd.fan();coins(x>=50?120:60);shake(8,600);
  b.children[0].animate([{transform:'scale(.2) rotate(-8deg)'},{transform:'scale(1.15) rotate(2deg)'},{transform:'none'}],{duration:500});
- await Promise.all([count(b.children[1],0,amt,Math.min(4500,1400+x*25)),(async()=>{for(let i=0;i<3+x/25&&!skip;i++){fount(W*(.2+Math.random()*.6),H*.75,45,['#ffd23d','#ff9d3c','#fff'],15);await pause(500)}})()]);
+ await Promise.all([count(b.children[1],0,amt,Math.min(4500,1400+x*25)),(async()=>{for(let i=0;i<Math.min(9,3+x/25)&&!skip;i++){fount(W*(.2+Math.random()*.6),H*.75,45,['#ffd23d','#ff9d3c','#fff'],15);await pause(500)}})()]);
  await wait(skip?250:900);b.style.display='none';
 }
 
