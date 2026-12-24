@@ -118,6 +118,7 @@ async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');clearWins();$('won').textContent='';say('');ui();$('cab').classList.add('fast');
  const g=last=[0,1,2,3,4].map(makeReel);
  const strips=r=>g[r]=g[r].map(c=>c.s=='B'?{s:pick(keys(r).map(k=>[k,S[k].w]),1)[0]}:c),cats=[0,1,2,3,4].filter(r=>g[r].some(c=>c.s=='B'));
+ force||=lucky(.055,()=>Math.random()<.35?'w3':'h')||'';
  const feat=force[0]=='h'&&force.length>1?force.slice(1).replace('-',''):undefined,to=force[0]=='W'?force.slice(1):null;
  if(force[0]=='w'||force[0]=='W'){const n=+force[1]||3;[0,2,4,1,3].forEach((r,i)=>{strips(r);if(i<n)g[r][1]={s:'B'}})}
  else if(cats.length>3&&Math.random()>=KEEP[cats.length])shuffle(cats).slice(3).forEach(strips);

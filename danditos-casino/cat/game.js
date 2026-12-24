@@ -133,7 +133,7 @@ function ui(){tellLobby();for(const k in JP)$('j-'+k).textContent=short(JP[k]*be
  $('cash').disabled=busy||!bal;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!skippable&&(busy||bal<bet)}
 async function spin(){
  if(busy||bal<bet)return;busy=true;bal-=bet;tellEvent('spin');shown=0;$('info').textContent='';$('bar').className='';$('bar').textContent='';canSkip(true);
- const d=deal(force||{});force=null;
+ force||=lucky(.055,()=>({tins:Math.random()<.25?4:3}));const d=deal(force||{});force=null;
  await dropBoard(d.start,true);
  const early=d.start.filter(s=>s==='T').length>2;if(early)lock();
  if(d.sw){lock();d.sw.before=d.start;await knock(d.sw,d.sw.G);if(!early)canSkip(true)}

@@ -17,6 +17,7 @@ const LINES='11111 00000 22222 01210 21012 00100 22122 12221 10001 10101 12121 0
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
 const R=Math.random,int=n=>R()*n|0;
 const pickW=(a,w=1)=>{let t=0;for(const x of a)t+=x[w];let r=R()*t;for(const x of a)if((r-=x[w])<0)return x;return a[0]};
+const freeGames=s=>s[1]*(wild()?2:1);
 const least=()=>wild()?100:5; // the smallest bonus
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=int(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const STRIP=[0,1,2,3,4].map(r=>[...Object.entries(PAY).map(([k,v])=>[k,v[0]]),...(r>0&&r<4?[['W',WILDW]]:[])]);
@@ -51,7 +52,7 @@ const pickJ=()=>pickW(JACK)[0];
 // one wheel visit: treat slices boost the board and spin again; it ends on free games or the Grand
 function wheelPlan(m,force){const used=new Set(),spins=[];for(;;){let at=force!=null?force:-1;if(at<0){const o=WHEEL.map((s,i)=>[i,s[0]=='treat'?s[1]:s[2]]).filter(([i])=>!used.has(i));at=pickW(o)[0]}force=null;const s=WHEEL[at];
  if(s[0]=='treat'){used.add(at);spins.push({at,k:'treat',ups:[0,0,0].slice(0,WHEELBOOST).map(()=>boost(m,true)).filter(Boolean)});continue}
- spins.push(s[0]=='free'?{at,k:'free',n:s[1]}:{at,k:'GRAND',v:JP.GRAND*m[0]});return spins}}
+ spins.push(s[0]=='free'?{at,k:'free',n:freeGames(s)}:{at,k:'GRAND',v:JP.GRAND*m[0]});return spins}}
 const countSym=(g,s)=>g.flat().filter(c=>c.s==s).length;
 // average line pay for one unit of K, worked out exactly
 function lineEV(mode){const o=ODDS[mode],D=[0,1,2,3,4].map(r=>{const w=STRIP[r].reduce((s,x)=>s+x[1],0);let sp=0;if(r==0||r==4)sp+=(o.F[r/4]+o.T[r/4])/3;if(r%2==0)sp+=o.O/3;const f=(1-o.dog)*(1-sp);return STRIP[r].map(([k,x])=>[k,f*x/w])});

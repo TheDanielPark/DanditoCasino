@@ -2,6 +2,7 @@
 const HUGE=1e13;let houseMode=0; // set by the lobby
 const depositProblem=c=>!(c>0)?'Enter an amount of $0.01 or more':c<=HUGE?'':'Even this place can’t cover that. Try $100 billion or less';
 addEventListener('message',e=>{if(parent!==window&&e.source===parent&&Number.isInteger(e.data?.mode)&&e.data.mode!=houseMode){houseMode=e.data.mode;window.onMode?.()}});
+const lucky=(p,pick)=>houseMode&&Math.random()<p?pick():null;
 // long amounts, shortened to fit small labels
 const tiny=c=>{const f=(n,u)=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:n<100?1:0})+u;return c>=1e11?f(c/1e11,'B'):c>=1e8?f(c/1e8,'M'):c>=1e6?f(c/1e5,'K'):null};
 // extra spin after a bonus

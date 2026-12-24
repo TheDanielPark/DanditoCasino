@@ -158,7 +158,7 @@ function ui(){tellLobby();{const t=money(bal);$('bal').textContent=t;$('bal').st
 const POOR='Deposit or pick a smaller bet',say=t=>{$('bar').className='';$('bar').textContent=t};
 async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');$('info').textContent='';say('');ui();
- const g=deal('base',force||{}),fw=force?.w;force=null;await spinReels(g);
+ force||=lucky(.063,()=>({O:3}));const g=deal('base',force||{}),fw=force?.w;force=null;await spinReels(g);
  let total=0;const L=lineWins(g),T=symCount(g,'T'),wheels=symCount(g,'O')>2,willFetch=symCount(g,'F')&&symCount(g,'D');if(wheels||willFetch)lock();else if(!skippable)unlock();
  if(L.won.length){total=L.sum;bal+=total;ui();drawLines(L.won);snd.line(L.won.length);$('info').textContent='Win '+money(total);say(L.won.length>1?L.won.length+' lines':'Winner!');if(wheels||willFetch)await wait(700)}
  const plan=fetchPlan(g,mults());
@@ -180,7 +180,7 @@ const popup=(html,label)=>new Promise(r=>{open(html+`<button id="ok">${label}</b
 const WC={treat:'#8a4b17',free:['#2458d8','#22934d','#7a35d6','#c2410c'],GRAND:'#ffc928'};
 function wheelSVG(used){const n=WHEEL.length,d=360/n,P=(r,a)=>`${(r*Math.sin(a*Math.PI/180)).toFixed(2)} ${(-r*Math.cos(a*Math.PI/180)).toFixed(2)}`;let k=0;
  const slice=(s,i)=>{const f=s[0]=='free'?WC.free[k++]:WC[s[0]],T=(t,y,z,b)=>`<text y="${y}" font-family="${b?'Bowlby':'Barlow'}" font-weight="${b?400:800}" font-size="${z}">${t}</text>`,g=short(worth(0))+(view[0]>1?' ×'+view[0]:''),
-   t=s[0]=='treat'?T('Treat!',-66,11.5,1)+T('boosts',-54,11):s[0]=='free'?T(s[1],-62,23,1)+T('free',-51,10.5)+T('games',-41.5,10):T('Grand',-66,12,1)+T(g,-53,g.length>7?9.5:12);
+   t=s[0]=='treat'?T('Treat!',-66,11.5,1)+T('boosts',-54,11):s[0]=='free'?T(freeGames(s),-62,23,1)+T('free',-51,10.5)+T('games',-41.5,10):T('Grand',-66,12,1)+T(g,-53,g.length>7?9.5:12);
   return`<g opacity="${used.has(i)?.28:1}"><path d="M0 0L${P(100,i*d)}A100 100 0 0 1 ${P(100,(i+1)*d)}Z" fill="${f}" stroke="#f4f8ff" stroke-width="1.6"/><g transform="rotate(${(i+.5)*d})" text-anchor="middle" fill="${s[0]=='GRAND'?INK:'#fff'}">${t}</g></g>`};
  return`<svg viewBox="-114 -120 228 234"><circle r="110" fill="#0b1645"/><circle r="105" fill="#dcf34a"/><g id="rot">${WHEEL.map(slice).join('')}</g><circle r="27" fill="#f4f8ff" stroke="#0b1645" stroke-width="3"/><image href="dog.webp" x="-22" y="-22" width="44" height="45"/><path id="tick" d="M-9-118H9L0-92Z" fill="#ff7043" stroke="#0b1645" stroke-width="3" stroke-linejoin="round"/></svg>`}
 async function wheelVisit(title,fw){ // returns {games, grand}

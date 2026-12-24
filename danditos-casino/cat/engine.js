@@ -4,7 +4,7 @@ const JP={GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10};
 const X=6,Y=5,SIZE=X*Y,MIN=5;
 const FOOD=[['shrimp',9,2],['fish',10,1.5],['cheese',11,1],['drumstick',12,.8],['tomato',13,.6],['egg',14,.5]]; // name, weight, worth
 const PAYS=[.2,.3,.45,.7,1,1.5,2.2,3.2]; // cluster of 5, 6, 7 ... 12 or more, times the food's worth
-const TUNE={tin:.0164,swat:.05,scale:2.4,zoomSpins:6,chonkSpins:8,treat:.04,creak:.25,bell:.3,get least(){return wild()?100:5}};
+const TUNE={tin:.0164,swat:.05,scale:2.4,get zoomSpins(){return wild()?10:6},get chonkSpins(){return wild()?12:8},treat:.04,creak:.25,bell:.3,get least(){return wild()?100:5}};
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
 const R=Math.random,int=n=>R()*n|0;
 const pick=a=>{let t=0;for(const x of a)t+=x[1];let r=R()*t;for(const x of a)if((r-=x[1])<0)return x[0];return a[0][0]};
@@ -71,7 +71,7 @@ function chonkSpin(h){h.left--;const cat={n:h.n,x:int(X-h.n+1),y:int(Y-h.n+1)},s
 const chonkStart=x=>({left:TUNE.chonkSpins+2*x,n:wild()?2:1,eaten:0,win:0});
 /* Bonus 3, Counter Heist: shove items off the shelves until the human wakes up. */
 const CASH=[[1,24],[2,24],[3,20],[4,14],[5,11],[8,8],[15,3.5],[30,1]],TIERS=[['MINI',40],['MINOR',29],['MAJOR',16],['MAXI',10],['GRAND',5]],RICHTIERS=[['MINI',10],['MINOR',18],['MAJOR',30],['MAXI',24],['GRAND',18]];
-const heistStart=x=>({creaks:3+x,shoved:0,cash:0,jp:0,bells:{MINI:0,MINOR:0,MAJOR:0,MAXI:0,GRAND:0},win:0,over:false,sweep:false});
+const heistStart=x=>({creaks:(wild()?4:3)+x,shoved:0,cash:0,jp:0,bells:{MINI:0,MINOR:0,MAJOR:0,MAXI:0,GRAND:0},win:0,over:false,sweep:false});
 function shove(h){const r=R();let e;h.shoved++;
  if(r<(wild()?.18:TUNE.creak)){h.creaks--;e={k:'creak'}}
  else if(r<(wild()?.5:TUNE.creak+TUNE.bell)){const t=pick(wild()?RICHTIERS:TIERS);e={k:'bell',t};if(++h.bells[t]==3){h.bells[t]=0;h.jp+=JP[t];e.won=true}}
