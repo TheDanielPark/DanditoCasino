@@ -1,6 +1,10 @@
 /* Shared by the lobby and every game. Amounts are in cents. */
 const HUGE=1e13;let houseMode=0; // set by the lobby
 const depositProblem=c=>!(c>0)?'Enter an amount of $0.01 or more':c<=HUGE?'':'Even this place can’t cover that. Try $100 billion or less';
+// amounts are typed with commas: 1,250,000.50
+const commas=s=>{const[a,...d]=String(s).replace(/[^\d.]/g,'').split('.');return a.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+$)/g,',')+(d.length?'.'+d.join('').slice(0,2):'')};
+const dollars=id=>+document.getElementById(id).value.replace(/[^\d.]/g,'');
+addEventListener('input',e=>{const i=e.target;if(i.id!='amt'&&i.id!='amount')return;const right=i.value.slice(i.selectionEnd).replace(/,/g,'').length;i.value=commas(i.value);let p=i.value.length,n=right;while(p>0&&n>0)if(i.value[--p]!=',')n--;i.setSelectionRange(p,p);if(i.id=='amount')i.style.fontSize=i.value.length>9?'15px':''});
 addEventListener('message',e=>{if(parent!==window&&e.source===parent&&Number.isInteger(e.data?.mode)&&e.data.mode!=houseMode){houseMode=e.data.mode;window.onMode?.()}});
 const lucky=(p,pick)=>houseMode&&Math.random()<p?pick():null;
 // Tapping beside a card does the same as its button, and tapping a big win moves it along.

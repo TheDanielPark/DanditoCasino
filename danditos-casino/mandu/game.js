@@ -25,7 +25,7 @@ const st=n=>262*2**(n/12),pluck=(n,t=0,v=.12)=>{tone(st(n),t,.26,'triangle',v);t
 const deong=(t=0,v=.3)=>{tone(120,t,.22,'sine',v,62);noise(t,.04,500,v*.5)},deok=(t=0,v=.18)=>{noise(t,.05,2400,v);tone(620,t,.05,'triangle',v*.5,420)}; // the two sides of a janggu
 const boing=(t=0,p=1,v=.2)=>tone(260*p,t,.2,'sine',v,520*p),popS=(t=0,v=.4)=>{tone(240,t,.09,'sine',v,980);noise(t,.07,1600,v*.8,500)},steamS=(d=.5,v=.2)=>noise(0,d,3400,v,6800);
 const snd={stop:r=>deong(0,.12+r*.01),win:n=>[0,3,5,7,10,12].slice(0,2+Math.min(4,n)).forEach((k,i)=>pluck(k+7,i*.07,.13)),land:(n,c)=>{boing(0,1+n*.07);if(c)[12,15,19].forEach((k,i)=>pluck(k,.05+i*.06,.13))},
- merge:a=>{tone(180,0,.24,'sine',.26,420+a*25);noise(.04,.16,900,.16,2200);[0,5,7,12].slice(0,1+Math.min(3,a/3|0)).forEach((k,i)=>pluck(k+7,.16+i*.05,.14))},open:n=>{popS(0,.24);pluck(Math.min(26,5+n),.04,.13)},tick:(p=0)=>tone(760+p*500,0,.03,'square',.04),
+ join:a=>{for(let i=0;i<5;i++)tone(300+i*70,i*.11,.09,'triangle',.1,360+i*90)},merge:a=>{tone(180,0,.24,'sine',.26,420+a*25);noise(.04,.16,900,.16,2200);[0,5,7,12].slice(0,1+Math.min(3,a/3|0)).forEach((k,i)=>pluck(k+7,.16+i*.05,.14))},open:n=>{popS(0,.24);pluck(Math.min(26,5+n),.04,.13)},tick:(p=0)=>tone(760+p*500,0,.03,'square',.04),
  fan:()=>{[0,3,5,7,10,12,15,17,19].forEach((n,i)=>pluck(n+3,i*.09,.16));[0,.27,.54,.72].forEach(t=>deong(t,.25))},tense:d=>{for(let i=0;i<d*10;i++)i%3?deok(i/10,.07+i*.004):deong(i/10,.1+i*.006)},burst:()=>{popS(0,.5);steamS(.7,.3);[0,7,12,15,19].forEach((k,i)=>pluck(k+7,.1+i*.06,.15))},cash:()=>{for(let i=0;i<18;i++)tone(1700+Math.random()*1500,i*.05,.09,'triangle',.06)}};
 // an original tune on a five note scale over a 12 beat janggu pattern. -1 is a rest
 const _=-1,TUNE=[7,_,10,12,_,10,7,_,5,3,_,_,5,_,7,10,_,12,15,_,12,10,_,_,12,_,15,17,_,15,12,_,10,7,_,_,5,_,7,5,_,3,0,_,3,5,_,_],BASS=[0,_,_,-5,_,_,-2,_,_,-5,_,_];
@@ -94,14 +94,16 @@ function drawLines(won){$('reels').classList.add('dim');for(const[L,n]of won)for
 function floatText(t,x,y,big){const g=document.createElement('div');g.className='gain'+(big?' big':'');g.textContent=t;const w=t.length*(big?10:7);g.style.left=Math.max(w+4,Math.min(W-w-4,x))+'px';g.style.top=y+'px';document.body.append(g);calmAnim(g,[{transform:'scale(.4)'},{transform:'scale(1.25)',offset:.15},{transform:'none',offset:.25},{transform:'translateY(-8px)',opacity:1,offset:.75},{transform:'translateY(-28px)',opacity:0}],{duration:1100}).then(()=>g.remove());if(calm)setTimeout(()=>g.remove(),1100)}
 
 /* ---------- a spin ---------- */
-function ui(){tellLobby();{const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=coinText(den);$('den').setAttribute('aria-label',`Coin size ${coinText(den)}. Change it`);$('den').disabled=busy;if(bal>=bet&&$('bar').textContent==POOR)$('bar').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Skip':'Spin';
+function ui(){tellLobby();{const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=coinText(den);$('den').setAttribute('aria-label',`Coin size ${coinText(den)}. Change it`);$('den').disabled=busy;if(bal>=bet&&$('bar').textContent==POOR)$('bar').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable&&!waiting?'Skip':'Spin';
  $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');
- $('cash').disabled=busy||!bal;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!skippable&&(busy||bal<bet)}
+ $('cash').disabled=busy||!bal;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!waiting&&!skippable&&(busy||bal<bet)}
+// a big mandu waits here until Spin (or the mandu itself) is pressed
+let waiting=null;const askSpin=e=>new Promise(done=>{const t0=performance.now();waiting=()=>{if(performance.now()-t0<250)return;waiting=null;e.classList.remove('ready');e.onclick=null;ui();done()};e.onclick=()=>waiting?.();e.classList.add('ready');ui()});
 const POOR='Deposit or pick a smaller bet',say=t=>{$('bar').className='';$('bar').textContent=t};
 async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');$('info').textContent='';say('');ui();
  force||=lucky(.032,()=>Math.random()<.4?{n:6}:{pops:shuffle([...COLORS]).slice(0,1+int(3))});const{g,six,pops}=deal(force||{});force=null;await spinReels(g);
- const L=lineWins(g),go=pops.length>0;let total=L.sum;if(go)lock();else if(!skippable)unlock();
+ const L=lineWins(g),go=six||pops.length>0;let total=L.sum;if(go)lock();else if(!skippable)unlock();
  if(L.sum){bal+=L.sum;ui();drawLines(L.won);snd.win(L.won.length);$('info').textContent='Win '+money(L.sum);say(L.won.length>1?L.won.length+' lines':'Winner!');if(go)await wait(800);if(L.sum>=bet*10)await bigWin(L.sum)}
  if(go)total+=await bonus(g,six,pops);
  const n=g.flat().filter(isMandu).length;$('info').textContent=total?(go?'Won ':'Win ')+money(total):'';if(go)say('So good!');else if(!L.sum)say(n>3?`${n} mandu. 6 start the steamer`:'Ready when you are');
@@ -112,19 +114,26 @@ async function bigWin(amt){const x=amt/bet,b=$('bigw');b.children[0].textContent
 const open=html=>{const o=$('over');o.innerHTML=`<div class="card">${html}</div>`;o.style.display='grid';o.scrollTop=0;calmAnim(o.firstChild,[{transform:'scale(.6)',opacity:0},{transform:'scale(1.04)',opacity:1},{transform:'none'}],{duration:300});return o},close=()=>$('over').style.display='none';
 const popup=(html,label)=>new Promise(r=>{open(html+`<button id="ok">${label}</button>`);$('over').focus({preventScroll:true});const t0=performance.now();$('ok').onclick=()=>{if(performance.now()-t0<450)return;close();r()}});
 /* ---------- the steamer bonus ---------- */
-const TELL={G:'Green mandu pay the moment they land or grow, then again at the end.',R:'Two steamers play at once. A red mandu that lands on one jumps to the other too.',B:'At the end, everything a blue mandu is part of pays again, 1 to 6 more times.'};
+const TELL={G:'Green mandu pay the moment they land or grow, then again at the end.',R:'Two steamers play at once. A red mandu that lands on one jumps to the other too.',B:'At the end, a little one jumps on everything a blue mandu is part of. Each jump pays that prize again, 1 to 6 times.'};
+// a color only ever sets off its own color: the one that landed flies up to the match above the reels
+async function sendUp(g,pops,art){for(const c of pops){const at=g.flatMap((col,r)=>col.map((x,y)=>[x,r,y])).filter(q=>q[0].c==c);if(!at.length)continue;await wait(250);await Promise.all(at.map(async([,r,y],n)=>{await wait(n*110);const e=cell(r,y);calmAnim(e.firstElementChild,[{transform:'none'},{transform:'scale(1.4)'},{transform:'none'}],{duration:300});await toss(art(c),mid(e),mid(pot(c)),520)}))}}
 const list=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a.at(-1);
 let pieces=[]; // what is on each steamer: key to element
 const boardEl=k=>$('steam').children[k],place=(e,p)=>{e.style.left=p.r*20+'%';e.style.top=p.y*100/3+'%';e.style.width=p.w*20+'%';e.style.height=p.h*100/3+'%'};
 const pieceArt=(p,b)=>area(p)<2?mandu(b[p.ids[0]]):bigMandu(p.w,p.h,p.c);
-function mk(k,p,b){const e=document.createElement('div');e.className='pc'+(area(p)>1?' big':'')+(rolls(p)?' rl':'');e.innerHTML=`<div class="bd">${pieceArt(p,b)}</div>`;place(e,p);boardEl(k).append(e);return e}
-// draw new groups. Neighbors slide together, then pop up as one bigger mandu
-async function settle(f,quiet){const grown=[];f.boards.forEach((b,k)=>{const now=group(b),old=pieces[k],next=new Map();now.forEach(p=>{const e=old.get(p.key);if(e)next.set(p.key,{e:e.e,p});else grown.push({k,p,b})});pieces[k]={old,next}});
- for(const g of grown){const{old,next}=pieces[g.k],parts=[...old.values()].filter(q=>q.p.ids.some(i=>g.p.ids.includes(i))&&q.e.isConnected);
-  if(area(g.p)>1&&!quiet){const box=boardEl(g.k).getBoundingClientRect(),X=box.x+box.width*(g.p.r+g.p.w/2)/5,Y=box.y+box.height*(g.p.y+g.p.h/2)/3;await Promise.all(parts.map(q=>{const[x,y]=mid(q.e);return calmAnim(q.e,[{transform:'none'},{transform:`translate(${(X-x)*.45}px,${(Y-y)*.45}px) scale(.85)`}],{duration:170,easing:'ease-in'})}));parts.forEach(q=>q.e.remove());
-   const e=mk(g.k,g.p,g.b),a=area(g.p);next.set(g.p.key,{e,p:g.p});snd.merge(a);steam(X,Y,12+a*3,3+a*.3);if(a>5)shake(2+a*.5,260);calmAnim(e,[{transform:'scale(.7)'},{transform:'scale(1.14,.92)'},{transform:'scale(.95,1.06)'},{transform:'none'}],{duration:340});if(rolls(g.p))floatText(`${g.p.w} × ${g.p.h}`,X,Y,a>5);await wait(a>5?330:190)}
-  else{parts.forEach(q=>q.e.remove());next.set(g.p.key,{e:mk(g.k,g.p,g.b),p:g.p})}}
- pieces=pieces.map(({old,next})=>{for(const[key,q]of old)if(!next.has(key))q.e.remove();return next});return grown}
+function mk(k,p,b){const e=document.createElement('div');e.className='pc'+(area(p)>1?' big':'')+(rolls(p)?' rl':'')+(p.h<2&&p.w>3?' row':'');e.innerHTML=`<div class="bd">${pieceArt(p,b)}</div>`;place(e,p);boardEl(k).append(e);return e}
+/* neighbors that fill a rectangle light up and wiggle first, then slide together and pop up as one bigger mandu.
+   Everything already on the steamer stays exactly where it is until then */
+async function settle(f){for(const[k,b]of f.boards.entries()){const now=group(b),keep=new Set(now.map(p=>p.key)),next=new Map(),tiles=[];
+  for(const q of pieces[k].values()){if(keep.has(q.p.key)){next.set(q.p.key,q);continue}if(now.some(p=>q.p.ids.every(i=>p.ids.includes(i)))){tiles.push({e:q.e,ids:q.p.ids});continue}
+   q.e.remove();q.p.ids.forEach(i=>tiles.push({e:mk(k,one(i),b),ids:[i]}))}
+  for(const p of now){if(next.has(p.key))continue;const parts=tiles.filter(t=>t.ids.every(i=>p.ids.includes(i))),a=area(p);if(a<2){next.set(p.key,{e:parts[0].e,p});continue}
+   const big=rolls(p),box=boardEl(k).getBoundingClientRect(),X=box.x+box.width*(p.r+p.w/2)/5,Y=box.y+box.height*(p.y+p.h/2)/3,ring=document.createElement('div');ring.className='ring';place(ring,p);boardEl(k).append(ring);
+   say(big?`A ${p.w} × ${p.h} is coming together...`:'Squeezing together...');parts.forEach(t=>t.e.classList.add('join'));snd.join(a);calmAnim(ring,[{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'none'}],{duration:260});await wait(big?900:560);
+   await Promise.all(parts.map(t=>{const[x,y]=mid(t.e);t.e.classList.remove('join');return calmAnim(t.e,[{transform:'none'},{transform:'scale(1.08,.9)',offset:.25},{transform:`translate(${(X-x)*.55}px,${(Y-y)*.55}px) scale(.8)`}],{duration:big?460:340,easing:'ease-in'})}));parts.forEach(t=>t.e.remove());ring.remove();
+   const e=mk(k,p,b);next.set(p.key,{e,p});snd.merge(a);steam(X,Y,12+a*3,3+a*.3);if(a>5)shake(2+a*.5,260);if(big)floatText(`${p.w} × ${p.h}`,X,Y,a>5);await calmAnim(e,[{transform:'scale(.6)'},{transform:'scale(1.18,.88)'},{transform:'scale(.93,1.08)'},{transform:'scale(1.03,.98)'},{transform:'none'}],{duration:460});await wait(big?380:170)}
+  pieces[k]=next}}
+const one=i=>({r:i/3|0,y:i%3,w:1,h:1,ids:[i],c:[]});
 const find=(k,p)=>pieces[k].get(p.key).e;
 const jpText=j=>`<em class="j${j}">${j}</em>`;
 /* the rolling screen inside a big mandu: values stream past, slow down, and the last one is the prize */
@@ -137,40 +146,55 @@ async function rollIn(e,p,win,keep){const T=table(p),tag=x=>JP[x]?jpText(x):`<sp
  if(!keep){await wait(250);e.classList.remove('on');w.remove()}}
 const addTo=(sum,v)=>{const a=sum.v;sum.v+=v;count($('info'),a,sum.v,280,'Bonus ')};
 const hud=f=>{$('bar').className='hud';$('bar').innerHTML=`<span><b>${f.left}</b> spin${f.left==1?'':'s'} left</span><span class="act">${f.pops.map(c=>`<i>${mandu(c)}</i>`).join('')}</span>`};
-async function payGreen(f,sum){for(const o of instants(f)){const e=find(o.k,o.p),v=round(o.x*bet),[x,y]=mid(e);e.classList.add('live');say('Instant Win!');if(rolls(o.p))await rollIn(e,o.p,o);else{popS();calmAnim(e.firstChild,[{transform:'none'},{transform:'scale(1.25,.8)'},{transform:'none'}],{duration:240})}steam(x,y,12);floatText(short(v),x,y,area(o.p)>3);snd.open(10);addTo(sum,v);await wait(420);e.classList.remove('live')}}
+async function openBig(e,p,win,keep){const w=document.createElement('div');w.className='win';w.innerHTML='<div class="q">?</div>';e.append(w);say(`Press Spin to open the ${p.w} × ${p.h}`);await askSpin(e);say(`Rolling the ${p.w} × ${p.h}...`);await rollIn(e,p,win,keep)}
+async function payGreen(f,sum){for(const o of instants(f)){const e=find(o.k,o.p),v=round(o.x*bet),[x,y]=mid(e);e.classList.add('live');say('Instant Win!');if(rolls(o.p))await openBig(e,o.p,o);else{popS();calmAnim(e.firstChild,[{transform:'none'},{transform:'scale(1.25,.8)'},{transform:'none'}],{duration:240})}steam(x,y,12);floatText(short(v),x,y,area(o.p)>3);snd.open(10);addTo(sum,v);await wait(420);e.classList.remove('live')}}
 async function bonus(g,six,pops){
  lock();const sum={v:0},first=g.flat().map(c=>isMandu(c)?c.c:0);
- $('reels').classList.add('dim');g.forEach((c,r)=>c.forEach((x,y)=>isMandu(x)&&cell(r,y).classList.add('live')));say(six?'Six or more! The steamer is ready':'Something is about to pop...');snd.tense(1);
+ $('reels').classList.add('dim');g.forEach((c,r)=>c.forEach((x,y)=>isMandu(x)&&cell(r,y).classList.add('live')));say(six?'Six or more! The steamer is ready':'Something is about to pop...');snd.tense(1);if(!pops.length)snd.fan();
+ await sendUp(g,pops,c=>mandu(c));
  for(const c of pops)calmAnim(pot(c),[...Array(13)].map((_,i)=>({transform:i%2?`rotate(-${3+i*.6}deg) scale(${1+i*.02})`:`rotate(${3+i*.6}deg)`})),{duration:1000});await wait(1050);
  for(const c of pops){const e=pot(c),[x,y]=mid(e);e.classList.add('popped');snd.burst();shake(11,500);burst(x,y,70,[HEX[c],'#fff','#ffcf3d'],11);steam(x,y,34,6);floatText(NAME[c]+'!',x,y+40,1);calmAnim(e,[{transform:'scale(1.5)'},{transform:'scale(.9)'},{transform:'none'}],{duration:380});say(`${WHO[c]} popped: ${NAME[c]}!`);full[c]=0;plump(c);await wait(850)}
  document.querySelectorAll('.live').forEach(e=>e.classList.remove('live'));
- const f=newBonus(first,pops);await popup(`<div class="pick">${pops.map(mandu).join('')}</div><h2>${list(pops.map(c=>NAME[c]))}</h2><p><b>${f.left} spins.</b> Mandu stay put, and every colored one that lands adds a spin.</p><div class="l tl">${pops.map(c=>`<p><b style="background:${HEX[c]}">${NAME[c]}</b> ${TELL[c]}</p>`).join('')}</div><p>Fill a block of 2 × 2 or more to make a big mandu with a rolling prize inside.</p>`,'Steam them!');
+ const f=newBonus(first,pops);await popup(`<div class="pick">${(pops.length?pops:['P']).map(mandu).join('')}</div><h2>${pops.length?list(pops.map(c=>NAME[c])):'Steamer Bonus'}</h2><p><b>${f.left} spins.</b> Mandu stay put${pops.length?', and every colored one that lands adds a spin':''}.</p><div class="l tl">${pops.map(c=>`<p><b style="background:${HEX[c]}">${NAME[c]}</b> ${TELL[c]}</p>`).join('')}</div><p>Neighbors in a row, a stack or a block squeeze into the biggest mandu they can make. Four spots or more hold a rolling prize. Press Spin to open it.</p>`,'Steam them!');
  document.documentElement.classList.add('bonus');document.documentElement.classList.toggle('duo',f.boards.length>1);$('steam').innerHTML=f.boards.map(()=>'<div class="board"></div>').join('');pieces=f.boards.map(()=>new Map());$('info').textContent='Bonus '+money(0);steamS(1,.3);{const[x,y]=mid($('steam'));steam(x,y,50,9)}
  // the mandu that were showing first, then any extras thrown in to make six
  const base=f.boards.map(b=>b.map((c,i)=>f.add.includes(i)?0:c));base.forEach((b,k)=>b.forEach((c,i)=>{if(c){const p={r:i/3|0,y:i%3,w:1,h:1,ids:[i],c:[]},e=mk(k,p,b);pieces[k].set('x'+i,{e,p});calmAnim(e,[{transform:'scale(0)'},{transform:'scale(1.15,.9)'},{transform:'none'}],{duration:320,delay:i*25,fill:'backwards'})}}));await wait(750);
  if(f.add.length){say(`${f.add.length} more jump in to make six`);for(const i of f.add){f.boards.forEach((b,k)=>{const p={r:i/3|0,y:i%3,w:1,h:1,ids:[i],c:[]};drop(k,p,b)});snd.land(i%6);await wait(200)}await wait(250)}
  await settle(f);await payGreen(f,sum);music('free');
  while(f.left>0){hud(f);const before=f.boards.map(b=>[...b]),t=turn(f);skip=false;skippable=true;ui();await tumble(f,before,t);lock();
-  const n=t.land.flat().length+t.copies.length;if(n){for(let i=0;i<15;i++)for(const[k,l]of t.land.entries()){const c=l.find(q=>q[0]==i);if(!c)continue;drop(k,{r:i/3|0,y:i%3,w:1,h:1,ids:[i],c:[]},f.boards[k],c[1]);snd.land(i%7,c[1]!='P');if(c[1]!='P'){const[x,y]=mid(boardEl(k).lastChild);floatText('+1 spin',x,y-14);burst(x,y,26,[HEX[c[1]],'#fff'],7);await wait(230)}await wait(150)}
-   for(const[k,i]of t.copies){const p={r:i/3|0,y:i%3,w:1,h:1,ids:[i],c:[]},src=[...boardEl(1-k).querySelectorAll('.pc')].find(e=>e.dataset.i==i),q=boardEl(k).getBoundingClientRect();say('It jumps to the other steamer!');await toss(mandu('R'),src?mid(src):mid(boardEl(1-k)),[q.x+q.width*(p.r+.5)/5,q.y+q.height*(p.y+.5)/3],430);drop(k,p,f.boards[k]);snd.land(6,1);await wait(180)}
-   hud(f);await wait(120);await settle(f);await payGreen(f,sum);hud(f)}
-  else await(wait(160))}
+  const n=t.land.flat().length+t.copies.length;if(n){await wait(420);
+   for(const[k,i]of t.copies){const p=one(i),q=boardEl(k).getBoundingClientRect(),src=[...pieces[1-k].values()].find(q=>q.p.ids.includes(i));say('It jumps to the other steamer!');await toss(mandu('R'),src?mid(src.e):mid(boardEl(1-k)),[q.x+q.width*(p.r+.5)/5,q.y+q.height*(p.y+.5)/3],520);touchdown(k,i,'R');await wait(260)}
+   hud(f);await settle(f);await payGreen(f,sum);hud(f);await wait(200)}
+  else await(wait(200))}
  // everything opens, small ones first
  say(f.boards.every(b=>b.every(Boolean))?'A full steamer! Time to open them':'Time to open them all');music('roll');snd.fan();await wait(900);
  const all=ending(f),flat=all.filter(o=>!rolls(o.p)),big=all.filter(o=>rolls(o.p));
  for(const[n,o]of flat.entries()){const e=find(o.k,o.p),v=round(o.x*bet),[x,y]=mid(e);e.classList.add('paid');e.insertAdjacentHTML('beforeend',`<b class="val" style="--n:${short(v).length}">${short(v)}</b>`);snd.open(n);steam(x,y,8,2.5);calmAnim(e,[{transform:'scale(1.3,.75)'},{transform:'scale(.95,1.08)'},{transform:'none'}],{duration:240});o.v=v;addTo(sum,v);await wait(area(o.p)>1?230:flat.length>9?110:150)}
  if(big.length)await wait(350);
- for(const o of big){const e=find(o.k,o.p);e.classList.add('live');say(`Rolling the ${o.p.w} × ${o.p.h}...`);await rollIn(e,o.p,o,true);e.classList.remove('live');e.classList.add('paid');const v=round(o.x*bet),[x,y]=mid(e);o.v=v;floatText(short(v),x,y,1);addTo(sum,v);await wait(650)}
- const blue=all.filter(o=>o.p.c.includes('B'));if(blue.length){const n=repeats(),each=blue.reduce((s,o)=>s+o.v,0);await repeatRoll(n);for(let i=1;i<=n;i++){say(`Repeat ${i} of ${n}`);for(const o of blue){const e=find(o.k,o.p),[x,y]=mid(e);e.classList.add('again');setTimeout(()=>e.classList.remove('again'),420);burst(x,y,20,['#9ad8ff','#fff','#ffcf3d'],6);floatText(short(o.v),x,y,area(o.p)>3)}snd.win(2+i);boing(0,.9+i*.12);addTo(sum,each);await wait(n>3?560:720)}}
+ for(const o of big){const e=find(o.k,o.p);e.classList.add('live');await openBig(e,o.p,o,true);e.classList.remove('live');e.classList.add('paid');const v=round(o.x*bet),[x,y]=mid(e);o.v=v;floatText(short(v),x,y,1);addTo(sum,v);await wait(650)}
+ const blue=all.filter(o=>o.p.c.includes('B'));if(blue.length){await wait(400);say('Repeat Win! Here comes a little one...');await wait(500);for(const o of blue)await jumpShow(o,find(o.k,o.p),sum)}
  await wait(700);music();const low=sum.v<least()*bet,win=await boost2(Math.max(sum.v,least()*bet),{money,tone,coins});bal+=win;ui();$('info').textContent='Bonus '+money(win);if(win>=bet*10)await bigWin(win);
  await popup(`<div class="pick">${mandu(any(['P',...pops]))}</div><h2>Fresh from the steamer</h2><p>${f.played} spins, ${all.length} mandu opened</p><div class="huge" style="--n:${money(win).length}">${money(win)}</div>${boostNote()}${low?`<p>Topped up from ${money(sum.v)} to the bonus minimum.</p>`:''}`,'Collect');
  document.documentElement.classList.remove('bonus','duo');document.querySelectorAll('.popped').forEach(e=>e.classList.remove('popped'));$('steam').innerHTML='';$('reels').classList.remove('dim');return win}
-function drop(k,p,b,c){const e=mk(k,p,c?{[p.ids[0]]:c}:b),[x,y]=mid(e);e.dataset.i=p.ids[0];pieces[k].set('x'+p.ids[0]+'-'+uid++,{e,p});steam(x,y,7,2);calmAnim(e,[{transform:'translateY(-60%) scale(.9,1.15)'},{transform:'scale(1.2,.75)',offset:.55},{transform:'scale(.94,1.08)'},{transform:'none'}],{duration:330})}
-// every empty spot spins on its own
-async function tumble(f,before,t){const els=[];before.forEach((b,k)=>b.forEach((v,i)=>{if(v)return;const e=document.createElement('div');e.className='sp';place(e,{r:i/3|0,y:i%3,w:1,h:1});e.innerHTML=`<div>${Array.from({length:7},(_,j)=>`<i>${j&&Math.random()<.4?mandu(Math.random()<.75?'P':any(f.pops)):''}</i>`).join('')}</div>`;boardEl(k).append(e);els.push([i,e]);anim(e.firstChild,[{transform:'translateY(-85.7143%)'},{transform:'none'}],{duration:430+(i/3|0)*110,easing:'cubic-bezier(.3,.3,.5,1)'}).then(()=>e.remove())}));for(let i=0;i<4;i++)setTimeout(()=>deok(0,.08),i*110);await pause(430+440);els.forEach(([,e])=>e.remove())}
-// how many times the blue ones pay again
-async function repeatRoll(n){const o=$('rep'),L=[];while(L.length<18){const x=1+int(6);if(x!=L.at(-1))L.push(x)}if(L.at(-1)==n)L[17]=n%6+1;L.push(n,n%6+1);o.innerHTML=`<div class="card"><h2>Repeat Win</h2><p>Blue mandu pay again</p><div class="rw"><div class="rs">${L.map(x=>`<div>×${x}</div>`).join('')}</div></div><p>1 to 6 more times</p></div>`;o.style.display='grid';const s=o.querySelector('.rs'),D=calm?1:2900,t0=performance.now();let seg=0;
- await new Promise(r=>{const f=()=>{const q=Math.min(1,(performance.now()-t0)/D),x=(1-(1-q)**3)*18;s.style.transform=`translateY(${(-x*5).toFixed(3)}%)`;if(Math.floor(x+.5)!=seg){seg=Math.floor(x+.5);snd.tick(q)}q<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});snd.fan();{const[x,y]=mid(o);burst(x,y,70,['#9ad8ff','#fff','#ffcf3d'],10)}await wait(1100);o.style.display='none'}
+function drop(k,p,b){const e=mk(k,p,b),[x,y]=mid(e);pieces[k].set('x'+p.ids[0]+'-'+uid++,{e,p});steam(x,y,7,2);calmAnim(e,[{transform:'translateY(-60%) scale(.9,1.15)'},{transform:'scale(1.2,.75)',offset:.55},{transform:'scale(.94,1.08)'},{transform:'none'}],{duration:330})}
+// a mandu settles into its spot after its little reel stops on it
+function touchdown(k,i,c){const p=one(i),e=mk(k,p,{[i]:c}),[x,y]=mid(e);pieces[k].set('x'+i+'-'+uid++,{e,p});snd.land(i%7,c!='P');steam(x,y,6,2);calmAnim(e,[{transform:'scale(1.12,.86)'},{transform:'scale(.95,1.07)'},{transform:'none'}],{duration:260});return e}
+/* every empty spot is its own reel. It carries the steamer's slats and holes with it, and whatever it stops on is what stays */
+const REEL=13;
+async function tumble(f,before,t){const all=[];before.forEach((b,k)=>b.forEach((v,i)=>{if(v)return;const got=t.land[k].find(q=>q[0]==i)?.[1],e=document.createElement('div'),near=!got&&Math.random()<.3;e.className='sp';place(e,one(i));
+  e.innerHTML=`<div style="height:${REEL*100}%">${Array.from({length:REEL},(_,j)=>`<i style="height:${100/REEL}%">${j==0?(got?mandu(got):''):j==REEL-1?'':Math.random()<.36||j==1&&near?mandu(!f.pops.length||Math.random()<.78?'P':any(f.pops)):''}</i>`).join('')}</div>`;boardEl(k).append(e);
+  const far=(REEL-1)/REEL*100,dip=13/REEL,col=i/3|0;all.push(anim(e.firstChild,[{transform:`translateY(-${far}%)`,easing:'cubic-bezier(.25,.35,.55,1)'},{transform:`translateY(${dip}%)`,offset:.86},{transform:'none'}],{duration:900+col*210+(i%3)*45}).then(()=>{e.remove();if(!got)return;const m=touchdown(k,i,got);if(got!='P'){const[x,y]=mid(m);floatText('+1 spin',x,y-14);burst(x,y,26,[HEX[got],'#fff'],7)}}))}));for(let i=0;i<9;i++)setTimeout(()=>deok(0,.07),i*100);await Promise.all(all)}
+/* repeat win: a little blue mandu drops onto the big one and jumps on it. Every landing pays the prize again,
+   and on the last one the little mandu pops and leaves the final amount */
+async function jumpShow(o,e,sum){const n=repeats(),big=area(o.p)>1,[x,,w]=mid(e),q=e.getBoundingClientRect(),z=Math.min(66,Math.max(38,w*.42)),y=q.top+Math.min(q.height*.16,16)-z*.86,m=document.createElement('div');m.className='mini';m.innerHTML=mandu('B');m.style.cssText=`left:${x-z/2}px;top:${y}px;width:${z}px;height:${z}px`;document.body.append(m);e.classList.add('live2');
+ let show=e.querySelector('.val');if(!show){const v=e.querySelector('.win');v.classList.remove('hit');v.innerHTML='<b class="fin"></b>';show=v.firstChild}const write=v=>{const t=short(v);show.textContent=t;show.style.setProperty('--n',t.length);calmAnim(show,[{scale:1.7},{scale:.9},{scale:1}],{duration:320})};write(o.v);
+ const up=big?92:64;let total=o.v;await calmAnim(m,[{transform:`translateY(${-y-90}px) rotate(-25deg)`},{transform:'none'}],{duration:620,easing:'cubic-bezier(.5,0,.9,.6)'});
+ for(let i=1;i<=n;i++){ // it has just landed
+  total+=o.v;boing(0,.8+i*.13,.26);deong(0,.3);calmAnim(e.firstChild,[{transform:'none'},{transform:'scale(1.09,.84)'},{transform:'scale(.96,1.06)'},{transform:'none'}],{duration:420});steam(x,y+z*.9,8,3);shake(big?4:2,180);write(total);say(`Repeat Win! Again!`);addTo(sum,o.v);
+  if(i==n){await calmAnim(m,[{transform:'none'},{transform:'scale(1.35,.6)'},{transform:'scale(.9,1.2)'},{transform:'none'}],{duration:380});await calmAnim(m,[...Array(9)].map((_,j)=>({transform:`rotate(${j%2?9:-9}deg) scale(${1+j*.07})`})),{duration:620});break}
+  await calmAnim(m,[{transform:'none'},{transform:'scale(1.3,.62)'},{transform:'none'}],{duration:260});await wait(big?200:80);
+  await calmAnim(m,[{transform:'none',easing:'cubic-bezier(.15,.6,.45,1)'},{transform:`translateY(-${up}px) scale(.94,1.1) rotate(${i%2?14:-14}deg)`,offset:.52,easing:'cubic-bezier(.55,0,.9,.5)'},{transform:'none'}],{duration:big?860:640})}
+ m.remove();snd.burst();burst(x,y+z/2,54,['#9ad8ff','#fff','#ffcf3d'],10);steam(x,y+z/2,26,5);write(total);floatText(short(total),x,q.top+q.height*.4,1);o.v=total;e.classList.remove('live2');await wait(big?950:600)}
 
 /* ---------- controls ---------- */
 window.onMode=()=>{DENS.splice(5,3,...(houseMode?[1000,10000,100000]:[]));if(!DENS.includes(den)){den=1;bet=cred;drawJps();}ui()};
@@ -178,7 +202,7 @@ $('den').onclick=()=>{if(busy)return;
  open(`<h2>Coin size</h2><p>Bets, houses, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`);$('no').onclick=close;
  $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();$('info').textContent='';drawJps();ui();say(bal<bet?POOR:`Playing ${coinText(den)} coins`)})};
 $('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){cred=b;bet=cred*den;drawJps();ui()}};
-const press=()=>skippable?hurry():spin();$('spin').onclick=press;
+const press=()=>waiting?waiting():skippable?hurry():spin();$('spin').onclick=press;
 /* Space and Enter play the game whatever was clicked last. Buttons never keep focus, because a browser
    can swallow keys sent to a focused button once it is switched off (as it is during bonuses). */
 const isUp=id=>$(id)&&!['','none'].includes($(id).style.display);
@@ -193,18 +217,18 @@ addEventListener('keydown',e=>{
  e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();playKey()});
 let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},true);addEventListener('pointerdown',()=>tabbed=false,true);
 $('cash').onclick=()=>{if(busy||!bal)return;const a=bal;tellEvent('cash',a);bal=0;ui();snd.cash();coins(50);if(!inLobby)popup(`<h2>Cashed out</h2><div class="huge">${money(a)}</div>`,'Done')};
-$('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:140px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
- const go=()=>{const c=Math.round($('amt').value/DENOM);const no=depositProblem(c);if(no){$('err').textContent=no;return}bal+=c;tellEvent('deposit',c);close();ui();say('Ready when you are');boing(.05)};$('put').onclick=go;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')go()};$('amt').focus()};
+$('dep').onclick=()=>{if(busy)return;open('<h2>Deposit</h2><label>Play money $ <input id="amt" type="text" inputmode="decimal" autocomplete="off" maxlength="18" style="width:178px"></label><p id="err" role="alert"></p><div class="side"><button id="put">Deposit</button><button id="no" class="alt">Cancel</button></div>');
+ const go=()=>{const c=Math.round(dollars('amt')/DENOM);const no=depositProblem(c);if(no){$('err').textContent=no;return}bal+=c;tellEvent('deposit',c);close();ui();say('Ready when you are');boing(.05)};$('put').onclick=go;$('no').onclick=close;$('amt').onkeydown=e=>{if(e.key=='Enter')go()};$('amt').focus()};
 $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
 $('pots').onclick=e=>{const p=e.target.closest('.pot');if(p){boing();calmAnim(p,[{transform:'none'},{transform:'scale(1.1,.88)'},{transform:'none'}],{duration:260})}};
 const who=(a,b,t,c)=>`<div class="who"><i ${c?`style="--b:${c}"`:''}>${a}</i><div><b>${b}</b><br>${t}</div></div>`;
 $('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more from the left on any of 40 lines. Coin stacks are WILD on reels 2 to 5.</p>
- ${who(mandu('P'),'Mandu','Six or more start the steamer bonus. At least one of the three specials always comes with it.','#7a3b22')}
+ ${who(mandu('P'),'Mandu','Six or more start the steamer bonus. If a colored one is among them, its special may join in.','#7a3b22')}
  ${who(mandu('G'),'Chive mandu: Instant Win',TELL.G,'#285c2b')}${who(mandu('R'),'Kimchi mandu: Both Steamers',TELL.R,'#7a1d1d')}${who(mandu('B'),'Lucky pouch: Repeat Win',TELL.B,'#1f4f7f')}
- <p class="l"><b>Random pops:</b> any colored mandu that lands can pop on its own and start the bonus with its special. More than one can pop. Mandu are added until there are six. A plumper one in the row above the reels is just for show and isn’t closer to popping.</p>
- <h2 style="font-size:20px">In the steamer</h2><p class="l">You get 5 spins. Mandu stay put, and each colored one that lands adds a spin, up to ${MAXSPINS} spins. Neighbors that fill a rectangle squeeze into one big mandu. If every spot is full, the spins end.</p>
- <h2 style="font-size:20px">What they hold, × bet</h2><div class="sz"><span>1 spot</span><b>0.4 to 3</b><span>2 or 3 on one reel</span><b>2 to 15</b>${[['2 × 2','2x2'],['3 × 2, 2 × 3','3x2'],['4 × 2','4x2'],['3 × 3','3x3'],['5 × 2','5x2'],['4 × 3','4x3'],['5 × 3','5x3']].map(([n,k])=>{const t=ROLL[k],v=t.map(x=>x[0]).filter(x=>!JP[x]),j=t.map(x=>x[0]).filter(x=>JP[x]).map(cap);return`<span>${n}</span><b>${Math.min(...v)} to ${Math.max(...v)}, ${list(j)}</b>`}).join('')}</div>
- <p class="l">Sizes are reels × rows. Big mandu roll through their prizes, which aren’t equally likely. One with blue in it can’t win the Major or the Grand.</p>
+ <p class="l"><b>Random pops:</b> a colored mandu that lands can pop on the spot and start the bonus with its special. A color only pops when a mandu of that color has landed, and more than one can pop. Mandu are added until there are six. A plumper one in the row above the reels is just for show and isn’t closer to popping.</p>
+ <h2 style="font-size:20px">In the steamer</h2><p class="l">You get 5 spins. Mandu stay put, and each colored one that lands adds a spin, up to ${MAXSPINS} spins. Neighbors in a row, a stack or a block squeeze into one big mandu, always the biggest they can make, and any left over stay single. If every spot is full, the spins end.</p>
+ <h2 style="font-size:20px">What they hold, × bet</h2><div class="sz"><span>1 spot</span><b>0.4 to 3</b><span>2 or 3 in a line</span><b>2 to 15</b>${[['4 × 1','4x1'],['2 × 2','2x2'],['5 × 1','5x1'],['3 × 2, 2 × 3','3x2'],['4 × 2','4x2'],['3 × 3','3x3'],['5 × 2','5x2'],['4 × 3','4x3'],['5 × 3','5x3']].map(([n,k])=>{const t=ROLL[k],v=t.map(x=>x[0]).filter(x=>!JP[x]),j=t.map(x=>x[0]).filter(x=>JP[x]).map(cap);return`<span>${n}</span><b>${Math.min(...v)} to ${Math.max(...v)}, ${list(j)}</b>`}).join('')}</div>
+ <p class="l">Sizes are reels × rows. Press Spin, or tap a big mandu, to roll through its prizes, which aren’t equally likely. One with blue in it can’t win the Major or the Grand.</p>
  <h2 style="font-size:20px">Pays per line, × bet</h2><div class="ptab"><span></span><b>3</b><b>4</b><b>5</b>${Object.entries(PAY).map(([k,p])=>symArt({s:k})+p.slice(1).map(x=>`<span>${(x*K/LINES.length).toFixed(2)}</span>`).join('')).join('')}</div><p>Every bonus pays at least ${least()} × bet. Built to pay back about 96% over time. Play money only.</p>`,'Got it');
 show();drawJps();ui();
 }

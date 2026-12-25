@@ -31,7 +31,7 @@ async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?SLOTS.includes(k)?'Warming up the machine':'Opening the table':'Welcome back',async()=>{
   now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k]+(houseMode?` (${MODES[houseMode]})`:'');
-  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612242329';$('frames').append(f)}
+  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612250034';$('frames').append(f)}
   frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k);share()});
  frames[k].focus()}
 async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
@@ -52,6 +52,6 @@ function tapped(k,need){const t=performance.now(),c=taps[k]||={n:0,t:0};c.n=t-c.
 $('sign').addEventListener('click',e=>{const m=e.target.dataset.m;if(m)return pickMode(+m);const l=e.target.dataset.l;if(l=='d'&&!open&&tapped('d',15)){open++;modeBar();$('paid').textContent=MODES[open]+' mode unlocked';$('sign').animate([{transform:'scale(1)'},{transform:'scale(1.06) rotate(-1deg)'},{transform:'scale(1)'}],{duration:450})}});
 // The cashier: one wallet for every game
 $('wdep').onclick=()=>{$('cage').showModal();$('amt').value='';$('err').textContent=''};$('cno').onclick=()=>$('cage').close();
-$('cform').onsubmit=e=>{e.preventDefault();const c=Math.round($('amt').value*100);const no=depositProblem(c);if(no){$('err').textContent=no;return}pay();run.buy+=c;if(houseMode)run.off=true;wallet+=c;tags();$('cage').close();$('wal').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:350})};
+$('cform').onsubmit=e=>{e.preventDefault();const c=Math.round(dollars('amt')*100);const no=depositProblem(c);if(no){$('err').textContent=no;return}pay();run.buy+=c;if(houseMode)run.off=true;wallet+=c;tags();$('cage').close();$('wal').animate([{transform:'scale(1.35)'},{transform:'none'}],{duration:350})};
 $('wout').onclick=()=>{endRun(wallet,0);$('paid').textContent=`Cashed out ${cash(wallet)}`;wallet=0;tags();setTimeout(()=>$('paid').textContent='Pick a game',3500)};tags();
 }
