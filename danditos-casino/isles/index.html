@@ -44,7 +44,7 @@ html{caret-color:transparent;-webkit-user-select:none;user-select:none}input{car
 html.solo #home{position:fixed;z-index:4;inset:0 0 auto;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;background:#ff6f9f;color:#2a0f1c;font-size:18px;font-weight:700;text-decoration:none}#home:focus-visible{outline:3px solid #2a0f1c;outline-offset:-5px}
 </style>
 <a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
-<script src="page.js?v=2612250228"></script>
+<script src="page.js?v=2612250342"></script>
 <div id="world"><main>
 <style>
 #top{display:flex;align-items:center;gap:10px}
@@ -69,9 +69,9 @@ h1{font-size:clamp(20px,5.6vw,32px);line-height:1;color:#fff;text-shadow:0 3px 0
 .vol .glow{opacity:calc(.25 + var(--lv)*.15);transition:opacity .4s}
 .vol .drip{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(calc(.25 + var(--lv)*.15));transition:transform .5s}
 .vol .open{display:none}.vol.peek .open,.vol.awake .open{display:block}.vol.peek .shut,.vol.awake .shut{display:none}
-.vol .breath{transform-box:fill-box;transform-origin:50% 100%;animation:breath 3.4s ease-in-out infinite alternate;animation-delay:var(--d)}
+.vol .breath{transform-box:fill-box;transform-origin:50% 100%}.vol:not(.awake):not(.peek) svg{transform-origin:50% 80%;will-change:transform;animation:breath 3.4s ease-in-out infinite alternate;animation-delay:var(--d)}
 @keyframes breath{to{transform:scaleY(1.03)}}
-.vol .zz{animation:zz 3s linear infinite;animation-delay:var(--d);font:20px 'Titan One',system-ui;fill:#fff}
+.vol .zz{animation:zz 3s steps(14) infinite;animation-delay:var(--d);font:20px 'Titan One',system-ui;fill:#fff}
 .vol.peek .zz,.vol.awake .zz{display:none}
 @keyframes zz{0%{opacity:0;transform:translate(0,8px)}30%{opacity:.9}100%{opacity:0;transform:translate(14px,-22px)}}
 .vol.peek{animation:rum .09s linear infinite alternate}@keyframes rum{from{transform:translate(-3px,1px)}to{transform:translate(3px,-1px)}}
@@ -168,7 +168,7 @@ body.bonus .cell{box-shadow:inset 0 0 0 1px #5a3a3d}
 </main></div>
 <div id="big"><b></b><span></span></div>
 <div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
-<script src="page2.js?v=2612250228"></script>
-<script src="../deposit.js?v=2612250228"></script><script src="game.js?v=2612250228"></script>
+<script src="page2.js?v=2612250342"></script>
+<script src="../deposit.js?v=2612250342"></script><script src="game.js?v=2612250342"></script>
 </body>
 </html>

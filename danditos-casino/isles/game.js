@@ -62,11 +62,13 @@ const coins=n=>{if(!calm)for(let i=0;i<n;i++)P.push({x:Math.random()*W,y:-20-Mat
 const shake=(a=6,d=400)=>calm||document.querySelector('main').animate([...Array(9)].map((_,i)=>({transform:`translate(${(i%2?1:-1)*a*(1-i/8)}px,${(i%3-1)*a*.5*(1-i/8)}px)`})),{duration:d});
 function bolt(a,b){const p=[a];for(let i=1;i<9;i++)p.push([a[0]+(b[0]-a[0])*i/9+(Math.random()-.5)*46,a[1]+(b[1]-a[1])*i/9+(Math.random()-.5)*20]);p.push(b);bolts.push({p,l:1})}
 let amb=0,vols=[];
-function loop(now=0){requestAnimationFrame(loop);
+// at most 60 pictures a second, 30 while only the volcanoes are smoking, and none while the page rests
+let drawing=true,drawn=0;addEventListener('wakeup',()=>{if(!drawing){drawing=true;requestAnimationFrame(loop)}});
+function loop(now=0){if((resting||away)&&!P.some(p=>p.k!=2)&&!bolts.length){drawing=false;return}requestAnimationFrame(loop);const slow=!bolts.length&&!P.some(p=>p.k!=2);if(now-drawn<(slow?30:14))return;drawn=now;
  if(!calm&&!away&&now-amb>420){amb=now;const v=vols[rnd(3)];if(v){const[x,y]=mid(v.querySelector('.crater')),aw=v.classList.contains('awake');fount(x,y,aw?12:1,aw?[COL[vols.indexOf(v)],'#fff']:['#fff7ea'],aw?6:1,aw?{s:3}:{g:-.012,d:.009,s:11,k:2,arc:.6})}}
  if(!P.length&&!bolts.length&&!loop.dirty)return;cx.clearRect(0,0,W,H);loop.dirty=P.length+bolts.length;
- P=P.filter(p=>(p.l-=p.d)>0&&p.y<H+40);
- for(const p of P){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.a+=.16;cx.globalAlpha=p.k==2?p.l*.4:Math.min(1,p.l*2);cx.fillStyle=p.c;cx.beginPath();
+ const n=slow?2:1;P=P.filter(p=>(p.l-=p.d*n)>0&&p.y<H+40);
+ for(const p of P){for(let i=0;i<n;i++){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.a+=.16}cx.globalAlpha=p.k==2?p.l*.4:Math.min(1,p.l*2);cx.fillStyle=p.c;cx.beginPath();
   if(p.k==1){cx.ellipse(p.x,p.y,Math.abs(Math.cos(p.a))*p.s+1,p.s,0,0,7);cx.fill();cx.strokeStyle='#a86a00';cx.lineWidth=2;cx.stroke()}else{cx.arc(p.x,p.y,p.k==2?p.s*(1.7-p.l):p.s*p.l+.5,0,7);cx.fill()}}
  for(const b of bolts){b.l-=.05;cx.globalAlpha=Math.max(0,b.l);for(const[w,c]of[[12,'#ffe23d88'],[4,'#fff']]){cx.lineWidth=w;cx.strokeStyle=c;cx.beginPath();b.p.forEach((q,i)=>i?cx.lineTo(...q):cx.moveTo(...q));cx.stroke()}}
  bolts=bolts.filter(b=>b.l>0);cx.globalAlpha=1;

@@ -112,3 +112,16 @@ $('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M2
 $('help').onclick=()=>popup(G.help()+`<p><b>All in</b> ${G.single?'puts your whole balance on the bet.':'puts everything you have left on the next spot you tap.'}</p>`);
 const start=g=>{G=g;if(g.typed){$('bet').hidden=true;$('bet').insertAdjacentHTML('afterend','<label id="betbox">$<input id="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="18" placeholder="0" aria-label="Bet amount in dollars"></label>');const i=$('amount');i.oninput=typeBet;i.onfocus=()=>i.select();i.onblur=showBet; // only the box: redrawing the chips here would swallow the tap that caused the blur
  i.onkeydown=e=>{if(e.key=='Enter'){e.stopPropagation();i.blur()}}}say(bal?g.hint:'Deposit to start');g.drawBets();ui()};
+
+
+/* ---------- a game you can leave: Mines ----------
+   One bet. Every right pick raises the multiplier, one wrong pick loses it, and Cash out pays bet x multiplier. */
+const run={on:false,mult:0,stake:0,steps:0,lock:false},times=m=>m.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'×';
+const runWorth=(m=run.mult)=>Math.round(run.stake*m);
+function runStart(){const s=staked();if(run.on||busy||!begin())return false;Object.assign(run,{on:true,mult:0,stake:s,steps:0,lock:false});return true}
+function runStep(m,el){run.steps++;run.mult=m;note(Math.min(24,run.steps*2),0,.22,.13);note(Math.min(24,run.steps*2)+7,.07,.28,.1);if(el){const[x,y]=mid(el);burst(x,y,14,undefined,5)}say(`${times(m)}, worth ${money(runWorth())}`)}
+async function runEnd(won,what,detail,pause=650){if(!run.on)return;run.on=run.lock=false;const back=won?runWorth():0;if(won){pay(back);result(back,run.stake,times(run.mult));say(`Cashed out at ${times(run.mult)} for ${money(back)}`);snd.cash()}else snd.lose();record(what,[[detail,0,0]],run.stake,back);ui();await wait(pause);endRound()}
+// g: {title, deal() after the bet, cash() for the button, ...the rest as for any game}
+function runGame(g){start({single:'bet',typed:'bet',keep:true,hint:'Set your bet, then press Bet',drawBets(){},onChip(){if(!busy)placeBet('bet')},stake:()=>busy?run.stake:staked(),
+ go(){if(run.on){if(run.steps&&!run.lock)g.cash()}else if(!busy&&runStart()){g.deal();ui()}},main:()=>run.on&&run.steps?[`Cash out\n${money(runWorth())}`,!run.lock]:run.on?[g.wait||'Pick one',false]:['Bet',!busy&&staked()>0&&staked()<=bal],...g,
+ ui(){$('main').classList.toggle('two',run.on&&run.steps>0);g.ui?.()}})}

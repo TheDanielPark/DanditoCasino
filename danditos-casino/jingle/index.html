@@ -43,8 +43,8 @@ html{caret-color:transparent;-webkit-user-select:none;user-select:none}input{car
 #scene{position:relative;flex:1 1 130px;min-height:92px;max-height:270px}
 #land{position:absolute;left:50%;bottom:0;translate:-50% 0;height:100%;width:max(100vw,900px);z-index:0}#land svg{position:absolute;bottom:-2px;left:0;width:100%;height:min(100%,240px);overflow:visible}
 #ground{position:absolute;z-index:0;left:50%;width:100vw;translate:-50% 0;top:calc(100% - 26px);height:200vh;background:linear-gradient(#fff,var(--snow) 60px,#bcd0f2 460px)}
-.lamp{animation:lamp 3s infinite alternate}@keyframes lamp{to{opacity:.55}}
-.tl{animation:tl 1.4s infinite}.tl.b{animation-delay:-.7s}@keyframes tl{0%,45%{opacity:1}55%,95%{opacity:.25}}
+/* the lights blink from one slow timer instead of 70 separate animations */
+.tl{opacity:1}[data-blink='2'] .tl,[data-blink='3'] .tl,[data-blink='0'] .tl.b,[data-blink='1'] .tl.b{opacity:.25}[data-blink='2'] .tl.b,[data-blink='3'] .tl.b{opacity:1}
 #crown{position:absolute;z-index:3;top:9px;left:0;right:0;display:flex;justify-content:center;gap:clamp(12px,5vw,34px)}
 .orb{position:relative;width:var(--orb);aspect-ratio:1;border-radius:50%;animation:swing 2.6s ease-in-out infinite alternate;transform-origin:50% -20px}.orb:nth-child(2){animation-delay:-1.3s}.orb:nth-child(3){animation-delay:-2s}@keyframes swing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 .orb>span{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;font:clamp(11px,min(3.1vw,1.9vh),16px)/1 Lilita;-webkit-text-stroke:3px #0007;paint-order:stroke fill}.orb svg.ic{width:42%;height:auto;margin-bottom:3%}
@@ -55,7 +55,7 @@ html{caret-color:transparent;-webkit-user-select:none;user-select:none}input{car
 <div id="scene"><div id="land"></div><div id="ground"></div><div id="crown"></div><div id="stage" aria-hidden="true"></div></div>
 <style>
 #cab{position:relative;z-index:3;align-self:center;padding:0 9px 10px;border-radius:20px;background:linear-gradient(#e42a40,var(--red) 30%,#b3152a);box-shadow:inset 0 0 0 3px #ff8a93,0 0 0 4px var(--gold),0 11px 0 4px #b87a08,0 20px 26px #13235a55;transition:background .6s}
-#lights{position:absolute;inset:-4px;pointer-events:none;z-index:4}#lights i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--l);box-shadow:0 0 8px 1px var(--l),inset 2px 2px 2px #fff9;animation:ch 1.2s infinite;animation-delay:calc(var(--n)*-.3s)}@keyframes ch{0%,40%{opacity:1}55%,90%{opacity:.35}}
+#lights{position:absolute;inset:-4px;pointer-events:none;z-index:4}#lights i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--l);box-shadow:0 0 8px 1px var(--l),inset 2px 2px 2px #fff9;}[data-blink='0'] #lights i:nth-child(4n+1),[data-blink='0'] #lights i:nth-child(4n+2),[data-blink='1'] #lights i:nth-child(4n+2),[data-blink='1'] #lights i:nth-child(4n+3),[data-blink='2'] #lights i:nth-child(4n+3),[data-blink='2'] #lights i:nth-child(4n+4),[data-blink='3'] #lights i:nth-child(4n+4),[data-blink='3'] #lights i:nth-child(4n+1){opacity:.35}
 .fast #lights i{animation-duration:.4s}
 #msg{height:36px;display:grid;place-items:center;font:clamp(16px,4.6vw,21px)/1 Lilita;padding-top:3px}
 .board{position:relative;display:grid;grid-template-columns:repeat(5,var(--c));gap:4px}
@@ -139,6 +139,6 @@ body.dual{--c:min((100vw - 38px)/5,92px,(100dvh - 292px)/6)}html.solo body.dual{
 <div id="wheelr" tabindex="-1" role="dialog" aria-label="Bonus wheel"><h2></h2><div id="wh"></div><button id="go"></button></div>
 <div id="bigw"><b></b><span></span></div>
 <div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
-<script src="../deposit.js?v=2612250228"></script><script src="engine.js?v=2612250228"></script><script src="art.js?v=2612250228"></script><script src="game.js?v=2612250228"></script>
+<script src="../deposit.js?v=2612250342"></script><script src="engine.js?v=2612250342"></script><script src="art.js?v=2612250342"></script><script src="game.js?v=2612250342"></script>
 </body>
 </html>

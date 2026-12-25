@@ -1,10 +1,11 @@
 # Dandito's Casino
 
-Six play-money slot games and six table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+Seven play-money slot games and eight table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
 
 | Game | What it's about |
 | --- | --- |
 | **Mandu Pop** | 40 lines; Korean dumplings lock into a steamer, merge into bigger ones and roll for prizes, with instant wins, a second steamer and repeat wins |
+| **Boil Over** | 40 lines; shells of cash lock on the table and spins reset, with a second table, extra spins and showers of claws that boost prizes |
 | **Casa Pique** | 243 ways to win; straw hats build houses, two prize wheels lead to bigger builds, and a fiery coquí opens the houses |
 | **Jingle Jackpot** | 25-line Christmas slot with a prize wheel and a Hold & Spin bonus |
 | **Rumble Isles** | 243 ways to win; feed three sleepy volcanoes until they erupt |
@@ -19,6 +20,8 @@ Six play-money slot games and six table games behind one lobby, sharing one bala
 | **Plinko** | 8, 12 or 16 rows at three risk levels | 99% |
 | **Crash** | Cash out before Eevee bails out, or set an automatic cash out | 97% |
 | **Derby** | Six horses with new odds every race; win, place, show, quinella, exacta and trifecta | About 90% |
+| **Mines** | 25 tiles, 1 to 24 mines; every gem raises the prize, cash out any time | 99% |
+| **Wheel** | 10 to 50 segments at three risk levels | 99% |
 
 ## Put it online with GitHub Pages
 
@@ -59,13 +62,13 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**. W
 - `leaderboard.js`, `board.js`, `leaderboard-setup.sql`: the leaderboard's settings, code and database setup
 
 - `index.html`: the lobby and the shared balance
-- `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
-- `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`: one folder per table game
+- `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
+- `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`, `mines/`, `wheel/`: one folder per table game
 - `tables/`: what the table games share, with every rule and payout in `tables/rules.js`
-- `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
+- `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
 
 Each slot is tuned in simulation to pay back about 95% over time.
 
 ## Credits
 
-Built with Claude. Eevee and Sydney appear as themselves. The carols are traditional melodies. Fonts are from Google Fonts under the SIL Open Font License: Limelight, Josefin Sans, Lilita One, Fredoka, Titan One, Nunito, Shrikhand, Baloo 2, Chango, Rubik, Jua and Black Han Sans.
+Built with Claude. Eevee and Sydney appear as themselves. The carols are traditional melodies. Fonts are from Google Fonts under the SIL Open Font License: Limelight, Josefin Sans, Lilita One, Fredoka, Titan One, Nunito, Shrikhand, Baloo 2, Chango, Rubik, Jua, Black Han Sans, Grandstander and Luckiest Guy (Apache License 2.0).

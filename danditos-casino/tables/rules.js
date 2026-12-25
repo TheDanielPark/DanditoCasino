@@ -55,4 +55,12 @@ function betChance(w,k){const[t,...h]=k.split('-'),a=h.map(Number),all=[...w.key
 const price=(w,k)=>{const x=DERBY/betChance(w,k);return Math.max(1.02,x<10?Math.round(x*20)/20:x<100?Math.round(x*2)/2:Math.round(x))};
 function race(w){const left=[...w.keys()],out=[];while(left.length){let r=rand()*left.reduce((s,i)=>s+w[i],0),k=0;while(k<left.length-1&&(r-=w[left[k]])>=0)k++;out.push(left.splice(k,1)[0])}return out}
 const derbyWins=(k,o)=>{const[t,...h]=k.split('-'),a=h.map(Number);return t=='win'?o[0]==a[0]:t=='place'?o.slice(0,2).includes(a[0]):t=='show'?o.slice(0,3).includes(a[0]):t=='quin'?a.includes(o[0])&&a.includes(o[1]):a.every((x,i)=>o[i]==x)};
-if(typeof module!='undefined')module.exports={rand,ri,shoe,rank,WHEEL38,RED,OUTSIDE,rouletteOdds,rouletteWins,baccarat,bacPays,hand,isBJ,jv,dealerPlays,slots,PLINKO,plinkoPath,crashPoint,field,betChance,price,race,derbyWins,HORSES,chance};
+/* ---------- keep going or cash out: each win multiplies the bet by 1 / its chance, and the house edge is taken once ---------- */
+const fix2=x=>Math.round(x*100+1e-7)/100;
+// mines: 25 tiles. Pays 99% of fair odds for finding d gems with m mines
+const minesPays=(m,d)=>{let x=.99;for(let i=0;i<d;i++)x*=(25-i)/(25-m-i);return fix2(x)},layMines=m=>new Set(mix([...Array(25).keys()]).slice(0,m));
+
+/* ---------- wheel: every segment is equally likely, and every setting pays back 99% ---------- */
+const LOWWHEEL=[1.5,1.2,1.2,1.2,0,1.2,1.2,1.2,1.2,0],MEDWHEEL={10:[0,1.9,0,1.5,0,2,0,1.5,0,3],20:[1.5,0,2,0,2,0,2,0,1.5,0,3,0,1.8,0,2,0,2,0,2,0],30:[1.5,0,1.5,0,2,0,1.5,0,2,0,2,0,1.5,0,3,0,1.5,0,2,0,2,0,1.7,0,4,0,1.5,0,2,0],40:[2,0,3,0,2,0,1.5,0,3,0,1.5,0,1.5,0,2,0,1.5,0,3,0,1.5,0,2,0,2,0,1.6,0,2,0,1.5,0,3,0,1.5,0,2,0,1.5,0],50:[2,0,1.5,0,2,0,1.5,0,3,0,1.5,0,1.5,0,2,0,1.5,0,3,0,1.5,0,2,0,1.5,0,2,0,2,0,1.5,0,3,0,1.5,0,2,0,1.5,0,1.5,0,5,0,1.5,0,2,0,1.5,0]};
+const wheelOf=(risk,n)=>risk=='low'?Array.from({length:n},(_,i)=>LOWWHEEL[i%10]):risk=='medium'?MEDWHEEL[n]:Array.from({length:n},(_,i)=>i?0:fix2(n*.99));
+if(typeof module!='undefined')module.exports={rand,ri,shoe,rank,WHEEL38,RED,OUTSIDE,rouletteOdds,rouletteWins,baccarat,bacPays,hand,isBJ,jv,dealerPlays,slots,PLINKO,plinkoPath,crashPoint,field,betChance,price,race,derbyWins,HORSES,chance,minesPays,layMines,wheelOf};

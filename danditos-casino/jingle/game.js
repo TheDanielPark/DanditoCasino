@@ -39,7 +39,7 @@ const tellLobby=()=>{if(inLobby)parent.postMessage({balance:bal,busy},'*')};
 /* ---------- snow, sparks and coins ---------- */
 const cv=$('fx'),cx=cv.getContext('2d'),bv=$('bg'),bx=bv.getContext('2d');let P=[],W,H,run=false,wind=0,gust=0;
 const flakes=Array.from({length:calm?0:95},()=>({x:Math.random(),y:Math.random(),z:Math.random(),p:Math.random()*6}));
-const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const[c,x]of[[cv,cx],[bv,bx]]){c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}};addEventListener('resize',size);size();
+const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const[c,x,q]of[[cv,cx,d],[bv,bx,1]]){c.width=W*q;c.height=H*q;x.setTransform(q,0,0,q,0,0)}};addEventListener('resize',size);size();
 const mid=el=>{const b=el.getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2,b.width,b.height]};
 const add=p=>{if(calm||P.length>700)return;P.push({l:1,a:Math.random()*6,g:.25,k:0,...p});if(!run){run=true;requestAnimationFrame(sparks)}};
 const burst=(x,y,n,cols,v=6,o={})=>{for(let i=0;i<n;i++){const a=Math.random()*6.3,s=v*(.25+Math.random());add({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up??1.5),d:(o.d??.026)*(.7+Math.random()*.6),s:(o.s??4)*(.5+Math.random()),c:cols[Math.random()*cols.length|0],k:o.k??0,g:o.g??.22})}};
@@ -67,12 +67,15 @@ const MOVES=[
  t=>{const p=t%4,u=p>3?Math.cos((p-3)*Math.PI*2):1,b=hop(t);return[S1(t/2)*5,-b*6,0,S1(t)*6,110-b*50,35,-110+b*50,-35,14,-20*b,-14,20*b,u]}, // pump and spin
  t=>{const b=hop(t*1.0);return[0,-b*17,S1(t/2)*5,S1(t/2)*8,150-b*20,20+b*20,-150+b*20,-20-b*20,6+b*30,-10-b*50,-6-b*30,10+b*50,1]}      // jump for joy
 ];
-let partyTill=0,dt=0,prev=0,skipF=0;const party=(ms=4200)=>partyTill=performance.now()+ms;
-function dance(now){requestAnimationFrame(dance);if(away||document.hidden)return;const el=Math.min(60,now-prev);prev=now;
+let partyTill=0,dt=0,prev=0;const party=(ms=4200)=>partyTill=performance.now()+ms;
+let blink=0;if(!calm)setInterval(()=>{if(!resting&&!document.hidden)document.body.dataset.blink=blink=(blink+1)%4},340);
+// 30 pictures a second for snow and dancing, and it stops while the page rests
+let dancing=true;addEventListener('wakeup',()=>{if(!dancing){dancing=true;prev=performance.now();requestAnimationFrame(dance)}});
+function dance(now){if(resting||away){dancing=false;return}requestAnimationFrame(dance);if(document.hidden||now-prev<30)return;const el=Math.min(60,now-prev);prev=now;
  // snowfall shares the frame
  gust*=.985;wind+=((Math.sin(now/5200)*.5+gust)-wind)*.03;if(!calm){bx.clearRect(0,0,W,H);bx.fillStyle='#fff';for(const f of flakes){f.y+=(.0007+f.z*.0016)*(1+gust*.12)*el/16;f.x+=(wind*(.0006+f.z*.0012)+Math.sin(now/900+f.p)*.0002)*el/16;if(f.y>1.02){f.y=-.02;f.x=Math.random()}if(f.x>1.02)f.x=-.02;if(f.x<-.02)f.x=1.02;bx.globalAlpha=.35+f.z*.6;bx.beginPath();bx.arc(f.x*W,f.y*H,1+f.z*2.6,0,7);bx.fill()}}
- if(calm||document.body.classList.contains('dual')||(skipF^=1))return;
- const hot=now<partyTill;dt+=(hot?1.5:1)*Math.min(.12,el*2/1000)*1.05;const seg=dt/8|0,into=Math.min(1,(dt%8)*1.6),A=hot?5:[0,1,2,3,4][seg%5],B=hot?5:[0,1,2,3,4][(seg+4)%5];
+ if(calm||document.body.classList.contains('dual'))return;
+ const hot=now<partyTill;dt+=(hot?1.5:1)*Math.min(.12,el/1000)*1.05;const seg=dt/8|0,into=Math.min(1,(dt%8)*1.6),A=hot?5:[0,1,2,3,4][seg%5],B=hot?5:[0,1,2,3,4][(seg+4)%5];
  for(const d of troupe){const t=dt+(d.santa?0:(d.i%2)*(A==1||A==4?0:1)),m=d.santa?(hot?3:[0,3][seg%2]):A,n=d.santa?(hot?3:[0,3][(seg+1)%2]):B,a=MOVES[m](t),b=MOVES[n](t),v=a.map((x,i)=>i==12?x:b[i]+(x-b[i])*into),k=d.santa&&!hot?.62:1;
   if(d.santa&&!hot){v[4]=30+(v[4]-30)*.7;v[6]=-150+S1(t)*18;v[7]=-15-S1(t)*22}
   const set=(n,r)=>{const[e,p]=d.j[n];e.setAttribute('transform',`translate(${p[0]} ${p[1]}) rotate(${r.toFixed(1)})`)},sq=1+v[1]*.004;

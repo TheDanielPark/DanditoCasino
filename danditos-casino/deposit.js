@@ -1,6 +1,15 @@
 /* Shared by the lobby and every game. Amounts are in cents. */
 const HUGE=1e13;let houseMode=0; // set by the lobby
 const depositProblem=c=>!(c>0)?'Enter an amount of $0.01 or more':c<=HUGE?'':'Even this place can’t cover that. Try $100 billion or less';
+/* Saving battery. A page rests when the lobby hides it, or after 20 quiet seconds: endless decorations hold still until the next touch.
+   Drawing loops check resting, and start again on the wakeup event */
+let resting=false;{let last=performance.now(),off=false;const st=document.createElement('style');st.textContent='html.rest *,html.rest *::before,html.rest *::after{animation-play-state:paused!important}';document.head.append(st);
+ const rest=on=>{if(on==resting)return;resting=on;document.documentElement.classList.toggle('rest',on);if(!on)setTimeout(()=>dispatchEvent(new Event('wakeup')))},up=()=>{last=performance.now();if(!off)rest(false)};
+ for(const e of['pointerdown','keydown','focus'])addEventListener(e,up,true);
+ addEventListener('message',e=>{if(parent===window||e.source!==parent)return up(); // a game talking to the lobby wakes it
+  if(e.data=='lobby-hide'){off=true;rest(true)}if(e.data=='lobby-show'){off=false;up()}if(e.data=='lobby-key')up()});
+ // anything with an end that is still moving means a spin or a bonus is going on
+ setInterval(()=>{if(off||resting||document.hidden)return;if(document.getAnimations().some(a=>a.playState=='running'&&a.effect?.getTiming().iterations!=Infinity))last=performance.now();else if(performance.now()-last>20000)rest(true)},2500)}
 // amounts are typed with commas: 1,250,000.50
 const commas=s=>{const[a,...d]=String(s).replace(/[^\d.]/g,'').split('.');return a.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+$)/g,',')+(d.length?'.'+d.join('').slice(0,2):'')};
 const dollars=id=>+document.getElementById(id).value.replace(/[^\d.]/g,'');
