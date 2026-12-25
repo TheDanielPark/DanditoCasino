@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Casa Pique</title>
+<meta name="description" content="A play-money slot game where straw hats build Puerto Rican houses and a hot sauce loving coquí blows them open.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Chango;src:url(chango.woff2)}@font-face{font-family:Rubik;font-weight:700;src:url(rubik7.woff2)}@font-face{font-family:Rubik;font-weight:800;src:url(rubik8.woff2)}
+:root{color-scheme:light;--ink:#2a1036;--sky:#19b5b1;--cream:#fff4dc;--red:#e8283c;--mango:#ffc21f;--pink:#ff4fa0;--rows:3;
+--H:var(--h,100dvh);--c:min((100vw - 24px)/5,104px,(var(--H) - 372px)/3);--ch:var(--c)}
+/* set on every part, not inherited: Chrome can keep old inherited sizes for parts that have just been shaken */
+html.tall,html.tall main,html.tall main *{--rows:6;--ch:min(var(--c),(var(--H) - 284px)/6);--c:min((100vw - 24px)/5,96px)}
+*{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%}
+html{caret-color:transparent;-webkit-user-select:none;user-select:none}input{caret-color:auto;-webkit-user-select:text;user-select:text}
+body{background:var(--sky);color:var(--ink);font:700 17px/1.25 Rubik,system-ui,sans-serif;text-align:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1,h2,.t{font-family:Chango,Impact,sans-serif;font-weight:400}
+button{font:800 16px/1 Rubik,system-ui,sans-serif;border:0;border-radius:12px;min-height:44px;padding:0 12px;color:var(--ink);background:var(--cream);box-shadow:0 4px 0 #c99a5b;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a5b}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}#over:focus,#wheelr:focus{outline:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+#home{display:none}html.solo{--h:calc(100dvh - 40px)}html.solo #world{top:40px}
+html.solo #home{position:fixed;z-index:4;inset:0 0 auto;height:40px;display:flex;align-items:center;justify-content:center;gap:8px;background:#ff6f9f;color:#2a0f1c;font-size:18px;text-decoration:none}
+/* a painted street over blue cobblestones */
+#world{position:fixed;inset:0;overflow:clip;background:linear-gradient(#25c3bd,#8fe3d3 46%)}
+#street{position:absolute;left:50%;top:92px;translate:-50% 0;height:max(62%,420px);pointer-events:none}#street svg{height:100%;display:block}
+#stones{position:absolute;inset:calc(92px + max(50%,340px)) 0 0;background:#3f5f9e radial-gradient(#5f82c4 0 34%,transparent 36%) 0 0/34px 24px}#stones::after{content:'';position:absolute;inset:0;background:radial-gradient(#5479bd 0 34%,transparent 36%) 17px 12px/34px 24px}
+main{position:relative;height:100%;max-width:640px;margin:auto;padding:6px 8px 8px;display:flex;flex-direction:column}
+#top{height:32px;display:flex;justify-content:center;align-items:center}
+h1{font-size:clamp(23px,7vw,32px);line-height:1;color:var(--mango);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;white-space:nowrap}h1 span{color:#ff6a4d}
+#jps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:4px;background:var(--ink);border-radius:13px;position:relative;z-index:2;margin-top:3px}
+.jp{grid-column:span 2;display:flex;align-items:center;justify-content:center;gap:5px;height:26px;border-radius:9px;color:#fff;line-height:1;white-space:nowrap;overflow:hidden}.jSUPER,.jGRAND{grid-column:span 3;height:31px}
+.jp b{font-size:13px}.jp span{font:400 min(16px,calc(24vw/var(--n,6)*1.05))/1 Chango}.jSUPER span,.jGRAND span{font-size:min(19px,calc(36vw/var(--n,6)*1.05))}
+.jSUPER{background:linear-gradient(90deg,#ff4fa0,#ffb02e);color:var(--ink)}.jGRAND{background:#6d28d9}.jMAJOR{background:#c4213a}.jMINOR{background:#0a6f92}.jMINI{background:#0b7a55}
+.jp.hit{animation:jh .22s infinite alternate;background:#fff;color:var(--ink)}@keyframes jh{to{transform:scale(1.07);background:var(--mango)}}
+/* the coquí on his wall */
+#scene{position:relative;flex:1 1 40px;min-height:30px;max-height:190px;z-index:2}
+#frog{position:absolute;left:50%;bottom:-13px;height:min(96%,130px);aspect-ratio:12/11;translate:-50% 0;transform-origin:50% 100%;cursor:pointer}
+#frog svg{height:100%;width:100%;display:block}.cbody{transform-origin:50% 100%;animation:br 1.3s ease-in-out infinite alternate}@keyframes br{to{transform:scale(1.02,.97)}}
+.wide{opacity:0}.open .wide{opacity:1}.open .shut{opacity:0}.lid{opacity:0;animation:lid 4.4s infinite}@keyframes lid{0%,95%,100%{opacity:0}96.5%,98.5%{opacity:1}}
+#frog.hop{animation:hop .45s}@keyframes hop{35%{transform:translateY(-20%) scale(.95,1.08)}75%{transform:scale(1.08,.9)}}.skin{transition:fill .7s}.hot .skin{fill:#ff5a3c}.hot .cbody{animation-duration:.12s}
+/* reels */
+#cab{position:relative;z-index:3;align-self:center;background:var(--mango);border:4px solid var(--ink);border-radius:18px;padding:0 5px 5px;box-shadow:0 6px 0 #00000040}
+#bar{height:31px;width:calc(var(--c)*5);display:flex;align-items:center;justify-content:center;gap:8px;font:800 min(17px,4.3vw)/1 Rubik;white-space:nowrap;overflow:hidden}#bar.hud{justify-content:space-between;padding:0 4px;font-size:min(16px,4vw)}#bar b{font:400 1.08em/1 Chango;color:#b3122e}
+.tally{display:flex;align-items:center;gap:3px;font-family:Rubik}.tl{width:21px;height:21px;margin-left:5px}.tl svg{width:100%;height:100%;display:block}
+#reels{position:relative;display:flex;border-radius:10px;overflow:hidden;background:var(--cream);box-shadow:0 0 0 3px var(--ink)}
+.reel{width:var(--c);height:calc(var(--ch)*var(--rows));overflow:hidden;position:relative}.reel+.reel{box-shadow:inset 2px 0 0 #e5cfa4}
+.strip{will-change:transform}.cell{position:relative;width:var(--c);height:var(--ch);display:grid;place-items:center}.cell svg{width:calc(min(var(--c),var(--ch))*.84);height:calc(min(var(--c),var(--ch))*.84);overflow:visible;display:block}
+.cell.S{background:radial-gradient(#ffb09a,#f4705f 75%)}.cell.gold{background:radial-gradient(#fff6c4,#ffc21f 75%)}.cell.H{background:radial-gradient(#d3fff5,#6fdccb 80%)}
+.tx{font-family:Chango;stroke:var(--ink);stroke-width:5;paint-order:stroke fill;stroke-linejoin:round}
+.let{font:400 calc(min(var(--c),var(--ch))*.55)/1 Chango;-webkit-text-stroke:calc(var(--ch)*.085) var(--ink);paint-order:stroke fill}.lA{color:#ff6a4d}.lK{color:#4fc3f0}.lQ{color:#ff8fc6}.lJ{color:#7ddc6f}
+.dim .cell:not(.win):not(.live){filter:brightness(.62) saturate(.75)}.cell.win>*{animation:pop .24s 5 alternate}@keyframes pop{to{transform:scale(1.15)}}
+.cell.live{animation:live .3s infinite alternate;z-index:2}@keyframes live{to{box-shadow:inset 0 0 0 4px #fff,0 0 18px 4px #fff}}
+.reel.tease{animation:tz .16s infinite alternate}@keyframes tz{from{box-shadow:inset 0 0 0 5px var(--red)}to{box-shadow:inset 0 0 0 5px var(--mango)}}
+#frames,#over2{position:absolute;inset:0;pointer-events:none;z-index:4}#frames{display:grid;grid-template:repeat(var(--rows),1fr)/repeat(5,1fr);grid-auto-flow:column}
+.fr{position:relative}.fr>svg{position:absolute;inset:0;width:100%;height:100%}.fr>i{position:absolute;right:1px;bottom:1px;width:36%;aspect-ratio:1}.fr>i svg{width:100%;height:100%;display:block;overflow:visible}
+.gem{animation:gem .7s infinite alternate}@keyframes gem{from{fill:#fff}to{fill:#8ff3ff}}
+.slider{position:absolute;width:20%;height:calc(100%/var(--rows));z-index:2;filter:drop-shadow(0 5px 0 #0004)}.slider svg{width:100%;height:100%;display:block;overflow:visible}
+/* opened houses */
+.fr.done{display:grid;place-content:center;justify-items:center;border:2px solid var(--ink);background:var(--hb)}.fr.done.t1{--hb:#fff0bd}.fr.done.t2{--hb:#c4f6ec}.fr.done.t3{--hb:#ffd2bd}.fr.done.t4{--hb:#ffd0e8}
+.hs{width:calc(min(var(--c),var(--ch))*.86);height:calc(min(var(--c),var(--ch))*.86)}.hs svg{width:100%;height:100%;display:block}.fr.done.live{animation:live .14s infinite alternate;z-index:3}.fr.done.live .hs{animation:rat .09s infinite alternate}@keyframes rat{from{transform:rotate(-5deg)}to{transform:rotate(5deg) scale(1.08)}}
+.fr.paid{background:var(--ink);color:var(--mango)}.fr.paid b{font:400 min(calc(var(--ch)*.36),calc(var(--c)*1.02/var(--n,5)))/1 Chango;white-space:nowrap}.fr.paid small{font:800 min(14px,calc(var(--ch)*.24))/1.1 Rubik;color:#fff}.fr.paid.t3{background:#b51f2f;color:#fff}.fr.paid.t4{background:#d61f7c;color:#fff}.fr.paid.jack{background:var(--mango);color:var(--ink)}.fr.paid.jack small{color:var(--ink)}
+.fr .lab{position:absolute;bottom:2px;font-size:12px!important;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+.gain{position:fixed;z-index:9;translate:-50% -50%;pointer-events:none;font:400 24px/1 Chango;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;white-space:nowrap}.gain.big{font-size:31px;color:var(--mango)}
+/* controls */
+#mid{z-index:3;display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;height:58px;padding-top:10px}.side{display:flex;gap:5px}.side svg{display:block}#mid .side button:not(#den){padding:0 9px}
+#info{font-size:clamp(16px,4.9vw,25px);line-height:1.05;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+#den{width:46px;height:44px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff3bd,#ffc83d 58%,#d9940c);color:#5a2c00;box-shadow:inset 0 0 0 3px #fff6,0 4px 0 #a86a00;font-size:16px}
+#deck{z-index:3;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--ink);color:var(--cream);border-radius:14px;padding:6px 10px 8px 6px;margin-top:3px}
+#bets{display:flex;gap:5px}#bets button{padding:0 2px;font-size:16px;flex:1;max-width:64px}#bets button.on{background:var(--mango)}#bets.tight{gap:3px}#bets.tight button{font-size:clamp(12px,3.1vw,16px);letter-spacing:-.3px}
+#bank{text-align:right;line-height:1}#bank span{font-size:14px}#bal{display:block;font-size:calc(clamp(18px,5.4vw,28px)*var(--fit,1));line-height:1.1;color:var(--mango)}
+#row{z-index:3;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:7px}
+#spin{min-height:56px;min-width:150px;font:400 24px/1 Chango;background:var(--red);color:#fff;box-shadow:0 0 0 4px var(--ink),0 9px 0 var(--ink);border-radius:28px;margin-bottom:5px}#spin:active{box-shadow:0 0 0 4px var(--ink),0 5px 0 var(--ink)}
+.tall #scene,.tall #deck{display:none}.tall #cab{margin:auto}
+/* while the houses open, the coquí takes the space under the reels */
+.finale #deck,.finale #row{visibility:hidden}.finale #mid .side,.finale #dep{display:none}.finale .cell{filter:brightness(.6) saturate(.6)}.finale #mid{grid-template-columns:1fr;height:auto;padding-top:12px}.finale #info{font-size:clamp(21px,7vw,32px)}
+.finale #scene{position:static}.finale #frog{z-index:6;bottom:6px;height:min(124px,calc(var(--H)*.17))}.tall.finale #scene{display:block;flex:none;min-height:0;height:0}.tall.finale #frog{height:104px;left:72px}.tall.finale #mid{height:58px;padding:26px 0 0 132px;position:relative}.tall.finale #info{font-size:23px;line-height:1.15}
+/* the wheels */
+#wheelr{position:absolute;inset:104px 0 0;z-index:5;display:none;grid-template-rows:auto auto minmax(0,1fr) auto auto;justify-items:center;align-items:center;gap:5px;padding:8px 10px 12px;background:#7c1236;color:#fff;border-radius:18px 18px 0 0;border-top:4px solid var(--ink)}#wheelr[data-w="2"]{background:#43106e}
+#wheelr h2{font-size:clamp(21px,6.3vw,32px);line-height:1;color:var(--mango)}#wh{height:100%;aspect-ratio:228/236;max-width:94vw;min-height:0}#wh svg,#wh2 svg{width:100%;height:100%;overflow:visible;display:block}
+#peek{display:flex;align-items:center;gap:12px;text-align:left;font-size:15px;line-height:1.2;max-width:330px}#wh2{width:74px;height:76px;flex:none;filter:brightness(.9)}#wheelr[data-w="2"] #wh2{filter:grayscale(.6) brightness(.75)}
+#wres{min-height:22px;font-size:17px;line-height:1.15}#go{min-width:200px;min-height:52px;font:400 19px/1 Chango;background:var(--mango);box-shadow:0 5px 0 #a86a00;border-radius:26px}
+#over{position:fixed;inset:0;z-index:9;background:#2a1036d9;display:none;place-items:center;padding:12px;overflow:auto}
+.card{background:var(--cream);border-radius:22px;padding:18px 16px;width:min(100%,420px);display:grid;gap:10px;justify-items:center;border:6px solid var(--red)}
+.card h2{font-size:25px;line-height:1.1;color:#c4182e}.card .huge{font:400 min(46px,calc(100vw/var(--n,9)*1.05))/1.1 Chango}.card .l{text-align:left;width:100%}.pick{width:84px;height:84px}.pick svg{width:100%;height:100%;overflow:visible}
+.card>button,.card .side button{min-width:130px;background:var(--red);color:#fff;box-shadow:0 4px 0 #8c0f20}.card button.alt{background:#e9d5ab;color:var(--ink);box-shadow:0 4px 0 #bd9a5c}
+.card input,.card select{font:700 17px Rubik;padding:9px;border-radius:9px;border:2px solid #bd9a5c;background:#fff;color:var(--ink);max-width:100%}
+.who{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;width:100%;text-align:left;line-height:1.2}.who svg{width:54px;height:54px;overflow:visible;padding:4px}.who i{display:grid;border-radius:12px;font-style:normal;background:var(--b,#0e7f79)}
+.ptab{display:grid;grid-template-columns:40px repeat(3,1fr);gap:4px 6px;width:100%;align-items:center}.ptab svg{width:34px;height:34px;overflow:visible}.ptab .let{--c:46px;--ch:46px}
+.dens{display:grid;gap:5px;width:100%}.card .dens button{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:12px;width:100%;min-height:46px;padding:3px 12px;text-align:left;background:#fff;color:var(--ink);box-shadow:0 3px 0 #0003;font-size:16px;line-height:1.25}.card .dens button.on{background:var(--mango)}.dens b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff3bd,#ffc83d 58%,#d9940c);color:#5a2c00;font-size:16px}
+#bigw{position:fixed;inset:0;z-index:7;display:none;place-content:center;cursor:pointer;background:#2a1036a6;padding:10px}#bigw b,#bigw span{font:400 clamp(28px,8.6vw,68px)/1.15 Chango;color:var(--mango);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}#bigw span{color:#fff}
+.fly{position:fixed;z-index:7;pointer-events:none;width:46px;height:46px;margin:-23px}.fly svg{width:100%;height:100%;overflow:visible}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="page.js?v=2612242253"></script>
+<div id="world"><div id="stones"></div><div id="street" aria-hidden="true"></div>
+<main>
+<div id="top"><h1>Casa <span>Pique</span></h1></div>
+<div id="jps"></div>
+<div id="scene"><div id="frog" role="img" aria-label="The coquí, a small loud tree frog in a straw hat"></div></div>
+<div id="cab"><div id="bar" aria-live="polite">Deposit to start</div><div id="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div id="frames"></div><div id="over2"></div></div></div>
+<div id="mid"><div class="side"><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button><button id="den"></button></div><div id="info" class="t" aria-live="polite"></div><button id="dep">Deposit</button></div>
+<div id="deck"><div id="bets"></div><div id="bank"><span>Balance</span><b id="bal" class="t"></b></div></div>
+<div id="row"><div class="side"><button id="cash">Collect</button></div><button id="spin">Spin</button><div class="side" style="justify-content:flex-end"></div></div>
+<div id="wheelr" tabindex="-1" role="dialog" aria-label="Bonus wheel"><h2></h2><div id="peek"><div id="wh2"></div><span id="wh2t"></span></div><div id="wh"></div><p id="wres" aria-live="polite"></p><button id="go"></button></div>
+</main></div>
+<div id="bigw"><b></b><span></span></div>
+<div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
+<script src="../deposit.js?v=2612242253"></script><script src="engine.js?v=2612242253"></script><script src="art.js?v=2612242253"></script><script src="game.js?v=2612242253"></script>
+</body>
+</html>

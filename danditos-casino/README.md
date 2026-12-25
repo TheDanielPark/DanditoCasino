@@ -1,9 +1,10 @@
 # Dandito's Casino
 
-Four play-money slot games and six table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+Five play-money slot games and six table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
 
 | Game | What it's about |
 | --- | --- |
+| **Casa Pique** | 243 ways to win; straw hats build houses, two prize wheels lead to bigger builds, and a fiery coquí opens the houses |
 | **Jingle Jackpot** | 25-line Christmas slot with a prize wheel and a Hold & Spin bonus |
 | **Rumble Isles** | 243 ways to win; feed three sleepy volcanoes until they erupt |
 | **Counter Crimes** | Food tumbles onto a grid while Eevee the cat causes trouble; pick one of three bonuses |
@@ -37,7 +38,7 @@ Then open http://localhost:8000.
 
 ## Leaderboard (optional)
 
-The shared leaderboard ranks runs by percent gained, from first deposit to Collect. There are three boards: slots only, table games only, and combined for runs that mixed both. It needs a free Supabase project:
+The shared leaderboard ranks runs by percent gained, from first deposit to Collect. There are three boards: slots only, table games only, and combined for runs that mixed both. Each one holds the top 20, with one score per name. It needs a free Supabase project:
 
 1. Create a project at https://supabase.com.
 2. Open **SQL Editor**, paste in all of `leaderboard-setup.sql`, and press **Run**.
@@ -57,13 +58,13 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**. W
 - `leaderboard.js`, `board.js`, `leaderboard-setup.sql`: the leaderboard's settings, code and database setup
 
 - `index.html`: the lobby and the shared balance
-- `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
+- `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
 - `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`: one folder per table game
 - `tables/`: what the table games share, with every rule and payout in `tables/rules.js`
-- `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
+- `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
 
 Each slot is tuned in simulation to pay back about 95% over time.
 
 ## Credits
 
-Built with Claude. Eevee and Sydney appear as themselves. The carols are traditional melodies. Fonts are from Google Fonts under the SIL Open Font License: Limelight, Josefin Sans, Lilita One, Fredoka, Titan One, Nunito, Shrikhand and Baloo 2.
+Built with Claude. Eevee and Sydney appear as themselves. The carols are traditional melodies. Fonts are from Google Fonts under the SIL Open Font License: Limelight, Josefin Sans, Lilita One, Fredoka, Titan One, Nunito, Shrikhand, Baloo 2, Chango and Rubik.
