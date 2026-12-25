@@ -17,6 +17,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
 /* no blinking text line on buttons or cards, only where you type */
 html{caret-color:transparent;-webkit-user-select:none;user-select:none}input{caret-color:auto;-webkit-user-select:text;user-select:text}#over:focus,#wheelr:focus{outline:none}
+/* percent gained, with how many spins it took underneath */
+#rows .gain{display:grid;justify-items:end;gap:2px;text-align:right;flex:none}#rows .gain small{display:block;white-space:nowrap}
+@media(max-width:359px){#rows li{grid-template-columns:22px minmax(0,1fr) auto;gap:6px;padding-inline:6px 8px}#rows em{font-size:17px}#rows small{font-size:12px}#board .tabs button{font-size:14px;padding-inline:5px;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -115,9 +118,9 @@ body[data-mode="1"] #sign{background:linear-gradient(100deg,#ff3d6e,#ffb02e,#fff
 <dialog id="result" class="dlg"><form id="rform"><h2 id="rh"></h2><dl id="rs"></dl><p id="rp"></p><label id="rl">Name for the leaderboard<input id="rname" maxlength="16" autocomplete="nickname" required></label><p id="rnote">Everyone can see this, so use a nickname. Each board shows only the best score for each name. To list a lower one too, change the name.</p><p id="rerr" role="alert"></p><div class="two"><button id="rpost" class="main">Post it</button><button type="button" id="rno">Not now</button></div></form></dialog>
 <div id="play"><nav><button id="back"><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Lobby</button><span id="name"></span></nav><div id="frames"></div></div>
 <div id="curtain" aria-live="polite"><i></i><i></i><div><b></b><span id="reel" aria-hidden="true"><u>7</u><u>7</u><u>7</u></span><span id="cmsg"></span></div></div>
-<script src="cat/art.js?v=2612251519"></script>
-<script src="deposit.js?v=2612251519"></script><script src="lobby.js?v=2612251519"></script>
-<script src="leaderboard.js?v=2612251519"></script>
-<script src="board.js?v=2612251519"></script>
+<script src="cat/art.js?v=2612251550"></script>
+<script src="deposit.js?v=2612251550"></script><script src="lobby.js?v=2612251550"></script>
+<script src="leaderboard.js?v=2612251550"></script>
+<script src="board.js?v=2612251550"></script>
 </body>
 </html>
