@@ -1,5 +1,5 @@
 -- Dandito's Casino leaderboard: the exact database setup, kept here for reference. It is already live.
--- What is stored: a nickname, buy-in, cash-out, spin count and date. No emails, passwords, IP addresses or devices.
+-- What is stored: a nickname, buy-in, cash-out, spin count, board and date. No emails, passwords, IP addresses or devices.
 -- To rebuild it in a new project, paste all of this into the Supabase SQL Editor and press Run.
 -- It is safe to run more than once: it never deletes scores.
 
@@ -10,15 +10,20 @@ create table if not exists public.scores (
   cash_out   bigint      not null check (cash_out > buy_in and cash_out <= 1000000000000000), -- cents
   spins      integer     not null check (spins between 25 and 10000000),
   gain       numeric     generated always as (round((cash_out - buy_in) * 100.0 / buy_in, 1)) stored, -- percent
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  kind       text        not null default 'mixed' -- which board: slots, tables or mixed
 );
+alter table public.scores add column if not exists kind text not null default 'mixed';
+alter table public.scores drop constraint if exists scores_kind_check;
+alter table public.scores add constraint scores_kind_check check (kind in ('slots','tables','mixed'));
+create index if not exists scores_kind_gain on public.scores (kind, gain desc, created_at);
 create index if not exists scores_gain on public.scores (gain desc, created_at);
 
 -- Visitors may read the board and add a score. They can never change or delete one.
 alter table public.scores enable row level security;
 revoke all on public.scores from anon, authenticated;
 grant select on public.scores to anon, authenticated;
-grant insert (name, buy_in, cash_out, spins) on public.scores to anon, authenticated;
+grant insert (name, buy_in, cash_out, spins, kind) on public.scores to anon, authenticated;
 
 drop policy if exists "anyone can read scores" on public.scores;
 create policy "anyone can read scores" on public.scores for select to anon, authenticated using (true);

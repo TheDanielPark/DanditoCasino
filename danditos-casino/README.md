@@ -37,7 +37,7 @@ Then open http://localhost:8000.
 
 ## Leaderboard (optional)
 
-The shared leaderboard ranks runs by percent gained, from first deposit to Collect. It needs a free Supabase project:
+The shared leaderboard ranks runs by percent gained, from first deposit to Collect. There are three boards: slots only, table games only, and combined for runs that mixed both. It needs a free Supabase project:
 
 1. Create a project at https://supabase.com.
 2. Open **SQL Editor**, paste in all of `leaderboard-setup.sql`, and press **Run**.

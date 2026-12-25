@@ -20,8 +20,8 @@ addEventListener('message',e=>{for(const k in frames)if(e.source===frames[k].con
  wallet+=d;tags();
  // a game you left mid-spin can still pay: pass it on to the one you are playing now
  if(now&&k!=now&&ready[now])give(now,d)}});
-addEventListener('message',e=>{const m=e.data;if(!m?.ev||!Object.values(frames).some(f=>f.contentWindow===e.source))return;const n=Number.isFinite(m.n)?m.n:0;
- if(m.ev=='deposit'){pay();run.buy+=n}if(m.ev=='spin')run.spins++;if(houseMode&&(m.ev=='deposit'||m.ev=='spin'))run.off=true;if(m.ev=='admin')run.ok=false;if(m.ev=='cash')endRun(n,600)});
+addEventListener('message',e=>{const m=e.data,k=Object.keys(frames).find(k=>frames[k].contentWindow===e.source);if(!m?.ev||!k)return;const n=Number.isFinite(m.n)?m.n:0;
+ if(m.ev=='deposit'){pay();run.buy+=n}if(m.ev=='spin'){run.spins++;run[SLOTS.includes(k)?'slots':'tables']=true}if(houseMode&&(m.ev=='deposit'||m.ev=='spin'))run.off=true;if(m.ev=='admin')run.ok=false;if(m.ev=='cash')endRun(n,600)});
 const tell=(k,m)=>{try{frames[k].contentWindow.postMessage(m,'*')}catch{}};
 // Send a game money. It is counted as already reported, so the game's reply changes nothing.
 const give=(k,d)=>{if(d){seen[k]=(seen[k]||0)+d;tell(k,{add:d})}},sync=k=>give(k,wallet-(seen[k]||0));
@@ -31,7 +31,7 @@ async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?SLOTS.includes(k)?'Warming up the machine':'Opening the table':'Welcome back',async()=>{
   now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k]+(houseMode?` (${MODES[houseMode]})`:'');
-  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612241334';$('frames').append(f)}
+  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612242146';$('frames').append(f)}
   frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k);share()});
  frames[k].focus()}
 async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
