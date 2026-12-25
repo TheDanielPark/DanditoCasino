@@ -19,13 +19,13 @@ $('lay').onclick=e=>{const b=e.target.closest('button');if(!b||dragged)return;co
    Pressing an empty spot and sliding drags a new chip. A finger hides what is under it, so on touch the chip rides just above */
 const aim=k=>{document.querySelectorAll('#lay .aim').forEach(e=>e.classList.remove('aim'));if(k)(isInside(k)?insideNums(k).map(n=>'n'+n):[k]).forEach(q=>btn(q)?.classList.add('aim'))};
 addEventListener('pointerdown',e=>{dragged=false;if(busy||isOpen()||e.button||!e.isPrimary)return;const rack=e.target.closest('#rack .chip'),lay=e.target.closest('#lay');if(!rack&&!lay)return;
- let from=null,size=chip,near=18;if(rack)size=+rack.dataset.c;else for(const c of document.querySelectorAll('#lay .spotchip')){const[x,y]=mid(c),d=Math.hypot(x-e.clientX,y-e.clientY);if(d<near){near=d;from=c}}
+ const all=armed&&!rack;let from=null,size=all?spare():chip,near=18;if(rack)size=+rack.dataset.c;else for(const c of document.querySelectorAll('#lay .spotchip')){const[x,y]=mid(c),d=Math.hypot(x-e.clientX,y-e.clientY);if(d<near){near=d;from=c}}
  const key=from?.dataset.at,amount=key?bets.get(key):size,lift=e.pointerType=='touch'?34:0,id=e.pointerId;let g=null,k=null;
  const move=v=>{if(v.pointerId!=id)return;if(!g){if(Math.hypot(v.clientX-e.clientX,v.clientY-e.clientY)<9)return;if(!key&&staked()+size>bal){stop();return say(bal?'Not enough balance for that chip':'Deposit to start')}dragged=true;g=chipEl(amount,38);g.classList.add('ghost');document.body.append(g);if(from)from.style.opacity=.25;if(rack){chip=size;document.querySelectorAll('#rack .chip').forEach(c=>c.classList.toggle('on',c==rack))}} // no redraw here: removing the chip under a finger would end its drag
   const X=v.clientX,Y=v.clientY-lift;g.style.left=X+'px';g.style.top=Y+'px';const n=betAt(X,Y);if(n!=k){k=n;aim(k);say(k?describe(k):key?'Let go here to take it back':'Drop it on the table')}};
  const stop=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancel);g?.remove();aim();if(from)from.style.opacity=''};
  const cancel=v=>{if(v.pointerId==id)stop()},up=v=>{if(v.pointerId!=id)return;stop();if(!g||busy)return;setTimeout(()=>dragged=false,60);
-  if(!key){if(!k||!placeBet(k))ui();return}if(k==key)return;bets.delete(key);if(k){bets.set(k,(bets.get(k)||0)+amount);hist.forEach(h=>{if(h[0]==key)h[0]=k})}else{hist=hist.filter(h=>h[0]!=key);say(`${money(amount)} taken back`)}snd.chip();drawBets(k);ui()};
+  if(!key){if(rack)armed=false;if(!k||!placeBet(k))ui();return}if(k==key)return;bets.delete(key);if(k){bets.set(k,(bets.get(k)||0)+amount);hist.forEach(h=>{if(h[0]==key)h[0]=k})}else{hist=hist.filter(h=>h[0]!=key);say(`${money(amount)} taken back`)}snd.chip();drawBets(k);ui()};
  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',cancel)});
 function spot(k){const w=$('lay').getBoundingClientRect(),p=i=>{const q=btn('n'+i).getBoundingClientRect();return[q.x-w.x,q.y-w.y,q.width,q.height]};
  if(!isInside(k)||insideNums(k).length==1){const q=btn(k).getBoundingClientRect();return[q.x-w.x+q.width/2,q.y-w.y+q.height/2]}
