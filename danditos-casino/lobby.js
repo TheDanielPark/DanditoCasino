@@ -1,6 +1,6 @@
 {
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const GAMES={boil:'Boil Over',mandu:'Mandu Pop',pique:'Casa Pique',jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes',sydney:'Fetch, Sydney!',roulette:'Roulette',blackjack:'Blackjack',baccarat:'Baccarat',plinko:'Plinko',crash:'Crash',derby:'Derby',mines:'Mines',wheel:'Wheel'},SLOTS=['boil','mandu','pique','jingle','isles','cat','sydney'],frames={},ready={},seen={}; // seen: the balance each game last reported
+const GAMES={hoian:'Hoi An Pearls',boil:'Boil Over',mandu:'Mandu Pop',pique:'Casa Pique',jingle:'Jingle Jackpot',isles:'Rumble Isles',cat:'Counter Crimes',sydney:'Fetch, Sydney!',roulette:'Roulette',blackjack:'Blackjack',baccarat:'Baccarat',plinko:'Plinko',crash:'Crash',derby:'Derby',mines:'Mines',wheel:'Wheel'},SLOTS=['hoian','boil','mandu','pique','jingle','isles','cat','sydney'],frames={},ready={},seen={}; // seen: the balance each game last reported
 // Messages are matched by window, not by address: some viewers give every frame a blank address.
 let wallet=0,run={buy:0,spins:0,ok:true};const busyIn={},pay=()=>{if(!wallet&&!Object.values(busyIn).some(Boolean))run={buy:0,spins:0,ok:true}};
 const share=()=>{if(now)tell(now,{mode:houseMode})};
@@ -31,7 +31,7 @@ async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?SLOTS.includes(k)?'Warming up the machine':'Opening the table':'Welcome back',async()=>{
   now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k]+(houseMode?` (${MODES[houseMode]})`:'');
-  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612250342';$('frames').append(f)}
+  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612251459';$('frames').append(f)}
   frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k);share()});
  frames[k].focus()}
 async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
