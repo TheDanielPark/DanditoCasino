@@ -4,7 +4,7 @@ const JP={GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10};
 const X=6,Y=5,SIZE=X*Y,MIN=5;
 const FOOD=[['shrimp',9,2],['fish',10,1.5],['cheese',11,1],['drumstick',12,.8],['tomato',13,.6],['egg',14,.5]]; // name, weight, worth
 const PAYS=[.2,.3,.45,.7,1,1.5,2.2,3.2]; // cluster of 5, 6, 7 ... 12 or more, times the food's worth
-const TUNE={tin:.0164,swat:.05,scale:2.4,get zoomSpins(){return wild()?10:6},get chonkSpins(){return wild()?12:8},treat:.04,creak:.25,bell:.3,get least(){return wild()?100:5}};
+const TUNE={tin:.01943,swat:.05,scale:2.4,get zoomSpins(){return wild()?10:6},get chonkSpins(){return wild()?12:8},treat:.04,creak:.25,bell:.3,get least(){return wild()?100:5}};
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
 const R=Math.random,int=n=>R()*n|0;
 const pick=a=>{let t=0;for(const x of a)t+=x[1];let r=R()*t;for(const x of a)if((r-=x[1])<0)return x[0];return a[0][0]};
@@ -13,7 +13,9 @@ const FW=FOOD.map((f,i)=>[i,f[1]]),TREATS=[[.5,40],[1,30],[2,16],[3,8],[5,5],[10
 // what can appear: 0-6 food, 'W' milk wild, 'T' tin, {t:value} treat
 const fresh=mode=>{const r=R();if(mode=='base'&&r<TUNE.tin)return'T';if(mode=='chonk'&&r<TUNE.treat)return{t:pick(wild()?RICHTREATS:TREATS)};return pick(mode=='zoom'?ZW:FW)};
 const ZW=[[1,7],[2,11],[4,14],[5,16]]; // Zoomies has only fish, cheese, tomatoes and eggs, so about 7 spins in 10 win
-const board=mode=>Array.from({length:SIZE},()=>fresh(mode));
+// never more than one tin in a column, so each column can only bring the bonus one step closer
+const next=(mode,tin)=>{const s=fresh(mode);return s=='T'&&tin?pick(FW):s};
+const board=mode=>{const tin=[];return Array.from({length:SIZE},(_,i)=>{const s=next(mode,tin[i%X]);if(s=='T')tin[i%X]=1;return s})};
 const NEAR=Array.from({length:SIZE},(_,i)=>{const x=i%X,y=i/X|0,a=[];if(x)a.push(i-1);if(x<X-1)a.push(i+1);if(y)a.push(i-X);if(y<Y-1)a.push(i+X);return a});
 const catCells=c=>{const s=new Set();if(c)for(let y=0;y<c.n;y++)for(let x=0;x<c.n;x++)s.add((c.y+y)*X+c.x+x);return s};
 function clusters(G,cat){
@@ -29,7 +31,7 @@ function clusters(G,cat){
 function tumble(G,gone,cat,mode){
  const N=G.slice();
  for(let x=0;x<X;x++){const slot=[],keep=[];for(let y=0;y<Y;y++){const i=y*X+x;if(!cat.has(i)){slot.push(i);if(!gone.has(i))keep.push(G[i])}}
-  while(keep.length<slot.length)keep.unshift(fresh(mode));slot.forEach((i,k)=>N[i]=keep[k])}
+  while(keep.length<slot.length)keep.unshift(next(mode,keep.includes('T')));slot.forEach((i,k)=>N[i]=keep[k])}
  return N;
 }
 // o: {mode, times, cat, marks}. Returns every tumble so the page can replay it.
@@ -52,7 +54,7 @@ function swat(G,kind){
 }
 function deal(force={}){
  let start=board('base');
- if(force.tins){start=start.map(s=>s=='T'?0:s);shuffle([...start.keys()]).slice(0,force.tins).forEach(i=>start[i]='T')}
+ if(force.tins){start=start.map(s=>s=='T'?0:s);shuffle([0,1,2,3,4,5]).slice(0,force.tins).forEach(x=>start[int(Y)*X+x]='T')}
  let G=start,sw=null;if(force.swat||(!force.tins&&R()<TUNE.swat)){sw=swat(G,force.swat||SWATS[int(4)]);G=sw.G}
  const r=resolve(G,{mode:'base',times:sw&&sw.kind=='pan'?5:1});
  return{start,sw,...r,tins:r.G.filter(s=>s==='T').length};

@@ -164,8 +164,9 @@ async function bonus(g,six,pops){
  while(f.left>0){hud(f);const before=f.boards.map(b=>[...b]),t=turn(f);skip=false;skippable=true;ui();await tumble(f,before,t);lock();
   const n=t.land.flat().length+t.copies.length;if(n){await wait(420);
    for(const[k,i]of t.copies){const p=one(i),q=boardEl(k).getBoundingClientRect(),src=[...pieces[1-k].values()].find(q=>q.p.ids.includes(i));say('It jumps to the other steamer!');await toss(mandu('R'),src?mid(src.e):mid(boardEl(1-k)),[q.x+q.width*(p.r+.5)/5,q.y+q.height*(p.y+.5)/3],520);touchdown(k,i,'R');await wait(260)}
-   hud(f);await settle(f);await payGreen(f,sum);hud(f);await wait(200)}
-  else await(wait(200))}
+   hud(f);await settle(f);await payGreen(f,sum);hud(f)}
+  // a beat to look at the board. Skip moves it along
+  unlock();await pause(850)}
  // everything opens, small ones first
  say(f.boards.every(b=>b.every(Boolean))?'A full steamer! Time to open them':'Time to open them all');music('roll');snd.fan();await wait(900);
  const all=ending(f),flat=all.filter(o=>!rolls(o.p)),big=all.filter(o=>rolls(o.p));

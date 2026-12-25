@@ -161,7 +161,7 @@ async function feature(kind,big,where,sum){
   if(won.length){const a=sum.v;sum.v+=round(waysPay(won));light(won);snd.win(won.length);count($('info'),a,sum.v,300,'Bonus ');await(skippable?pause(700):wait(600));$('info').textContent='Bonus '+money(sum.v);$('reels').classList.remove('dim')}
   for(const[r,y]of Hs){const e=cell(r,y);e.classList.add('live');calmAnim(e.firstElementChild,[{transform:'none'},{transform:'translateY(-14%) scale(1.25)'},{transform:'none'}],{duration:240});await showSteps(build(f,at(f,r,y),g[r][y].n),sum,Hs.length>4?110:170);e.classList.remove('live');hud(f)}
   if(Hs.length>=MORE){f.left++;hud(f);const[x,y]=mid($('reels'));floatText('+1 free game',x,y,1);snd.fan();croak();await wait(900)}
-  if(skippable)await pause(won.length?120:260);else await wait(150)}
+  if(!skippable)unlock();await pause(won.length?500:850)}
  await blow(f,sum)}
 function hud(f){$('bar').className='hud';$('bar').innerHTML=`<span>Game <b>${f.played}</b>, <b>${f.left}</b> left</span><span class="tally">${tally(f)}</span>`}
 // bottles slide off the right edge, the furthest right first, and every spot they cross grows

@@ -5,7 +5,8 @@ const JP={SUPER:7500,GRAND:5000,MAJOR:1000,MINOR:100,MINI:20};
 // weight on the reels, then what 3, 4 and 5 in a row pay for each way
 const PAY={M:[7,.5,1.5,5],G:[8,.4,1,3],P:[9,.3,.7,2],T:[10,.2,.5,1.4],C:[11,.15,.35,1],A:[12,.1,.22,.6],K:[12,.1,.22,.6],Q:[12,.1,.2,.5],J:[12,.1,.2,.5]};
 const WILDW=4,CHOSEN=['M','G','P','T','C']; // each spin one of these is chosen and shows up more often
-const ODDS={hat:.123,pique:.0253,gold:.1,chosen:.17};
+// pique: chance of a bottle on each reel, never more than one
+const ODDS={hat:.123,pique:.0885,gold:.086,chosen:.17};
 // chance of a pava in any cell of a feature, by kind; the second number is for the 6-row version
 const HATS={free:[.108],salsa:[.085,.05],mega:[.1,.05],haci:[.035,.024],pal:[0,.014]},DOUBLE=.18;
 const GAMES=6,MORE=3,MAXGAMES=30,FULL=10,RTP=.96;
@@ -28,11 +29,12 @@ const STRIP=[0,1,2,3,4].map(r=>[...Object.entries(PAY).map(([k,v])=>[k,v[0]]),..
 const plain=r=>({s:pickW(STRIP[r])[0]});
 /* a spin. feat is the feature being played, or nothing for a paid spin */
 function deal(feat,force={}){
- const rows=feat?feat.rows:3,ch=any(CHOSEN),big=rows>3;let ph=feat?HATS[feat.kind][big?1:0]:ODDS.hat,ps=feat?0:ODDS.pique;if(feat&&wild())ph*=1.3;
- const g=[0,1,2,3,4].map(r=>Array.from({length:rows},()=>{let x=R();if((x-=ph)<0)return{s:'H',n:big&&feat.kind!='pal'&&R()<DOUBLE?2:1};if((x-=ps)<0)return{s:'S'};if((x-=ODDS.chosen)<0)return{s:ch};return plain(r)}));
+ const rows=feat?feat.rows:3,ch=any(CHOSEN),big=rows>3;let ph=feat?HATS[feat.kind][big?1:0]:ODDS.hat;if(feat&&wild())ph*=1.3;
+ const g=[0,1,2,3,4].map(r=>Array.from({length:rows},()=>{let x=R();if((x-=ph)<0)return{s:'H',n:big&&feat.kind!='pal'&&R()<DOUBLE?2:1};if((x-=ODDS.chosen)<0)return{s:ch};return plain(r)}));
+ if(!feat)for(const c of g)if(R()<ODDS.pique){const o=[0,1,2].filter(y=>c[y].s!='H');if(o.length)c[any(o)]={s:'S'}}
  if(force.hats||force.pique){g.forEach((c,r)=>c.forEach((x,y)=>{if('HS'.includes(x.s))c[y]=plain(r)}));const at=shuffle([...Array(5*rows).keys()]);
   for(let i=force.hats||0;i--;){const p=at.pop();g[p/rows|0][p%rows]={s:'H',n:1}}
-  if(force.pique){const free=at.filter(p=>p<4*rows);for(let i=force.pique-(force.gold?1:0);i--;){const p=free.pop();g[p/rows|0][p%rows]={s:'S'}}if(force.gold)g[4][int(rows)]={s:'S',gold:1}}}
+  if(force.pique){for(const r of shuffle([0,1,2,3]).slice(0,force.pique-(force.gold?1:0))){const free=[...Array(rows).keys()].filter(y=>g[r][y].s!='H');g[r][any(free.length?free:[0])]={s:'S'}}if(force.gold)g[4][int(rows)]={s:'S',gold:1}}}
  else if(!feat){const last=g[4].filter(c=>c.s=='S');if(last.length&&R()<ODDS.gold*2)any(last).gold=1}
  return g}
 // ways: every symbol on reel 1, counted along the reels from the left
@@ -61,5 +63,5 @@ function setup(f,s){
 function open1(f,t,wheels){let p=PRIZE[t];if(f.kind!='free'||wheels)p=p.filter(x=>x[0]!='WHEEL');const x=pickW(p)[0];return typeof x=='number'?{x:x*(wild()?RICH:1)}:x=='WHEEL'?{wheel:1,x:0}:{jp:x,x:JP[x]}}
 function openAll(f){const o=[];let w=0;for(let t=1;t<5;t++)f.F.forEach((x,i)=>{if(x==t){const p=open1(f,t,w);w+=p.wheel||0;o.push({i,t,...p})}});return o}
 const spinWheel=(w,force)=>{const i=force!=null?force:WHEELS[w].indexOf(pickW(WHEELS[w]));return{at:i,k:WHEELS[w][i][0]}};
-const K=0.4735; // size of the reel wins, set by the simulator so that everything together returns RTP
+const K=0.4924; // size of the reel wins, set by the simulator so that everything together returns RTP
 if(typeof module!='undefined')module.exports={JP,PAY,ODDS,HATS,PRIZE,WHEELS,K,RTP,MORE,MAXGAMES,least,deal,waysWin,cells,newFeat,at,build,setup,spots,openAll,spinWheel,pickW};

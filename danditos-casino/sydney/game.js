@@ -205,7 +205,7 @@ async function wheelBonus(fw){
    if(L.won.length){const a=sum;sum+=L.sum;drawLines(L.won);snd.line(L.won.length);count($('info'),a,sum,300,'Bonus ');await(skippable?pause(750):wait(650))}
    const plan=fetchPlan(g,mults());if(plan)sum+=round(await fetchShow(plan,sum,'Bonus '));
    if(again){lock();music();say('Two wheels! Spin again');snd.fan();await wait(900);const w=await wheelVisit('The wheel is back');if(w.grand){extra+=w.grand;const a=sum;sum+=round(w.grand*bet);await count($('info'),a,sum,900,'Bonus ')}left+=Math.min(w.games,MAXFREE-played-left);music('free')}
-   if(skippable)await pause(L.won.length?150:330);else await wait(200)}
+   if(!skippable)unlock();await pause(L.won.length?500:850)}
   mode='base';music();lock();const low=sum<least()*bet;win=await boost2(Math.max(sum,least()*bet),{money,tone,coins});bal+=win;ui();$('info').textContent='Bonus '+money(win);if(win>=bet*10)await bigWin(win);
   await popup(`<h2>Game, set, treat</h2><p>${played} free games brought back</p><div class="huge">${money(win)}</div>${boostNote()}${low?`<p>Topped up from ${money(sum)} to the bonus minimum.</p>`:''}`,'Collect')}
  $('info').textContent='Won '+money(win);await newBoard();return win}

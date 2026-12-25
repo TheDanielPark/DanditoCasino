@@ -174,7 +174,7 @@ async function zoom(x){
    const a=anim(rn,[{transform:`translate(${f>0?-rw:w}px,${y}px) scaleX(${f})`},{transform:`translate(${f>0?w:-rw}px,${y}px) scaleX(${f})`}],{duration:520});
    setTimeout(()=>drawMarks(seen,[row]),skip?0:240);for(let j=0;j<4&&!skip;j++)setTimeout(()=>{const g=grid.getBoundingClientRect();burst(g.x+(f>0?j+1:5-j)*ch,g.y+(row+.9)*ch,5,['#fff','#e9dcc0'],3,{k:2,s:7,g:0})},90*j);
    await a;if(!k)snd.whoosh()}
-  rn.style.display='none';drawMarks(seen);canSkip(true);await dropBoard(s.start);await replay(s.steps,{pre:'Bonus ',marks:true});await pause(s.steps.length?250:450)}
+  rn.style.display='none';drawMarks(seen);canSkip(true);await dropBoard(s.start);await replay(s.steps,{pre:'Bonus ',marks:true});await pause(850)}
  await wait(500);return h}
 async function chonk(x){
  const h=chonkStart(x);wipe();music('chonk');cat.style.visibility='hidden';const b=document.createElement('div');b.className='big';b.style.cssText='--n:1;--x:2;--y:-2';b.innerHTML=catChonk();grid.append(b);
@@ -185,7 +185,7 @@ async function chonk(x){
   const nom=()=>{b.classList.add('nom');setTimeout(()=>b.classList.remove('nom'),700)};await replay(s.steps,{pre:'Bonus ',block:blk,nom});
   for(const[i,v]of s.eat){const e=T[i],[ax,ay]=at(i),[bx,by]=mid(b),f=shown;put(e,0);e.style.setProperty('--x',s.cat.x+(s.cat.n-1)/2);e.style.setProperty('--y',s.cat.y+(s.cat.n-1)/2);await pause(300);e.remove();T[i]=null;nom();snd.munch(3);burst(bx,by,12,['#f0b858','#ffe2a0'],6);shown+=v*bet;count($('info'),f,shown,250,'Bonus ');await pause(170)}
   if(s.grew){lock();await pause(150);snd.grow();b.style.setProperty('--n',h.n);b.style.setProperty('--x',Math.min(s.cat.x,X-h.n));b.style.setProperty('--y',Math.min(s.cat.y,Y-h.n));shake(10,450);hud(`<b>${h.n==4?'Absolute unit!':'Chonk grows!'}</b>`,`+${s.grew} spin${s.grew>1?'s':''}`);meow(.7,.7);const[bx,by]=mid(b);burst(bx,by,50,['#ffd257','#fff','#ff9fae'],10);await pause(900)}
-  bar();await pause(s.steps.length?200:420)}
+  bar();canSkip(true);await pause(850)}
  await wait(500);return h}
 async function heist(x){
  const h=heistStart(x),box=$('heist'),hc=$('hcat'),max=h.creaks,TN=['MINI','MINOR','MAJOR','MAXI','GRAND'];music('heist');box.style.display='block';hc.innerHTML=catSit();

@@ -242,7 +242,7 @@ async function bonus(d){
   }
   open.forEach(i=>cell(i).classList.remove('whirl','need'));left(h.left);
  }
- music(false);skippable=true;skip=false;ui();
+ music(false);skippable=true;skip=false;ui();await pause(700);
  let n=0;for(let i=0;i<15;i++)if(view[i]){spark(i,view[i].k,20);pop(i,1.3);snd.gem(n++);await total(view[i].v,170);cell(i).style.filter='brightness(.45)';await pause(70)}
  lock();const win=await boost2(round((h.paid+rest(h))*bet),{money,tone,coins});bal+=win;$('info').textContent='Bonus '+money(win);
  if(win>=bet*10)await bigWin(win);skippable=false;ui();
