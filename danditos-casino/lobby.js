@@ -31,7 +31,7 @@ async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?SLOTS.includes(k)?'Warming up the machine':'Opening the table':'Welcome back',async()=>{
   now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k]+(houseMode?` (${MODES[houseMode]})`:'');
-  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612242152';$('frames').append(f)}
+  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612242211';$('frames').append(f)}
   frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k);share()});
  frames[k].focus()}
 async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
@@ -47,7 +47,7 @@ $('play').addEventListener('pointerup',()=>now&&!moving&&setTimeout(()=>now&&!mo
 const MODES=['Normal','Crazy'],taps={};let open=0;
 function modeBar(){let b=$('modes');if(!b){b=document.createElement('div');b.id='modes';b.setAttribute('role','group');b.setAttribute('aria-label','Mode');$('sign').append(b)}
  b.innerHTML=MODES.slice(0,open+1).map((n,i)=>`<button data-m="${i}" aria-pressed="${i==houseMode}">${n}</button>`).join('');document.body.dataset.mode=houseMode}
-function pickMode(m){if(m==houseMode)return;if(Object.values(busyIn).some(Boolean)){$('paid').textContent='Finish your round first';return}houseMode=m;share();modeBar();$('paid').textContent=['Pick a game','Huge bonuses. No leaderboard.'][m]}
+function pickMode(m){if(m==houseMode)return;if(Object.values(busyIn).some(Boolean)){$('paid').textContent='Finish your round first';return}houseMode=m;share();modeBar();$('paid').textContent=['Pick a game','Huge bonuses. Separate leaderboard.'][m]}
 function tapped(k,need){const t=performance.now(),c=taps[k]||={n:0,t:0};c.n=t-c.t<1500?c.n+1:1;c.t=t;return c.n>=need&&!(c.n=0)}
 $('sign').addEventListener('click',e=>{const m=e.target.dataset.m;if(m)return pickMode(+m);const l=e.target.dataset.l;if(l=='d'&&!open&&tapped('d',15)){open++;modeBar();$('paid').textContent=MODES[open]+' mode unlocked';$('sign').animate([{transform:'scale(1)'},{transform:'scale(1.06) rotate(-1deg)'},{transform:'scale(1)'}],{duration:450})}});
 // The cashier: one wallet for every game

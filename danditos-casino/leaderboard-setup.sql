@@ -11,11 +11,11 @@ create table if not exists public.scores (
   spins      integer     not null check (spins between 25 and 10000000),
   gain       numeric     generated always as (round((cash_out - buy_in) * 100.0 / buy_in, 1)) stored, -- percent
   created_at timestamptz not null default now(),
-  kind       text        not null default 'mixed' -- which board: slots, tables or mixed
+  kind       text        not null default 'mixed' -- which board
 );
 alter table public.scores add column if not exists kind text not null default 'mixed';
 alter table public.scores drop constraint if exists scores_kind_check;
-alter table public.scores add constraint scores_kind_check check (kind in ('slots','tables','mixed'));
+alter table public.scores add constraint scores_kind_check check (kind in ('slots','tables','mixed','extra'));
 create index if not exists scores_kind_gain on public.scores (kind, gain desc, created_at);
 create index if not exists scores_gain on public.scores (gain desc, created_at);
 
