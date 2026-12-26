@@ -55,3 +55,48 @@ end $$;
 revoke all on function public.limit_scores() from public, anon, authenticated;
 drop trigger if exists limit_scores on public.scores;
 create trigger limit_scores before insert on public.scores for each row execute function public.limit_scores();
+
+
+-- High scores: the biggest single payout on each slot, for each coin size and bet. This is what the trophy button shows.
+-- What is stored: the game, coin, bet, amount, an optional nickname and the date.
+create table if not exists public.highs (
+  id         bigint generated always as identity primary key,
+  game       text        not null constraint highs_game check (game ~ '^[a-z]{2,12}$'),
+  coin       integer     not null constraint highs_coin check (coin in (1,2,5,25,100,1000,10000,100000)), -- cents
+  bet        smallint    not null constraint highs_bet check (bet in (10,25,50,75,100)), -- coins
+  kind       smallint    not null default 0 constraint highs_kind check (kind in (0,1)),
+  amount     bigint      not null, -- cents
+  name       text        constraint highs_name check (name is null or (char_length(btrim(name)) between 1 and 16 and name !~ U&'[\0001-\001F\007F-\009F\200B\200E\200F\202A-\202E\2060-\2069\FEFF<>]')),
+  created_at timestamptz not null default now(),
+  constraint highs_big_coins check (coin <= 100 or kind = 1),
+  constraint highs_amount check (amount > coin::bigint * bet and amount <= coin::bigint * bet * 1000000)
+);
+create index if not exists highs_best on public.highs (game, kind, coin, bet, amount desc);
+create index if not exists highs_created on public.highs (created_at);
+
+-- Visitors may read high scores and add one. They can never change or delete one.
+alter table public.highs enable row level security;
+revoke all on public.highs from anon, authenticated;
+grant select on public.highs to anon, authenticated;
+grant insert (game, coin, bet, kind, amount, name) on public.highs to anon, authenticated;
+drop policy if exists "anyone can read highs" on public.highs;
+create policy "anyone can read highs" on public.highs for select to anon, authenticated using (true);
+drop policy if exists "anyone can add a high" on public.highs;
+create policy "anyone can add a high" on public.highs for insert to anon, authenticated with check (true);
+
+-- Only a payout that beats the current high score is kept. Spam limit: 40 a minute and 3,000 a day across everyone.
+create or replace function public.keep_highs() returns trigger
+language plpgsql security invoker set search_path = '' as $$
+begin
+  if exists (select 1 from public.highs h where h.game = new.game and h.kind = new.kind and h.coin = new.coin and h.bet = new.bet and h.amount >= new.amount) then
+    return null;
+  end if;
+  if (select count(*) from public.highs where created_at > now() - interval '1 minute') >= 40
+  or (select count(*) from public.highs where created_at > now() - interval '1 day') >= 3000 then
+    raise exception 'too many scores right now';
+  end if;
+  return new;
+end $$;
+revoke all on function public.keep_highs() from public, anon, authenticated;
+drop trigger if exists keep_highs on public.highs;
+create trigger keep_highs before insert on public.highs for each row execute function public.keep_highs();

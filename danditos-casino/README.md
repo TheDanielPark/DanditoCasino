@@ -54,7 +54,9 @@ The shared leaderboard ranks runs by percent gained, from first deposit to Colle
 2. Open **SQL Editor**, paste in all of `leaderboard-setup.sql`, and press **Run**.
 3. Put the project URL and the **publishable** key in `leaderboard.js`. That key is meant to be public. Never use a secret key here.
 
-To remove a score, delete its row in Supabase under **Table Editor > scores**. Without these settings the leaderboard stays hidden. Scores come from each player's browser, so treat it as a friendly board, not a secure one.
+The trophy above each slot shows the biggest single payout on that game for the coin size and bet you are on, with a nickname if the player added one.
+
+To remove a score, delete its row in Supabase under **Table Editor > scores**, or **highs** for a trophy. Without these settings the leaderboard stays hidden. Scores come from each player's browser, so treat it as a friendly board, not a secure one.
 
 ## Security
 
@@ -65,7 +67,7 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**. W
 
 ## Files
 
-- `leaderboard.js`, `board.js`, `leaderboard-setup.sql`: the leaderboard's settings, code and database setup
+- `leaderboard.js`, `board.js`, `high.js`, `leaderboard-setup.sql`: the settings, leaderboard, trophies and database setup
 
 - `index.html`: the lobby and the shared balance
 - `claw/`, `capy/`, `train/`, `brawl/`, `yoho/`, `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
