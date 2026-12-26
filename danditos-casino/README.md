@@ -1,9 +1,10 @@
 # Dandito's Casino
 
-Thirteen play-money slot games and seventeen table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+Fourteen play-money slot games and seventeen table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
 
 | Game | What it's about |
 | --- | --- |
+| **Beanstalk** | 243 ways to win; a goose gathers golden eggs, and three beans start a climb up taller and taller boards where you choose to go on or cash out, with a sleeping giant at the top |
 | **The Claw** | 6 by 6 board where groups of plushies win and charge up a claw that grabs, swaps and drops wilds; tokens open a prize machine where you aim the claw yourself |
 | **Capybara Hot Springs** | giant wild capybaras soak whole reels, a wheel sends you into a round of free games at the springs, and six baby capybaras start a stampede that leaves wilds behind |
 | **Last Train Home** | 40 lines; tickets board a late train where every passenger has a trick, a thief robs anyone asleep, and a high roller carries a large sum of cash you might collect |
@@ -79,10 +80,10 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**, o
 - `leaderboard.js`, `board.js`, `high.js`, `leaderboard-setup.sql`: the settings, leaderboard, trophies and database setup
 
 - `index.html`: the lobby and the shared balance
-- `claw/`, `capy/`, `train/`, `brawl/`, `yoho/`, `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
+- `stalk/`, `claw/`, `capy/`, `train/`, `brawl/`, `yoho/`, `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
 - `craps/`, `keno/`, `vpoker/`, `chicken/`, `holdem/`, `scratch/`, `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`, `mines/`, `dragon/`, `hilo/`, `flip/`, `wheel/`: one folder per table game
 - `tables/`: what the table games share, with rules and payouts in `tables/rules.js`; newer games keep theirs in their own `rules.js`
-- `claw/engine.js`, `capy/engine.js`, `train/engine.js`, `brawl/engine.js`, `yoho/engine.js`, `hoian/engine.js`, `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
+- `stalk/engine.js`, `claw/engine.js`, `capy/engine.js`, `train/engine.js`, `brawl/engine.js`, `yoho/engine.js`, `hoian/engine.js`, `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
 
 Each slot is tuned in simulation to pay back about 95% over time.
 
