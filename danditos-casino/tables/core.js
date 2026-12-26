@@ -34,8 +34,8 @@ const fxSize=()=>fit(cv,cx,innerWidth,innerHeight);addEventListener('resize',fxS
 const GOLD=['#ffd76a','#ff6f9f','#fff1d6'];
 function burst(x,y,n,cols=GOLD,v=7){if(calm||gone())return;for(let i=0;i<n;i++){const a=Math.random()*6.3,s=v*(.3+Math.random());P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,l:1,d:.018+Math.random()*.02,s:2+Math.random()*4,c:cols[i%cols.length]})}play()}
 function coins(n){if(calm||gone())return;for(let i=0;i<n;i++)P.push({x:Math.random()*innerWidth,y:-20-Math.random()*260,vx:Math.random()*2-1,vy:2+Math.random()*3,l:1,d:.007,s:7+Math.random()*5,c:'#ffd76a',k:1,a:Math.random()*6});play()}
-function play(){if(!running){running=true;requestAnimationFrame(loop)}}
-function loop(){cx.clearRect(0,0,innerWidth,innerHeight);P=P.filter(p=>(p.l-=p.d)>0&&p.y<innerHeight+30);for(const p of P){p.vy+=p.k?.12:.25;p.x+=p.vx;p.y+=p.vy;cx.globalAlpha=Math.min(1,p.l*2);cx.fillStyle=p.c;cx.beginPath();if(p.k){p.a+=.15;cx.ellipse(p.x,p.y,Math.abs(Math.cos(p.a))*p.s+1,p.s,0,0,7);cx.fill();cx.strokeStyle='#a86a00';cx.lineWidth=2;cx.stroke()}else{cx.arc(p.x,p.y,p.s*p.l+.5,0,7);cx.fill()}}cx.globalAlpha=1;if(P.length)requestAnimationFrame(loop);else{running=false;cx.clearRect(0,0,innerWidth,innerHeight)}}
+function play(){if(!running){running=true;cv.style.display='block';requestAnimationFrame(loop)}}
+function loop(){cx.clearRect(0,0,innerWidth,innerHeight);P=P.filter(p=>(p.l-=p.d)>0&&p.y<innerHeight+30);for(const p of P){p.vy+=p.k?.12:.25;p.x+=p.vx;p.y+=p.vy;cx.globalAlpha=Math.min(1,p.l*2);cx.fillStyle=p.c;cx.beginPath();if(p.k){p.a+=.15;cx.ellipse(p.x,p.y,Math.abs(Math.cos(p.a))*p.s+1,p.s,0,0,7);cx.fill();cx.strokeStyle='#a86a00';cx.lineWidth=2;cx.stroke()}else{cx.arc(p.x,p.y,p.s*p.l+.5,0,7);cx.fill()}}cx.globalAlpha=1;if(P.length)requestAnimationFrame(loop);else{running=false;cx.clearRect(0,0,innerWidth,innerHeight);cv.style.display='none'}}
 const mid=el=>{const b=el.getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2,b.width,b.height]};
 let popT;
 // the big result: what came back in all, and what that means next to the stake

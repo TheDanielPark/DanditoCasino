@@ -55,7 +55,8 @@ function music(on,rung=0){clearInterval(seq);seq=0;if(!on)return;let i=0;const s
 
 /* ---------- canvas effects ---------- */
 const cv=$('fx'),cx=cv.getContext('2d');let P=[],bolts=[],W,H,shakeT=0;
-const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};addEventListener('resize',size);size();
+const sv=document.createElement('canvas'),sx=sv.getContext('2d');sv.setAttribute('aria-hidden','true');cv.before(sv);let SH=0;
+const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);SH=Math.min(H,Math.ceil($('scene').getBoundingClientRect().bottom)+4);sv.style.cssText=`position:fixed;left:0;top:0;width:100%;height:${SH}px;pointer-events:none;z-index:8;display:none`;sv.width=W*d;sv.height=SH*d;sx.setTransform(d,0,0,d,0,0)};addEventListener('resize',size);size();
 const mid=el=>{const b=el.getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2,b.width,b.height]};
 function fount(x,y,n,cols,pow=8,o={}){if(calm)return;for(let i=0;i<n&&P.length<700;i++){const a=-Math.PI/2+(Math.random()-.5)*(o.arc??1.3),v=pow*(.4+Math.random()*.8);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:o.g??.28,l:1,d:(o.d??.014)*(.7+Math.random()*.7),s:(o.s??4)*(.5+Math.random()),c:cols[rnd(cols.length)],k:o.k||0,a:Math.random()*6})}}
 const coins=n=>{if(!calm)for(let i=0;i<n;i++)P.push({x:Math.random()*W,y:-20-Math.random()*200,vx:Math.random()*2-1,vy:2+Math.random()*3,g:.12,l:1,d:.006,s:9+rnd(6),c:'#ffd23d',k:1,a:Math.random()*6})};
@@ -64,14 +65,14 @@ function bolt(a,b){const p=[a];for(let i=1;i<9;i++)p.push([a[0]+(b[0]-a[0])*i/9+
 let amb=0,vols=[];
 // at most 60 pictures a second, 30 while only the volcanoes are smoking, and none while the page rests
 let drawing=true,drawn=0;addEventListener('wakeup',()=>{if(!drawing){drawing=true;requestAnimationFrame(loop)}});
-function loop(now=0){if((resting||away)&&!P.some(p=>p.k!=2)&&!bolts.length){drawing=false;return}requestAnimationFrame(loop);const slow=!bolts.length&&!P.some(p=>p.k!=2);if(now-drawn<(slow?30:14))return;drawn=now;
+function loop(now=0){if((resting||away)&&!P.some(p=>p.k!=2)&&!bolts.length){drawing=false;return}const slow=!bolts.length&&!P.some(p=>p.k!=2);slow?setTimeout(()=>requestAnimationFrame(loop),now-drawn<30?0:26):requestAnimationFrame(loop);if(now-drawn<(slow?30:14))return;drawn=now;
  if(!calm&&!away&&now-amb>420){amb=now;const v=vols[rnd(3)];if(v){const[x,y]=mid(v.querySelector('.crater')),aw=v.classList.contains('awake');fount(x,y,aw?12:1,aw?[COL[vols.indexOf(v)],'#fff']:['#fff7ea'],aw?6:1,aw?{s:3}:{g:-.012,d:.009,s:11,k:2,arc:.6})}}
- if(!P.length&&!bolts.length&&!loop.dirty)return;cx.clearRect(0,0,W,H);loop.dirty=P.length+bolts.length;
+ if(!P.length&&!bolts.length&&!loop.dirty)return;const some=P.length+bolts.length,x=slow?sx:cx;if(loop.dirty||some){x.clearRect(0,0,W,H);const s=slow&&some?'block':'none',f=!slow&&some?'block':'none';if(sv.style.display!=s){sv.style.display=s;sx.clearRect(0,0,W,H)}if(cv.style.display!=f){cv.style.display=f;cx.clearRect(0,0,W,H)}}loop.dirty=some;
  const n=slow?2:1;P=P.filter(p=>(p.l-=p.d*n)>0&&p.y<H+40);
- for(const p of P){for(let i=0;i<n;i++){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.a+=.16}cx.globalAlpha=p.k==2?p.l*.4:Math.min(1,p.l*2);cx.fillStyle=p.c;cx.beginPath();
-  if(p.k==1){cx.ellipse(p.x,p.y,Math.abs(Math.cos(p.a))*p.s+1,p.s,0,0,7);cx.fill();cx.strokeStyle='#a86a00';cx.lineWidth=2;cx.stroke()}else{cx.arc(p.x,p.y,p.k==2?p.s*(1.7-p.l):p.s*p.l+.5,0,7);cx.fill()}}
- for(const b of bolts){b.l-=.05;cx.globalAlpha=Math.max(0,b.l);for(const[w,c]of[[12,'#ffe23d88'],[4,'#fff']]){cx.lineWidth=w;cx.strokeStyle=c;cx.beginPath();b.p.forEach((q,i)=>i?cx.lineTo(...q):cx.moveTo(...q));cx.stroke()}}
- bolts=bolts.filter(b=>b.l>0);cx.globalAlpha=1;
+ for(const p of P){for(let i=0;i<n;i++){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.a+=.16}x.globalAlpha=p.k==2?p.l*.4:Math.min(1,p.l*2);x.fillStyle=p.c;x.beginPath();
+  if(p.k==1){x.ellipse(p.x,p.y,Math.abs(Math.cos(p.a))*p.s+1,p.s,0,0,7);x.fill();x.strokeStyle='#a86a00';x.lineWidth=2;x.stroke()}else{x.arc(p.x,p.y,p.k==2?p.s*(1.7-p.l):p.s*p.l+.5,0,7);x.fill()}}
+ for(const b of bolts){b.l-=.05;x.globalAlpha=Math.max(0,b.l);for(const[w,c]of[[12,'#ffe23d88'],[4,'#fff']]){x.lineWidth=w;x.strokeStyle=c;x.beginPath();b.p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke()}}
+ bolts=bolts.filter(b=>b.l>0);x.globalAlpha=1;
 }
 
 /* ---------- volcanoes ---------- */
@@ -103,7 +104,7 @@ function ui(){
  tellLobby();
  for(const k in JP)$('j-'+k).textContent=short(JP[k]*bet);
  {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=coinText(den);$('den').setAttribute('aria-label',`Coin size ${coinText(den)}. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready||document.body.classList.contains('bonus')?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
- $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');
+ {const h=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');if(h!=ui.bets)$('bets').innerHTML=ui.bets=h}
  $('cash').disabled=busy||!bal;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!skippable&&!ready&&(busy||bal<bet);
 }
 const say=t=>$('msg').textContent=t;

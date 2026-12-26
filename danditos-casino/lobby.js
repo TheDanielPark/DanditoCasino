@@ -7,8 +7,8 @@ const share=()=>{if(now)tell(now,{mode:houseMode})};
 const cash=c=>c>=1e11?tiny(c):c>=1e8?'$'+Math.floor(c/100).toLocaleString('en-US'):'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 let now=null,moving=false;
 // Marquee bulbs sit evenly around the sign's edge
-function bulbs(){const w=$('sign').offsetWidth,h=$('sign').offsetHeight,q=11,nx=Math.round((w-22)/26),ny=Math.round((h-22)/26);let s='',n=0;const p=(x,y)=>s+=`<i style="left:${x}px;top:${y}px;--n:${n++%3}"></i>`;
- for(let i=0;i<nx;i++)p(q+i*(w-22)/nx,q);for(let i=0;i<ny;i++)p(w-q,q+i*(h-22)/ny);for(let i=0;i<nx;i++)p(w-q-i*(w-22)/nx,h-q);for(let i=0;i<ny;i++)p(q,h-q-i*(h-22)/ny);$('bulbs').innerHTML=s}
+function bulbs(){const w=$('sign').offsetWidth,h=$('sign').offsetHeight,q=11,nx=Math.round((w-22)/26),ny=Math.round((h-22)/26);if(!w)return;const s=['','',''];let n=0;const p=(x,y)=>s[n++%3]+=`<i style="left:${x}px;top:${y}px"></i>`; // three groups take turns, each drawn once
+ for(let i=0;i<nx;i++)p(q+i*(w-22)/nx,q);for(let i=0;i<ny;i++)p(w-q,q+i*(h-22)/ny);for(let i=0;i<nx;i++)p(w-q-i*(w-22)/nx,h-q);for(let i=0;i<ny;i++)p(q,h-q-i*(h-22)/ny);$('bulbs').innerHTML=s.map((t,i)=>`<b style="--n:${i}">${t}</b>`).join('')}
 const signWatch=new ResizeObserver(bulbs);signWatch.observe($('sign'));
 // Eevee wears whatever was picked inside Counter Crimes
 function eevee(){let coat='';PHOTO='';REAL=true;EEVEE='cat/eevee.webp';try{coat=localStorage.getItem('cc-coat');REAL=!COATS[coat]||coat=='The real Eevee';EEVEE='cat/eevee.webp';const p=localStorage.getItem('cc-photo')||'';if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(p))PHOTO=p}catch{}
@@ -29,14 +29,16 @@ function endRun(out,wait){const r=run;run={buy:0,spins:0,ok:true};if(r.off&&Obje
 window.backToGame=()=>{if(now)frames[now].focus()};
 // what the trophy needs to know
 window.casino={gameOf:w=>Object.keys(frames).find(k=>frames[k].contentWindow===w),isSlot:k=>SLOTS.includes(k),now:()=>now,name:k=>GAMES[k]};
-async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b').textContent=title;$('cmsg').textContent=msg;$('curtain').classList.add('shut');await wait(520);await work();$('curtain').classList.remove('shut');moving=false}
+async function curtain(title,msg,work){moving=true;clearTimeout(curtain.t);$('curtain').classList.remove('idle');$('curtain').querySelector('b').textContent=title;$('cmsg').textContent=msg;$('curtain').classList.add('shut');await wait(520);await work();$('curtain').classList.remove('shut');curtain.t=setTimeout(()=>$('curtain').classList.add('idle'),650);moving=false}
+// pictures scrolled out of view hold still
+const inView=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('far',!e.isIntersecting)),{rootMargin:'80px'});document.querySelectorAll('#games li').forEach(e=>inView.observe(e));
 // iPhones without a home button keep a swipe bar at the bottom of the screen. Lift the games a little so Spin stays clear of it
 if(/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=800)document.documentElement.classList.add('lift');
 const tint=k=>{let c='';try{c=getComputedStyle(frames[k].contentDocument.body).backgroundColor}catch{}$('play').style.backgroundColor=c}; // the strip under a game takes the game's color
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?SLOTS.includes(k)?'Warming up the machine':'Opening the table':'Welcome back',async()=>{
   now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k]+(houseMode?` (${MODES[houseMode]})`:'');
-  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612260221';$('frames').append(f)}
+  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612260324';$('frames').append(f)}
   frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tint(k);window.onGame?.(k);tell(k,'lobby-show');sync(k);share()});
  frames[k].focus()}
 async function leave(){if(moving||!now)return;const k=now;window.onGame?.(null);tell(k,'lobby-hide');

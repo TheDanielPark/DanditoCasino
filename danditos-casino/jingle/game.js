@@ -41,7 +41,7 @@ const cv=$('fx'),cx=cv.getContext('2d'),bv=$('bg'),bx=bv.getContext('2d');let P=
 const flakes=Array.from({length:calm?0:95},()=>({x:Math.random(),y:Math.random(),z:Math.random(),p:Math.random()*6}));
 const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const[c,x,q]of[[cv,cx,d],[bv,bx,1]]){c.width=W*q;c.height=H*q;x.setTransform(q,0,0,q,0,0)}};addEventListener('resize',size);size();
 const mid=el=>{const b=el.getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2,b.width,b.height]};
-const add=p=>{if(calm||P.length>700)return;P.push({l:1,a:Math.random()*6,g:.25,k:0,...p});if(!run){run=true;requestAnimationFrame(sparks)}};
+const add=p=>{if(calm||P.length>700)return;P.push({l:1,a:Math.random()*6,g:.25,k:0,...p});if(!run){run=true;cv.style.display='block';requestAnimationFrame(sparks)}};
 const burst=(x,y,n,cols,v=6,o={})=>{for(let i=0;i<n;i++){const a=Math.random()*6.3,s=v*(.25+Math.random());add({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up??1.5),d:(o.d??.026)*(.7+Math.random()*.6),s:(o.s??4)*(.5+Math.random()),c:cols[Math.random()*cols.length|0],k:o.k??0,g:o.g??.22})}};
 const FEST=['#ffc83d','#ff5a6a','#57e08b','#5cc8ff','#fff'],coins=n=>{for(let i=0;i<n;i++)add({x:Math.random()*W,y:-20-Math.random()*260,vx:Math.random()*2-1,vy:2+Math.random()*3,g:.12,d:.006,s:9+Math.random()*6,c:'#ffd23d',k:1})};
 function sparks(){cx.clearRect(0,0,W,H);P=P.filter(p=>(p.l-=p.d)>0&&p.y<H+40);
@@ -50,7 +50,7 @@ function sparks(){cx.clearRect(0,0,W,H);P=P.filter(p=>(p.l-=p.d)>0&&p.y<H+40);
   else if(p.k==2){for(let i=0;i<8;i++){const r=i%2?p.s*.35:p.s*1.6*Math.min(1,p.l*1.6),a=p.a*.3+i*.785;cx.lineTo(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r)}cx.fill()}
   else if(p.k==3){cx.globalAlpha=p.l*.8;cx.arc(p.x,p.y,p.s*(.4+p.l),0,7);cx.fill()}
   else{cx.arc(p.x,p.y,p.s*p.l+.5,0,7);cx.fill()}}
- cx.globalAlpha=1;if(P.length)requestAnimationFrame(sparks);else{run=false;cx.clearRect(0,0,W,H)}}
+ cx.globalAlpha=1;if(P.length)requestAnimationFrame(sparks);else{run=false;cx.clearRect(0,0,W,H);cv.style.display='none'}}
 const shake=(a=6,d=400)=>calm||document.querySelector('main').animate([...Array(9)].map((_,i)=>({transform:`translate(${(i%2?1:-1)*a*(1-i/8)}px,${(i%3-1)*a*.5*(1-i/8)}px)`})),{duration:d});
 async function blizzard(mid){whoosh(.9);gust=14;const w=$('wipe');w.style.display='block';const a=w.animate([{transform:'translateX(-130%)'},{transform:'none',offset:.5},{transform:'translateX(130%)'}],{duration:calm?10:900,easing:'ease-in-out'});await wait(calm?5:450);mid();await a.finished;w.style.display='none'}
 
@@ -71,7 +71,8 @@ let partyTill=0,dt=0,prev=0;const party=(ms=4200)=>partyTill=performance.now()+m
 let blink=0;if(!calm)setInterval(()=>{if(!resting&&!document.hidden)document.body.dataset.blink=blink=(blink+1)%4},340);
 // 30 pictures a second for snow and dancing, and it stops while the page rests
 let dancing=true;addEventListener('wakeup',()=>{if(!dancing){dancing=true;prev=performance.now();requestAnimationFrame(dance)}});
-function dance(now){if(resting||away){dancing=false;return}requestAnimationFrame(dance);if(document.hidden||now-prev<30)return;const el=Math.min(60,now-prev);prev=now;
+const nextDance=()=>setTimeout(()=>requestAnimationFrame(dance),26);
+function dance(now){if(resting||away){dancing=false;return}nextDance();if(document.hidden||now-prev<30)return;const el=Math.min(60,now-prev);prev=now;
  // snowfall shares the frame
  gust*=.985;wind+=((Math.sin(now/5200)*.5+gust)-wind)*.03;if(!calm){bx.clearRect(0,0,W,H);bx.fillStyle='#fff';for(const f of flakes){f.y+=(.0007+f.z*.0016)*(1+gust*.12)*el/16;f.x+=(wind*(.0006+f.z*.0012)+Math.sin(now/900+f.p)*.0002)*el/16;if(f.y>1.02){f.y=-.02;f.x=Math.random()}if(f.x>1.02)f.x=-.02;if(f.x<-.02)f.x=1.02;bx.globalAlpha=.35+f.z*.6;bx.beginPath();bx.arc(f.x*W,f.y*H,1+f.z*2.6,0,7);bx.fill()}}
  if(calm||document.body.classList.contains('dual'))return;
@@ -99,7 +100,7 @@ let oldM={};
 function ui(){tellLobby();
  for(const k of ORDER)$('j'+k).innerHTML=`<b>${cap(k)}</b><span>${short(JP[k]*bet)}</span>${meters?`<div class="meter">${Array.from({length:NEED[k]},(_,i)=>`<i class="${i<meters[k]?'on':''} ${i<meters[k]&&i>=(oldM[k]||0)?'new':''}"></i>`).join('')}</div>`:''}`;oldM=meters?{...meters}:{};
  {const t=money(bal);$('bal').textContent=t;$('bal').style.setProperty('--fit',Math.min(1,(den>2?8:9)/t.length))}$('den').textContent=coinText(den);$('den').setAttribute('aria-label',`Coin size ${coinText(den)}. Change it`);$('den').disabled=busy;if(bal>=bet&&$('msg').textContent=='Deposit or pick a smaller bet')$('msg').textContent='Good luck!';$('bets').classList.toggle('tight',den>1);$('spin').textContent=skippable?'Stop':ready||document.body.classList.contains('night')?'Respin':'Spin';$('spin').classList.toggle('go',!!ready);
- $('bets').innerHTML=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');
+ {const h=BETS.map(b=>`<button data-b="${b}" class="${b==cred?'on':''}" ${busy?'disabled':''} aria-label="Bet ${money(b*den)}">${coinText(b*den)}</button>`).join('');if(h!=ui.bets)$('bets').innerHTML=ui.bets=h}
  $('cash').disabled=busy||bal<=0;$('dep').disabled=busy;if(document.activeElement==$('spin'))$('spin').blur();$('spin').disabled=!skippable&&!ready&&(busy||bal<bet)}
 const award=c=>{bal+=c;ui()},say=t=>$('msg').textContent=t;
 const moves=new Set(),anim=(el,k,o)=>{const a=el.animate(k,o);moves.add(a);const f=a.finished.catch(()=>{}).then(()=>moves.delete(a));if(skip)a.finish();return f};
@@ -218,7 +219,7 @@ async function holdSpin(g,m=1){ // m: 4 or 5 Eevees on the wheel multiply the wh
 function wheelSVG(segs){const n=segs.length,d=360/n,P=(r,a)=>`${(r*Math.sin(a*Math.PI/180)).toFixed(2)} ${(-r*Math.cos(a*Math.PI/180)).toFixed(2)}`,C=['#d61f33','#0f8a5a'];
  const slice=(s,i)=>{const a=(i+.5)*d,f=s.c||(i==n-1&&n%2?'#1b6fd0':C[i%2]);return `<path d="M0 0L${P(100,i*d)}A100 100 0 0 1 ${P(100,(i+1)*d)}Z" fill="${f}" stroke="#ffe9a8" stroke-width="1.6"/><g transform="rotate(${a})">${s.t.map((t,k)=>`<text y="${-84+k*s.f*1.12}" text-anchor="middle" font-family="Lilita" font-size="${s.f}" fill="${k&&s.m?'#ffe27a':'#fff'}" stroke="#0006" stroke-width="2.4" paint-order="stroke">${t}</text>`).join('')}${(s.balls||[]).map((c,k,a)=>`<circle cx="${(k-(a.length-1)/2)*12.5}" cy="-49" r="5.6" fill="${c}" stroke="#fff" stroke-width="1.3"/><circle cx="${(k-(a.length-1)/2)*12.5-1.8}" cy="-51" r="1.5" fill="#fff" opacity=".8"/>`).join('')}</g>`};
  return `<svg viewBox="-116 -122 232 238"><circle r="113" fill="#8a5a00"/><circle r="111" fill="#ffc83d"/><circle r="104" fill="#c98a00"/><g id="rot">${segs.map(slice).join('')}${segs.map((_,i)=>`<circle transform="rotate(${i*d})" cy="-97" r="3" fill="#fff3c4" stroke="#8a5a00"/>`).join('')}</g>${Array.from({length:24},(_,i)=>`<circle class="tl ${i%2?'b':''}" transform="rotate(${i*15})" cy="-107.5" r="3.2" fill="#fff"/>`).join('')}
- <circle r="26" fill="#ffc83d" stroke="#8a5a00" stroke-width="2"/><circle r="22" fill="#0f6b48"/><image href="eevee.webp" x="-21" y="-20" width="42" height="38.6"/><g id="tick"><path d="M-9-120H9L0-90Z" fill="#fff" stroke="#8d0f22" stroke-width="3" stroke-linejoin="round"/></g></svg>`}
+ <circle r="26" fill="#ffc83d" stroke="#8a5a00" stroke-width="2"/><circle r="22" fill="#0f6b48"/><image href="../cat/eevee.webp" x="-21" y="-20" width="42" height="38.6"/><g id="tick"><path d="M-9-120H9L0-90Z" fill="#fff" stroke="#8d0f22" stroke-width="3" stroke-linejoin="round"/></g></svg>`}
 async function spinWheel(title,segs,at){const o=$('wheelr'),d=360/segs.length;o.querySelector('h2').textContent=title;$('wh').innerHTML=wheelSVG(segs);const go=$('go');go.textContent='Spin the wheel';go.disabled=false;o.style.display='grid';$('wh').animate([{transform:'scale(.2) rotate(-90deg)',opacity:0},{transform:'scale(1.06)',opacity:1},{transform:'none'}],{duration:600,easing:'ease-out'});play(CAROL,.3);
  const w=$('rot'),set=a=>w.setAttribute('transform',`rotate(${a.toFixed(2)})`);let a=0;const idle=setInterval(()=>set(a+=.4),30);o.focus({preventScroll:true});const seen=performance.now();await new Promise(r=>go.onclick=()=>performance.now()-seen>600&&r());clearInterval(idle);skip=false;
  const end=a+2160+(((-(at+.5)*d-a)%360)+360)%360+(Math.random()-.5)*d*.6;play(CAROL,.17);whoosh(.8);go.textContent='Skip';go.onclick=()=>hurry();

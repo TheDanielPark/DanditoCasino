@@ -1,4 +1,4 @@
-const c=$('sky'),x=c.getContext('2d'),face=new Image();face.src='eevee.webp';let W=300,Ht=300,state='idle',t0=0,bust=1,took=0,stake=0,target=0,over=0;const past=[];
+const c=$('sky'),x=c.getContext('2d'),face=new Image();face.src='../cat/eevee.webp';let W=300,Ht=300,state='idle',t0=0,bust=1,took=0,stake=0,target=0,over=0;const past=[];
 const GROW=.115,multAt=s=>Math.exp(GROW*s),timeOf=m=>Math.log(m)/GROW; // 2x takes about 6 seconds, 10x about 20
 const cut=m=>Math.floor(m*100+1e-6)/100,fx2=m=>m.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'×';
 const stars=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()]);
