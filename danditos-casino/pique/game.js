@@ -135,9 +135,9 @@ const popup=(html,label)=>new Promise(r=>{open(html+`<button id="ok">${label}</b
 /* ---------- a bonus: the wheels first, then the pava free games, all added into one total ---------- */
 async function bonus(g,S,Hs,wheel,free,fo){
  lock();const sum={v:0,games:0};let gold=S.some(([r,y])=>g[r][y].gold);
- if(wheel){S.forEach(([r,y])=>{const e=cell(r,y),[x,yy]=mid(e);e.classList.add('live');burst(x,yy,40,['#e8283c','#ffb52e','#fff'],8)});say(gold?'¡Pique de oro! The super wheel':'¡Pique! Time for the wheel');snd.fan();croak();await wait(1300);clearLive();await wheels(gold?2:1,S,sum,fo)}
+ if(wheel){S.forEach(([r,y])=>{const e=cell(r,y),[x,yy]=mid(e);e.classList.add('live');burst(x,yy,40,['#e8283c','#ffb52e','#fff'],8)});say(gold?'¡Pique de oro! The super wheel':'¡Pique! Time for the wheel');snd.fan();croak();await wait(1300);clearLive();await moreX(S.length,'piques',{money,tone,coins});await wheels(gold?2:1,S,sum,fo)}
  if(free){if(wheel){G=g;setRows(3);show()}Hs.forEach(([r,y])=>{const e=cell(r,y),[x,yy]=mid(e);e.classList.add('live');burst(x,yy,30,['#ffdf83','#e8283c'],7,{k:4})});say(`${Hs.length} pavas! Free games`);snd.fan();croak();await wait(1300);clearLive();await feature('free',false,Hs,sum)}
- feat=null;music();const low=sum.v<least()*bet,win=await boost2(Math.max(sum.v,least()*bet),{money,tone,coins});bal+=win;ui();$('info').textContent='Bonus '+money(win);if(win>=bet*10)await bigWin(win);
+ feat=null;music();const low=sum.v<least()*bet,win=await boost2(await moreEnd(Math.max(sum.v,least()*bet),{money,tone,coins}),{money,tone,coins});bal+=win;ui();$('info').textContent='Bonus '+money(win);if(win>=bet*10)await bigWin(win);
  await popup(`<h2>¡Buen provecho!</h2><p>${sum.games?`${sum.games} free games and every house, all together`:'Straight from the wheel'}</p><div class="huge" style="--n:${money(win).length}">${money(win)}</div>${boostNote()}${low?`<p>Topped up from ${money(sum.v)} to the bonus minimum.</p>`:''}`,'Collect');
  drawFrames();setRows(3);if(G[0].length!=3)G=[0,1,2,3,4].map(r=>[0,1,2].map(()=>plain(r)));show();return win}
 const clearLive=()=>document.querySelectorAll('.live').forEach(e=>e.classList.remove('live'));
@@ -244,7 +244,7 @@ $('frog').onclick=()=>croak();
 const who=(a,b,t,c)=>`<div class="who"><i ${c?`style="--b:${c}"`:''}>${a}</i><div><b>${b}</b><br>${t}</div></div>`;
 $('help').onclick=()=>popup(`<h2>How to play</h2><p class="l">Match 3 or more next to each other from the left, on any row. That’s 243 ways to win. The flower is WILD on the middle three reels.</p>
  ${who(hatArt(1),'Pava','Six or more bring 6 free games. During free games every pava builds a house on its spot.','#0e7f79')}
- ${who(svg(pique()),'Pique','Three or more spin the pique wheel.','#7a1030')}${who(svg(pique(1)),'Gold pique','On reel 5. As one of three or more bottles, it goes straight to the super wheel.','#7a1030')}
+ ${who(svg(pique()),'Pique','Three or more spin the pique wheel. Four make the whole bonus pay ×2, and five ×5.','#7a1030')}${who(svg(pique(1)),'Gold pique','On reel 5. As one of three or more bottles, it goes straight to the super wheel.','#7a1030')}
  <h2 style="font-size:19px">What the houses hide, × bet</h2>
  ${[1,2,3,4].map(t=>who(houseArt(t),TIER[t],['','0.25 to 1','1 to 5, the Mini or the Minor','5 to 150, or any jackpot up to the Grand. In the pava free games it can also hide a wheel','15 to 150, the Minor, the Major or the Grand. Only from the super wheel'][t],'#0e7f79')).join('')}
  <p class="l">A pava moves a house up one level. Double pavas, in the Super features, move it up two. On a finished house, the pava helps another spot. When every spot is finished it pays ${FULL} × bet instead. Three or more pavas add a free game, up to ${MAXGAMES} games.</p>

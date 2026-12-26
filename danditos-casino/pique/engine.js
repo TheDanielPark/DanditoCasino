@@ -63,5 +63,5 @@ function setup(f,s){
 function open1(f,t,wheels){let p=PRIZE[t];if(f.kind!='free'||wheels)p=p.filter(x=>x[0]!='WHEEL');const x=pickW(p)[0];return typeof x=='number'?{x:x*(wild()?RICH:1)}:x=='WHEEL'?{wheel:1,x:0}:{jp:x,x:JP[x]}}
 function openAll(f){const o=[];let w=0;for(let t=1;t<5;t++)f.F.forEach((x,i)=>{if(x==t){const p=open1(f,t,w);w+=p.wheel||0;o.push({i,t,...p})}});return o}
 const spinWheel=(w,force)=>{const i=force!=null?force:WHEELS[w].indexOf(pickW(WHEELS[w]));return{at:i,k:WHEELS[w][i][0]}};
-const K=0.4924; // size of the reel wins, set by the simulator so that everything together returns RTP
+const K=0.4700; // size of the reel wins, set by the simulator so that everything together returns RTP
 if(typeof module!='undefined')module.exports={JP,PAY,ODDS,HATS,PRIZE,WHEELS,K,RTP,MORE,MAXGAMES,least,deal,waysWin,cells,newFeat,at,build,setup,spots,openAll,spinWheel,pickW};

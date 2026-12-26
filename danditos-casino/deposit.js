@@ -24,7 +24,7 @@ addEventListener('click',e=>{const t=e.target;if(t.id=='over'&&!t.querySelector(
 const tiny=c=>{const f=(n,u)=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:n<100?1:0})+u;return c>=1e11?f(c/1e11,'B'):c>=1e8?f(c/1e8,'M'):c>=1e6?f(c/1e5,'K'):null};
 // extra spin after a bonus
 const BOOSTS=[[2,40],[3,30],[5,19],[10,9],[25,2]];let boosted=0;
-const boostNote=()=>{const m=boosted;boosted=0;return m?`<p><b>×${m} multiplier included</b></p>`:''};
+const boostNote=()=>{const m=boosted,w=boostedBy;boosted=0;boostedBy='';return w+(m?`<p><b>×${m} multiplier included</b></p>`:'')};
 async function boost2(win,{money,tone,coins}){
  if(!houseMode||!win)return win;const wait=ms=>new Promise(r=>setTimeout(r,ms)),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let r=Math.random()*BOOSTS.reduce((s,b)=>s+b[1],0),m=2;for(const[x,w]of BOOSTS)if((r-=w)<0){m=x;break}
@@ -35,6 +35,18 @@ async function boost2(win,{money,tone,coins}){
  await wait(D+150);s.children[at].animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:420});[0,4,7,12,16,19,24].forEach((n,i)=>tone(392*2**(n/12),i*.07,.35,'triangle',.16));coins(m>=10?160:80);await wait(650);
  const total=win*m,N=still?1:40;for(let i=1;i<=N;i++){t.textContent=money(Math.round(win+(total-win)*(1-(1-i/N)**2)));if(i%2)tone(500+i*26,0,.05,'triangle',.08);await wait(still?1:46)}
  t.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});coins(m>=10?200:100);await wait(900);o.remove();boosted=m;return total}
+/* Starting a bonus with more than the usual three multiplies everything it pays: four ×2, five ×5, six ×10 */
+const moreOf=n=>n>5?10:n>4?5:n>3?2:1;let moreBy=1,moreWhy='';
+const moreCss='<style>#more{position:fixed;inset:0;z-index:7;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;overflow:hidden;background:radial-gradient(circle,#c2410ce8,#2a0a12f5 78%);color:#fff;padding:12px}#more i{position:absolute;inset:-60%;background:repeating-conic-gradient(#ffd23d3d 0 9deg,#0000 9deg 18deg);animation:mspin 16s linear infinite}@keyframes mspin{to{transform:rotate(360deg)}}#more>*:not(i):not(style){position:relative}#more p{margin:0;font-size:clamp(20px,6vw,30px);line-height:1.12;max-width:15em}#more .x{font-size:clamp(96px,32vw,170px);line-height:1;color:#ffd23d;-webkit-text-stroke:14px #2a0a12;paint-order:stroke fill}#more .a{font-size:clamp(34px,11vw,60px);line-height:1.1}</style><i></i>';
+const moreBox=h=>{const o=document.createElement('div');o.id='more';o.innerHTML=moreCss+h;document.body.append(o);o.animate([{opacity:0},{opacity:1}],{duration:160});return o},moreWait=ms=>new Promise(r=>setTimeout(r,ms)),slamX=e=>e.animate([{transform:'scale(4) rotate(-14deg)',opacity:0},{transform:'scale(.86)',opacity:1,offset:.6},{transform:'none'}],{duration:480,easing:'ease-in'});
+async function moreX(n,word,{tone,coins}){document.getElementById('mbadge')?.remove();moreBy=moreOf(n);moreWhy=`${n} ${word}`;if(moreBy<2)return;
+ const o=moreBox(`<p><b>${moreWhy}!</b></p><div class="x" style="visibility:hidden">×${moreBy}</div><p>on everything this bonus pays</p>`),x=o.querySelector('.x');[0,4,7].forEach((k,i)=>tone(392*2**(k/12),i*.09,.3,'triangle',.14));await moreWait(480);x.style.visibility='';slamX(x);await moreWait(290);[0,4,7,12,16,19].forEach((k,i)=>tone(523*2**(k/12),i*.05,.4,'triangle',.15));tone(70,0,.4,'sine',.4,38);coins(20*Math.min(5,moreBy));await moreWait(1500);
+ const b=document.createElement('div');b.id='mbadge';b.textContent='×'+moreBy;b.style.cssText=`position:fixed;z-index:5;right:8px;top:${document.documentElement.classList.contains('solo')?46:6}px;min-width:46px;padding:7px 9px 5px;border-radius:14px;background:#ffd23d;color:#2a0a12;box-shadow:0 0 0 3px #2a0a12,0 4px 0 3px #2a0a12;font-size:24px;line-height:1;text-align:center;transform:rotate(6deg);pointer-events:none`;document.body.append(b);b.animate([{transform:'translate(-40vw,40vh) scale(3)'},{transform:'rotate(6deg)'}],{duration:420,easing:'ease-in'});o.remove()}
+async function moreEnd(win,{money,tone,coins}){const m=moreBy;moreBy=1;document.getElementById('mbadge')?.remove();if(m<2)return win;const total=win*m;
+ const o=moreBox(`<p>${moreWhy}</p><div class="a">${money(win)}</div><div class="x" style="visibility:hidden">×${m}</div>`),x=o.querySelector('.x'),a=o.querySelector('.a');await moreWait(650);x.style.visibility='';slamX(x);await moreWait(290);tone(70,0,.4,'sine',.4,38);await moreWait(260);
+ for(let i=1;i<=34;i++){a.textContent=money(Math.round(win+(total-win)*(1-(1-i/34)**2)));if(i%2)tone(480+i*28,0,.05,'triangle',.08);await moreWait(28)}
+ a.animate([{transform:'none'},{transform:'scale(1.25)'},{transform:'none'}],{duration:380});[0,4,7,12,16].forEach((k,i)=>tone(523*2**(k/12),i*.06,.35,'triangle',.15));coins(60);boostedBy=`<p><b>${moreWhy}: ×${m} included</b></p>`;await moreWait(950);o.remove();return total}
+let boostedBy='';
 /* The win text between the buttons. Digits differ in width, so a total that barely fits would wrap and unwrap on every tick.
    It stays on one line while it fits; once it doesn't, the words and the amount get a line each and stay that way until the text gets shorter */
 {const el=document.getElementById('info');let len=0,two=false;if(el)new MutationObserver(()=>{const t=el.textContent,n=t.length;if(n==len)return;if(n<len)two=false;len=n;const s=el.style;s.fontSize=s.whiteSpace=s.wordSpacing='';if(!/\$/.test(t)||t.split(' ').length>2)return;

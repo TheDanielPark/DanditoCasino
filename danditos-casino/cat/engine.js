@@ -4,7 +4,7 @@ const JP={GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10};
 const X=6,Y=5,SIZE=X*Y,MIN=5;
 const FOOD=[['shrimp',9,2],['fish',10,1.5],['cheese',11,1],['drumstick',12,.8],['tomato',13,.6],['egg',14,.5]]; // name, weight, worth
 const PAYS=[.2,.3,.45,.7,1,1.5,2.2,3.2]; // cluster of 5, 6, 7 ... 12 or more, times the food's worth
-const TUNE={tin:.01943,swat:.05,scale:2.4,get zoomSpins(){return wild()?10:6},get chonkSpins(){return wild()?12:8},treat:.04,creak:.25,bell:.3,get least(){return wild()?100:5}};
+const TUNE={tin:.0185,swat:.05,scale:2.4,get zoomSpins(){return wild()?10:6},get chonkSpins(){return wild()?12:8},treat:.04,creak:.25,bell:.3,get least(){return wild()?100:5}};
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
 const R=Math.random,int=n=>R()*n|0;
 const pick=a=>{let t=0;for(const x of a)t+=x[1];let r=R()*t;for(const x of a)if((r-=x[1])<0)return x[0];return a[0][0]};
