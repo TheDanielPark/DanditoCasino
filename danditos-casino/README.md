@@ -1,12 +1,15 @@
 # Dandito's Casino
 
-Eight play-money slot games and eight table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+Eleven play-money slot games and eight table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
 
 | Game | What it's about |
 | --- | --- |
+| **Last Train Home** | 40 lines; tickets board a late train where every passenger has a trick, a thief robs anyone asleep, and a whale with a very full suitcase almost never makes it home |
 | **Mandu Pop** | 40 lines; Korean dumplings lock into a steamer, merge into bigger ones and roll for prizes, with instant wins, a second steamer and repeat wins |
 | **Boil Over** | 40 lines; shells of cash lock on the table and spins reset, with a second table, extra spins and showers of claws that boost prizes |
 | **Hội An Pearls** | 50 lines; pearls break open jars that boost a section, collect every coin, or fill three slots under a jackpot to win it |
+| **Yo Ho Mo’** | 40 lines; a pirate captain walks the board collecting chests and coins and growing as he goes, with extra rows, extra spins and double prizes, plus free games |
+| **Brainrot Brawl** | 40 lines; pick one of fourteen nonsense fighters, two of them real pets, duel for full wild reels with multipliers up to 100x, and mash the button in a boxing match |
 | **Casa Pique** | 243 ways to win; straw hats build houses, two prize wheels lead to bigger builds, and a fiery coquí opens the houses |
 | **Jingle Jackpot** | 25-line Christmas slot with a prize wheel and a Hold & Spin bonus |
 | **Rumble Isles** | 243 ways to win; feed three sleepy volcanoes until they erupt |
@@ -63,13 +66,13 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**. W
 - `leaderboard.js`, `board.js`, `leaderboard-setup.sql`: the leaderboard's settings, code and database setup
 
 - `index.html`: the lobby and the shared balance
-- `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
+- `train/`, `brawl/`, `yoho/`, `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
 - `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`, `mines/`, `wheel/`: one folder per table game
 - `tables/`: what the table games share, with every rule and payout in `tables/rules.js`
-- `hoian/engine.js`, `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
+- `train/engine.js`, `brawl/engine.js`, `yoho/engine.js`, `hoian/engine.js`, `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
 
 Each slot is tuned in simulation to pay back about 95% over time.
 
 ## Credits
 
-Built with Claude. Eevee and Sydney appear as themselves. The carols are traditional melodies. Fonts are from Google Fonts under the SIL Open Font License: Limelight, Josefin Sans, Lilita One, Fredoka, Titan One, Nunito, Shrikhand, Baloo 2, Chango, Rubik, Jua, Black Han Sans, Grandstander, Paytone One, Be Vietnam Pro and Luckiest Guy (Apache License 2.0).
+Built with Claude. Eevee and Sydney appear as themselves. The carols are traditional melodies. Fonts are from Google Fonts under the SIL Open Font License: Limelight, Josefin Sans, Lilita One, Fredoka, Titan One, Nunito, Shrikhand, Baloo 2, Chango, Rubik, Jua, Black Han Sans, Luckiest Guy (Apache License 2.0), Grandstander, Paytone One, Be Vietnam Pro, Pirata One, Rowdies, Kanit and Righteous. The narrator in Brainrot Brawl was recorded with the open Kokoro voice model.
