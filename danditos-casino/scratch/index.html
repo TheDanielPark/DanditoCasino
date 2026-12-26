@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Scratch Cards</title>
+<meta name="description" content="Scratch Cards, a play-money table game at Dandito's Casino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tables/core.css?v=2612260221">
+</head>
+<body>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="../tables/page.js?v=2612260221"></script>
+<div id="app"><header id="top"><h1>Scratch Cards</h1><div><button id="log" aria-label="Bet history"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8.5 8.5 0 1 1-.6 4M12.5 8v5l3.5 2"/></svg></button><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main id="stage">
+<style>
+:root{--felt:#7b2f8f;--deep:#2c0f3a}
+#stage{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;width:min(100%,760px)}
+#shop{display:flex;gap:6px;justify-content:center}#shop button{flex:1 1 0;max-width:130px;min-height:52px;padding:5px 2px 1px;font-size:clamp(14px,3.5vw,16px);line-height:1.05;background:var(--c);color:var(--i);border-radius:10px;opacity:.72;border:3px solid #0000}#shop button[aria-pressed=true]{opacity:1;border-color:#fff}#shop button{letter-spacing:-.2px}#shop button:disabled{opacity:.3}#shop button[aria-pressed=true]:disabled{opacity:1}
+#tk{position:relative;align-self:center;justify-self:center;width:min(100%,560px);height:100%;max-height:620px;border-radius:18px;background:var(--c);color:var(--i);padding:12px 12px 10px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:5px;box-shadow:0 7px 18px #0007,inset 0 0 0 4px #ffffff59;-webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) -1px 0/52% 26px repeat-y,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) calc(100% + 1px) 0/52% 26px repeat-y;mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) -1px 0/52% 26px repeat-y,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) calc(100% + 1px) 0/52% 26px repeat-y}
+#tk header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-inline:8px}#tk h2{font-size:clamp(23px,6.8vw,34px);line-height:1;text-align:left}#tk header span{text-align:right;font-size:14px;line-height:1.1;white-space:nowrap}#tk header b{display:block;font:400 clamp(18px,5.2vw,25px)/1 Limelight}
+#how{font-size:15px;line-height:1.15;min-height:34px;display:grid;place-content:center;padding-inline:8px}
+#area{position:relative;min-height:0;margin-inline:4px}#cells{position:absolute;inset:0;display:grid;gap:6px}#foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#foil.idle{pointer-events:none}
+.sp{background:#fffaf0;color:#2a0f1c;border-radius:11px;display:grid;place-items:center;align-content:center;gap:2px;font-size:clamp(14px,3.8vw,18px);line-height:1;min-height:0;overflow:hidden;position:relative}.sp b{font:400 clamp(19px,5.6vw,30px)/1 Limelight;padding-top:3px}.sp{container-type:size}.sp svg{height:min(74cqh,74cqw);width:auto;aspect-ratio:1}.sp.top{background:#ffe9a8}.sp.w{background:#ffd76a;box-shadow:inset 0 0 0 4px #c42b5a;animation:wn .5s 4 alternate}@keyframes wn{to{background:#fff3c4}}
+.paws #cells{grid-template:repeat(3,1fr)/repeat(3,1fr)}.fish #cells{grid-template:.8fr repeat(3,1fr)/repeat(12,1fr)}.fish .sp{grid-column:span 3}.fish .top{grid-column:span 4}.fish .sp b{font-size:clamp(19px,5.4vw,28px)}
+.line #cells{grid-template:repeat(3,1fr) .62fr/repeat(3,1fr)}.line .sp:last-child{justify-content:center;grid-column:span 3;grid-auto-flow:column;gap:10px}
+.reels #cells{grid-template:repeat(5,1fr)/1fr}.reels .sp{grid-template-columns:repeat(3,1fr) 1.25fr;align-content:stretch;padding:4px 8px}.reels .sp svg{height:min(84cqh,20cqw)}.reels .sp b{font-size:clamp(17px,5vw,26px)}
+.crown #cells{grid-template:repeat(3,1fr) .6fr/repeat(4,1fr)}.crown .sp:last-child{justify-content:center;grid-column:span 4;grid-auto-flow:column;gap:10px}.crown .sp svg{height:min(54cqh,60cqw)}
+#hintx{position:absolute;inset:0;display:grid;place-content:center;gap:6px;pointer-events:none;font:400 clamp(24px,7vw,34px)/1.1 Limelight;color:#3a3a44;text-shadow:0 1px 0 #ffffffa0}
+@media(max-height:700px){#how{min-height:18px;font-size:14px}#tk{padding-block:8px 6px;gap:3px}#shop button{min-height:42px}#tk h2{font-size:21px}}
+</style>
+<div id="shop"></div>
+<div id="tk"><header><h2 id="tn"></h2><span>Win up to<b id="most"></b></span></header><div id="how"></div><div id="area"><div id="cells"></div><canvas id="foil"></canvas><div id="hintx"></div></div></div>
+</main></div>
+<script src="../deposit.js?v=2612260221"></script><script src="../tables/rules.js?v=2612260221"></script><script src="rules.js?v=2612260221"></script><script src="../tables/core.js?v=2612260221"></script><script src="game.js?v=2612260221"></script>
+</body>
+</html>

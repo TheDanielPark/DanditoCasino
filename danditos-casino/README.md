@@ -1,6 +1,6 @@
 # Dandito's Casino
 
-Thirteen play-money slot games and eleven table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+Thirteen play-money slot games and seventeen table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
 
 | Game | What it's about |
 | --- | --- |
@@ -20,6 +20,12 @@ Thirteen play-money slot games and eleven table games behind one lobby, sharing 
 
 | Table game | Rules | Pays back over time |
 | --- | --- | --- |
+| **Craps** | Pass and Don't pass with odds, Come bets, place numbers, hard ways, Field and one-roll bets | 98.6% on Pass, 100% on odds, less on the rest |
+| **Keno** | Pick 1 to 10 of 80 numbers, 20 are drawn, up to 500,000x | About 95% |
+| **Video Poker** | Jacks or Better, Double Bonus and Deuces Wild | 99.0% to 99.7% with perfect play |
+| **Chicken Crossing** | Cross up to 24 lanes at four risk levels, cash out any time, then see how far you could have gone | 98% |
+| **Ultimate Texas Hold'em** | Raise once, 4x before the flop down to 1x at the end; Trips, Hole Cards and Bad Beat side bets | About 97.8% of the Ante, played well |
+| **Scratch Cards** | Five tickets to scratch by hand, with top prizes from 500x to 10,000x | 95% |
 | **Roulette** | Double-zero wheel; single numbers, splits, streets, corners, six lines and every outside bet | 94.7% |
 | **Blackjack** | Six decks, blackjack pays 3 to 2, dealer stands on all 17s, double after split | About 99.5% with basic strategy |
 | **Baccarat** | Eight decks, 5% commission on Banker, Tie pays 8 to 1, pairs pay 11 to 1 | 98.8% Player, 98.9% Banker, 85.6% Tie |
@@ -74,8 +80,8 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**, o
 
 - `index.html`: the lobby and the shared balance
 - `claw/`, `capy/`, `train/`, `brawl/`, `yoho/`, `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
-- `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`, `mines/`, `dragon/`, `hilo/`, `flip/`, `wheel/`: one folder per table game
-- `tables/`: what the table games share, with every rule and payout in `tables/rules.js`
+- `craps/`, `keno/`, `vpoker/`, `chicken/`, `holdem/`, `scratch/`, `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`, `mines/`, `dragon/`, `hilo/`, `flip/`, `wheel/`: one folder per table game
+- `tables/`: what the table games share, with rules and payouts in `tables/rules.js`; newer games keep theirs in their own `rules.js`
 - `claw/engine.js`, `capy/engine.js`, `train/engine.js`, `brawl/engine.js`, `yoho/engine.js`, `hoian/engine.js`, `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
 
 Each slot is tuned in simulation to pay back about 95% over time.

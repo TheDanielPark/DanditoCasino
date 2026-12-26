@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Video Poker</title>
+<meta name="description" content="Video Poker, a play-money table game at Dandito's Casino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tables/core.css?v=2612260221">
+</head>
+<body>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="../tables/page.js?v=2612260221"></script>
+<div id="app"><header id="top"><h1>Video Poker</h1><div><button id="log" aria-label="Bet history"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8.5 8.5 0 1 1-.6 4M12.5 8v5l3.5 2"/></svg></button><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main id="stage">
+<style>
+:root{--felt:#3a2a8c;--deep:#140d3a}
+#stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px;width:min(100%,720px);--cw:clamp(58px,min(18vw,11.2vh),118px)}
+#tab{border-radius:14px;background:#0c0828;box-shadow:inset 0 0 0 3px var(--brass);padding:9px 14px 6px;display:grid;align-content:center;font-size:clamp(14px,min(4vw,2.3vh),19px);line-height:1.24}#tab.many{font-size:clamp(14px,min(3.7vw,1.95vh),17px);line-height:1.1}#stage:has(.many){--cw:clamp(50px,min(15.5vw,9.8vh),100px)}
+#tab div{display:flex;justify-content:space-between;gap:10px;padding:2px 8px 0;border-radius:6px;text-align:left}#tab b{color:var(--brass);white-space:nowrap}#tab .on{background:#c42b5a}#tab .on b{color:#fff}#tab .win{background:var(--brass);color:var(--ink);animation:bl .4s 5 alternate}#tab .win b{color:var(--ink)}@keyframes bl{to{background:#fff}}
+#mid{display:grid;align-content:center;justify-items:center;gap:7px;min-height:0}#res{font:400 clamp(22px,6.4vw,30px)/1 Limelight;color:var(--brass);min-height:30px}
+#hand{display:flex;gap:clamp(3px,1vw,10px);justify-content:center}#hand button{background:none;padding:0;border-radius:10px;min-height:0;display:grid;gap:7px;justify-items:center;color:var(--cream)}#hand button:disabled{opacity:1}#hand button:active{transform:none}
+#hand i{font:700 15px/1 Josefin;font-style:normal;padding:6px 8px 3px;border-radius:7px;background:#0004;color:#ffffff8c}#hand .held i{background:var(--brass);color:var(--ink)}#hand .held .f{box-shadow:0 0 0 3px var(--brass),0 5px 12px #0007}#hand .dim{opacity:.45}
+#res{display:none}#tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-height:700px){#stage{gap:4px}#tab,#tab.many{grid-template-columns:repeat(2,minmax(0,1fr));font-size:14px;padding:7px 5px 3px;gap:0}#tab{column-gap:0}#tab div{padding-inline:4px;gap:3px;max-width:100%;overflow:hidden}}
+</style>
+<div id="tab"></div>
+<div id="mid"><div id="res" aria-live="polite"></div><div id="hand"></div></div>
+<div class="opts"><div class="seg" id="kind"><button data-v="jacks">Jacks or Better</button><button data-v="bonus">Double Bonus</button><button data-v="deuces">Deuces Wild</button></div></div>
+</main></div>
+<script src="../deposit.js?v=2612260221"></script><script src="../tables/rules.js?v=2612260221"></script><script src="../tables/poker.js?v=2612260221"></script><script src="rules.js?v=2612260221"></script><script src="../tables/core.js?v=2612260221"></script><script src="game.js?v=2612260221"></script>
+</body>
+</html>

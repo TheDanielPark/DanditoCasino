@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Chicken Crossing</title>
+<meta name="description" content="Chicken Crossing, a play-money table game at Dandito's Casino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tables/core.css?v=2612260221">
+</head>
+<body>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="../tables/page.js?v=2612260221"></script>
+<div id="app"><header id="top"><h1>Chicken Crossing</h1><div><button id="log" aria-label="Bet history"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8.5 8.5 0 1 1-.6 4M12.5 8v5l3.5 2"/></svg></button><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main id="stage">
+<style>
+:root{--felt:#3f6b7d;--deep:#142a35}
+#stage{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:7px;padding:2px 0;width:min(100%,1000px)}
+#road{position:relative;overflow:hidden;background:#474b57;border-radius:0;min-height:0;touch-action:manipulation;cursor:default}@media(min-width:1000px){#road{border-radius:18px}}#road.go{cursor:pointer}
+#strip{position:absolute;inset:0;transition:transform .32s cubic-bezier(.3,.7,.3,1);will-change:transform}
+.lane{position:absolute;top:0;bottom:0;width:var(--w);border-right:4px dashed #ffffff4d}.lane.end{border:0}
+.walk{position:absolute;top:0;bottom:0;width:calc(var(--w)*1.15);background:repeating-linear-gradient(0deg,#c9bfae 0 46px,#b5aa98 46px 49px);box-shadow:inset -8px 0 0 #8f8676}.walk.far{width:calc(var(--w)*7);box-shadow:inset 8px 0 0 #8f8676;background:repeating-linear-gradient(0deg,#7fbf6a 0 46px,#74b25f 46px 92px)}
+.cap{position:absolute;left:50%;top:58%;translate:-50% -50%;width:calc(var(--w)*.8);aspect-ratio:1;border-radius:50%;background:#353945;box-shadow:inset 0 0 0 4px #5e6371,inset 0 0 0 8px #353945,inset 0 0 0 10px #5e637190;display:grid;place-items:center;font-size:clamp(14px,calc(var(--w)*.2),21px);line-height:1;padding-top:3px;color:#ffffffc9;transition:background .2s}
+.lane.next .cap{background:#ffd76a;color:var(--ink);box-shadow:inset 0 0 0 4px #fff1c4,inset 0 0 0 8px #ffd76a,inset 0 0 0 10px #c98a00;animation:beat 1s infinite alternate ease-in-out}@keyframes beat{to{transform:scale(1.07)}}
+.lane.done .cap{background:#2c8a5c;color:#fff;box-shadow:inset 0 0 0 4px #7fe0a5}
+.lane.could .cap{background:#1f7f9c;color:#fff;box-shadow:inset 0 0 0 4px #8fe3ff;animation:popc .3s cubic-bezier(.3,1.7,.5,1)}.lane.last .cap{box-shadow:inset 0 0 0 5px #ffd76a}.lane.hit .cap{background:#a3262f;color:#fff;box-shadow:inset 0 0 0 4px #ff9a9a}@keyframes popc{from{transform:scale(.7)}}
+.gate{position:absolute;left:7%;right:10%;top:calc(58% - var(--w)*.95);height:16px;border-radius:5px;background:repeating-linear-gradient(115deg,#fff 0 13px,#e0452f 13px 26px);box-shadow:0 4px 0 #0005;animation:gate .25s cubic-bezier(.3,1.6,.5,1)}@keyframes gate{from{transform:scaleX(0);opacity:0}}
+.car{position:absolute;left:50%;top:0;width:calc(var(--w)*.62);margin-left:calc(var(--w)*-.33);will-change:transform;pointer-events:none}.car svg{display:block;width:100%}
+#hero{position:absolute;left:0;top:58%;width:calc(var(--w)*.86);height:calc(var(--w)*.86);margin:calc(var(--w)*-.62) 0 0 calc(var(--w)*-.43);z-index:4;pointer-events:none}#hero svg{width:100%;height:100%;overflow:visible;display:block}#hero::before{content:"";position:absolute;left:18%;right:18%;bottom:-3%;height:12%;border-radius:50%;background:#0004}
+#info{min-height:22px;padding-inline:8px}.opts{padding-inline:6px}#any{min-width:190px;min-height:50px;font:400 23px/1 Limelight;background:var(--brass);box-shadow:0 4px 0 #a87312}#any:active{box-shadow:0 1px 0 #a87312}
+</style>
+<div id="road" class="free"><div id="strip"></div></div>
+<div class="info" id="info"></div>
+<div class="opts"><div class="seg" id="lv"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button><button data-v="daredevil">Daredevil</button></div><div class="seg" id="who"><button data-v="hen">Chicken</button><button data-v="cat">Eevee</button></div><button id="any" hidden>Cross</button></div>
+</main></div>
+<script src="../deposit.js?v=2612260221"></script><script src="../tables/rules.js?v=2612260221"></script><script src="rules.js?v=2612260221"></script><script src="../tables/core.js?v=2612260221"></script><script src="game.js?v=2612260221"></script>
+</body>
+</html>

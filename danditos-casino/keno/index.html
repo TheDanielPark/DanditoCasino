@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Keno</title>
+<meta name="description" content="Keno, a play-money table game at Dandito's Casino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tables/core.css?v=2612260221">
+</head>
+<body>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="../tables/page.js?v=2612260221"></script>
+<div id="app"><header id="top"><h1>Keno</h1><div><button id="log" aria-label="Bet history"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8.5 8.5 0 1 1-.6 4M12.5 8v5l3.5 2"/></svg></button><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main id="stage">
+<style>
+:root{--felt:#2a4fa3;--deep:#101b46}
+#stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px;width:min(100%,760px)}
+#pays{display:flex;justify-content:center;gap:4px;min-height:48px}#pays div{flex:1 1 0;max-width:84px;border-radius:9px;background:#0000003d;padding:7px 1px 2px;font-size:14px;line-height:1.15}#pays b{display:block;color:var(--brass);font-size:clamp(13px,3.6vw,16px);white-space:nowrap}#pays div.on{background:var(--brass);color:var(--ink)}#pays div.on b{color:var(--ink)}#pays p{align-self:center}
+#grid{display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(10,minmax(0,1fr));gap:clamp(3px,.8vw,6px);max-height:560px;height:100%;align-self:center}
+#grid button{min-height:0;padding:3px 0 0;border-radius:9px;background:#3f68c9;color:#fff;font-size:clamp(15px,4.2vw,20px);box-shadow:inset 0 -3px 0 #00000030;transition:background .15s}#grid button:active{transform:none}
+#grid button.me{background:var(--brass);color:var(--ink)}#grid button.out{background:#1a2a62;color:#ffffffb0;box-shadow:inset 0 0 0 2px #9fbcff}#grid button.hit{background:#35c47b;color:#06230f;box-shadow:inset 0 0 0 3px #fff;animation:popk .34s cubic-bezier(.3,1.7,.5,1)}#grid button:disabled{opacity:1}@keyframes popk{from{transform:scale(1.7)}}
+@media(hover:hover){#grid button:hover:not(:disabled):not(.me){background:#5a83e4}}
+</style>
+<div id="pays"></div><div id="grid"></div>
+<div class="opts"><button id="qp">Quick pick</button><button id="clr">Clear numbers</button><span class="info" id="info"></span></div>
+</main></div>
+<script src="../deposit.js?v=2612260221"></script><script src="../tables/rules.js?v=2612260221"></script><script src="rules.js?v=2612260221"></script><script src="../tables/core.js?v=2612260221"></script><script src="game.js?v=2612260221"></script>
+</body>
+</html>
