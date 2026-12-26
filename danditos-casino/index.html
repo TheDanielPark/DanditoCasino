@@ -105,7 +105,7 @@ body[data-mode="1"] #sign{background:linear-gradient(100deg,#ff3d6e,#ffb02e,#fff
 <footer id="floor"><button id="lb" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2v2a4 4 0 0 0 5 4M18 5h4v2a4 4 0 0 1-5 4M12 15v4M7 21h10v-2H7Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span>Leaderboard</span><b id="lbtop"></b></button><span id="fine">Play money only. One balance for every game, until you close the casino.</span></footer>
 </div></div>
 <style>
-#play{position:fixed;inset:0;display:none;grid-template-rows:44px 1fr;background:var(--ink)}#play.on{display:grid}
+#play{position:fixed;inset:0;display:none;grid-template-rows:44px 1fr;background:var(--ink)}#play.on{display:grid}html.lift #play{padding-bottom:22px}
 #play nav{display:grid;grid-template-columns:104px 1fr 104px;align-items:center;background:var(--pink);color:var(--ink)}
 #back{height:44px;display:flex;align-items:center;gap:6px;padding:4px 14px 0 12px}#back svg{margin-top:-5px}#name{font:400 19px/1 Limelight,Georgia,serif;white-space:nowrap}
 #frames{position:relative}#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}#frames iframe.on{visibility:visible}
@@ -121,9 +121,9 @@ body[data-mode="1"] #sign{background:linear-gradient(100deg,#ff3d6e,#ffb02e,#fff
 <dialog id="result" class="dlg"><form id="rform"><h2 id="rh"></h2><dl id="rs"></dl><p id="rp"></p><label id="rl">Name for the leaderboard<input id="rname" maxlength="16" autocomplete="nickname" required></label><p id="rnote">Everyone can see this, so use a nickname. Each board shows only the best score for each name. To list a lower one too, change the name.</p><p id="rerr" role="alert"></p><div class="two"><button id="rpost" class="main">Post it</button><button type="button" id="rno">Not now</button></div></form></dialog>
 <div id="play"><nav><button id="back"><svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Lobby</button><span id="name"></span></nav><div id="frames"></div></div>
 <div id="curtain" aria-live="polite"><i></i><i></i><div><b></b><span id="reel" aria-hidden="true"><u>7</u><u>7</u><u>7</u></span><span id="cmsg"></span></div></div>
-<script src="cat/art.js?v=2612251810"></script>
-<script src="deposit.js?v=2612251810"></script><script src="lobby.js?v=2612251810"></script>
-<script src="leaderboard.js?v=2612251810"></script>
-<script src="board.js?v=2612251810"></script>
+<script src="cat/art.js?v=2612251841"></script>
+<script src="deposit.js?v=2612251841"></script><script src="lobby.js?v=2612251841"></script>
+<script src="leaderboard.js?v=2612251841"></script>
+<script src="board.js?v=2612251841"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@ function deal(f={}){const g=[0,1,2,3,4].map(r=>[0,1,2,3].map(()=>r&&R()<ODDS.wil
    busker: takes in everyone's cash and adds it to her own. granny: gives her amount to everyone. dancer: doubles 3 to 5 people.
    hooligan: robs up to 3 sleeping riders and runs off the train with it, so that cash is gone and his seat is empty again. conductor: wakes 1 to 3 people who already used their power. regulars (gold): use their power again at every stop */
 const FARE=[[.5,30],[1,30],[1.5,14],[2,10],[3,6],[5,3],[10,.8]],WHO=[['busker',26],['granny',26],['dancer',26],['hooligan',16],['conductor',9]],SEAT=.062,POWER=.151,REGULAR=.06,STOPS=3,MAXSTOPS=40,CAP=1500;
-// the whale: now and then a high roller dozes off with 10,000x on his lap. A hooligan turns up for it one or two stops later, all but 1 time in 300.
+// the whale: now and then a high roller dozes off with 10,000x on his lap, and a hooligan may come for it
 // nobody else can touch his suitcase, and other hooligans stay away while he has it
 const WHALE=10000,GAG=.1,HOME=1/300,locked=c=>c&&c.vip&&!c.done;
 const asleep=c=>c&&!c.p&&c.f%3==0; // riders 0 and 3 are the ones nodding off

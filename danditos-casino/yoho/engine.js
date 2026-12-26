@@ -32,7 +32,7 @@ function deal(force={},free){
  const got=g.flat().filter(isChest),gold=g.flat().filter(c=>c.s=='F1');
  // the captain opens every chest that landed with him. Without him, each one can still open by itself, and only its own color
  const pops=COLORS.filter(c=>got.some(x=>x.c==c&&(captain||force.pop||R()<o.pop)));
- return{g,captain,rainbow,pops,big:force.big,chests:got.length,gold:gold.length>2||gold.some(()=>force.pop||R()<o.goldpop)}}
+ return{g,captain,rainbow,pops,big:force.big,chests:got.filter(x=>pops.includes(x.c)).length,gold:gold.length>2||gold.some(()=>force.pop||R()<o.goldpop)}}
 function lineWin(a){const p=PAY[a[0]];if(!p)return[0,0];let n=1;while(n<5&&(a[n]===a[0]||a[n]==='W'))n++;return n>2?[p[n-2],n]:[0,0]}
 /* ---------- the treasure hunt ---------- */
 // spots are numbered down each reel. The captain covers size x size, with his top left corner at r, y. Past 5 he is as wide as the board and only gets taller
@@ -40,14 +40,16 @@ const newHunt=(pops,chests)=>({pops,rows:5,size:2,r:0,y:2,left:wild()?SPINS+2:SP
 const covers=f=>{const o=[];for(let a=0;a<Math.min(5,f.size);a++)for(let b=0;b<f.size;b++)o.push((f.r+a)*f.rows+f.y+b);return o};
 /* one spin: everything lands fresh, he takes what he is standing on, then walks to each chest, nearest first, taking every coin he covers on the way */
 function turn(f){f.left--;f.played++;const up=wild()?1.25:1,rows=f.pops.includes('P'),ch=rows?PCHEST:CHEST,g=Array.from({length:5*f.rows},()=>{const x=R();let k=x<ch*up?'C':x<(ch+COIN)*up?'$':0;if(!k)return 0;
-  const one=()=>({k,...cash(f),...(k=='C'?{c:any(COLORS)}:{}),...(f.pops.includes('G')&&R()<PLUS?{plus:1}:{})});return f.pops.includes('B')&&R()<DOUBLE?[one(),one()]:[one()]});
- const steps=[],left=new Set(g.keys()),take=move=>{const eat=covers(f).filter(i=>g[i]&&left.has(i));eat.forEach(i=>left.delete(i));if(move||eat.length)steps.push({r:f.r,y:f.y,size:f.size,rows:f.rows,eat});let n=0;for(const i of eat)for(const t of g[i]){if(t.k=='C')n++;if(t.plus)f.left+=1}f.chests+=n};
- take();for(;;){const go=[...left].filter(i=>g[i]&&g[i][0].k=='C').map(i=>{const r=i/f.rows|0,y=i%f.rows,dr=r<f.r?r-f.r:r>=f.r+Math.min(5,f.size)?r-f.r-Math.min(5,f.size)+1:0,dy=y<f.y?y-f.y:y>=f.y+f.size?y-f.y-f.size+1:0;return{dr,dy,d:Math.abs(dr)+Math.abs(dy)}}).sort((a,b)=>a.d-b.d)[0];if(!go)break;
-  let{dr,dy}=go;while(dr||dy){if(dr&&(!dy||Math.abs(dr)>=Math.abs(dy))){f.r+=Math.sign(dr);dr-=Math.sign(dr)}else{f.y+=Math.sign(dy);dy-=Math.sign(dy)}take(1)}}
- // growing: he takes whatever the bigger body covers. Once he fills 5 by 5, Mo' Rows opens a new row above him each time
- const grow=[];while(f.stage<(rows?6:3)&&f.chests>=GROW[f.stage][0]){const s=GROW[f.stage][1],up=f.stage++>2;f.size++;f.left+=s;if(up){f.rows++;f.r=f.y=0;grow.push({size:f.size,r:0,y:0,spins:s,rows:f.rows,row:true});continue}
-  f.r=Math.min(f.r,5-f.size);f.y=Math.min(f.y,f.rows-f.size);const n=steps.length;take(1);grow.push({size:f.size,r:f.r,y:f.y,spins:s,rows:f.rows,step:steps.splice(n)[0]})}
+  const one=()=>({k,...cash(f),...(k=='C'?{c:any(f.pops)}:{}),...(f.pops.includes('G')&&R()<PLUS?{plus:1}:{})});return f.pops.includes('B')&&R()<DOUBLE?[one(),one()]:[one()]});
+ // acts, in the order they happen: go (he moves), bite (a spot), tok (one prize out of it) and grow. The moment he has enough chests he grows,
+ // takes what the bigger body covers, and carries on from there. Once he fills 5 by 5, Mo' Rows opens a new row above him each time
+ const N=f.rows,acts=[],all=[],left=new Set(g.keys()),top=rows?6:3,at=()=>({r:f.r,y:f.y,size:f.size,rows:f.rows});
+ const under=()=>{const o=[],up=f.rows-N;for(let a=0;a<Math.min(5,f.size);a++)for(let b=0;b<f.size;b++){const y=f.y+b-up;if(y>=0)o.push((f.r+a)*N+y)}return o.filter(i=>g[i]&&left.has(i))};
+ const grow=()=>{const s=GROW[f.stage][1],row=f.stage++>2;f.size++;f.left+=s;if(row){f.rows++;f.r=f.y=0}else{f.r=Math.min(f.r,5-f.size);f.y=Math.min(f.y,f.rows-f.size)}acts.push({t:'grow',...at(),spins:s,row})};
+ const take=()=>{let grew=false;for(let u;(u=under()).length;){const i=u[0];left.delete(i);acts.push({t:'bite',i});for(const z of g[i]){all.push(z);acts.push({t:'tok',z});if(z.plus)f.left++;if(z.k=='C'&&++f.chests>=GROW[f.stage]?.[0]&&f.stage<top){grow();grew=true}}}return grew};
+ take();for(;;){const go=[...left].filter(i=>g[i]&&g[i].some(z=>z.k=='C')).map(i=>{const r=i/N|0,y=i%N,dr=r<f.r?r-f.r:r>=f.r+Math.min(5,f.size)?r-f.r-Math.min(5,f.size)+1:0,dy=y<f.y?y-f.y:y>=f.y+f.size?y-f.y-f.size+1:0;return{dr,dy,d:Math.abs(dr)+Math.abs(dy)}}).sort((a,b)=>a.d-b.d)[0];if(!go)break;
+  let{dr,dy}=go;while(dr||dy){if(dr&&(!dy||Math.abs(dr)>=Math.abs(dy))){f.r+=Math.sign(dr);dr-=Math.sign(dr)}else{f.y+=Math.sign(dy);dy-=Math.sign(dy)}acts.push({t:'go',...at()});if(take())break}}
  f.left=Math.min(f.left,MAXSPINS-f.played);
- const all=[...steps,...grow.map(x=>x.step).filter(Boolean)].flatMap(s=>s.eat).flatMap(i=>g[i]);return{g,steps,grow,win:all.reduce((s,t)=>s+t.v,0),all}}
-const K=1.1690; // line pay size, set by the simulator so that everything together returns RTP
+ return{g,acts,win:all.reduce((s,t)=>s+t.v,0),all}}
+const K=1.1760; // line pay size, set by the simulator so that everything together returns RTP
 if(typeof module!='undefined')module.exports={JP,PAY,ODDS,FREE,LINES,COLORS,K,RTP,least,deal,lineWin,isChest,newHunt,covers,turn};

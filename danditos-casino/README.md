@@ -4,7 +4,7 @@ Eleven play-money slot games and eight table games behind one lobby, sharing one
 
 | Game | What it's about |
 | --- | --- |
-| **Last Train Home** | 40 lines; tickets board a late train where every passenger has a trick, a thief robs anyone asleep, and a whale with a very full suitcase almost never makes it home |
+| **Last Train Home** | 40 lines; tickets board a late train where every passenger has a trick, a thief robs anyone asleep, and a high roller carries a large sum of cash you might collect |
 | **Mandu Pop** | 40 lines; Korean dumplings lock into a steamer, merge into bigger ones and roll for prizes, with instant wins, a second steamer and repeat wins |
 | **Boil Over** | 40 lines; shells of cash lock on the table and spins reset, with a second table, extra spins and showers of claws that boost prizes |
 | **Hội An Pearls** | 50 lines; pearls break open jars that boost a section, collect every coin, or fill three slots under a jackpot to win it |

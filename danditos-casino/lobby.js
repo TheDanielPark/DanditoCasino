@@ -28,11 +28,14 @@ const give=(k,d)=>{if(d){seen[k]=(seen[k]||0)+d;tell(k,{add:d})}},sync=k=>give(k
 function endRun(out,wait){const r=run;run={buy:0,spins:0,ok:true};if(r.off&&Object.values(busyIn).some(Boolean))run.off=true;setTimeout(()=>window.showResult?.({...r,out}),wait)}
 window.backToGame=()=>{if(now)frames[now].focus()};
 async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b').textContent=title;$('cmsg').textContent=msg;$('curtain').classList.add('shut');await wait(520);await work();$('curtain').classList.remove('shut');moving=false}
+// iPhones without a home button keep a swipe bar at the bottom of the screen. Lift the games a little so Spin stays clear of it
+if(/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=800)document.documentElement.classList.add('lift');
+const tint=k=>{let c='';try{c=getComputedStyle(frames[k].contentDocument.body).backgroundColor}catch{}$('play').style.backgroundColor=c}; // the strip under a game takes the game's color
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?SLOTS.includes(k)?'Warming up the machine':'Opening the table':'Welcome back',async()=>{
   now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k]+(houseMode?` (${MODES[houseMode]})`:'');
-  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612251810';$('frames').append(f)}
-  frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tell(k,'lobby-show');sync(k);share()});
+  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612251841';$('frames').append(f)}
+  frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tint(k);tell(k,'lobby-show');sync(k);share()});
  frames[k].focus()}
 async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
  await curtain('Dandito’s','Back to the lobby',async()=>{frames[k].classList.remove('on');$('play').classList.remove('on');$('lobby').classList.remove('off');now=null;eevee();tags();await wait(350)});
