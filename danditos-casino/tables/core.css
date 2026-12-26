@@ -53,3 +53,5 @@ html.solo #home{height:40px;display:flex;align-items:center;justify-content:cent
 /* cash out button: two lines, so big amounts fit */
 #main.two{white-space:pre-line;font-size:19px;line-height:1.12;background:#7fe0a5;box-shadow:0 5px 0 #2c7a4c}
 .opts{display:flex;justify-content:center;align-items:center;gap:6px clamp(6px,2vw,16px);flex-wrap:wrap}.opts .seg{padding:2px}.opts .seg button{min-height:40px;padding:3px clamp(6px,2.2vw,15px) 0}.opts>button{background:var(--cream);font-size:16px}.info{font-size:17px;line-height:1.2;min-height:22px;padding-top:2px}.info b{color:var(--brass)}
+
+@media(min-width:760px){#top{position:relative}#top div{margin-left:auto}#top h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
