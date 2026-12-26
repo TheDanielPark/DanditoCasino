@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Dragon Tower</title>
+<meta name="description" content="Dragon Tower, a play-money table game at Dandito's Casino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tables/core.css?v=2612260141">
+</head>
+<body>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="../tables/page.js?v=2612260141"></script>
+<div id="app"><header id="top"><h1>Dragon Tower</h1><div><button id="log" aria-label="Bet history"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8.5 8.5 0 1 1-.6 4M12.5 8v5l3.5 2"/></svg></button><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main id="stage">
+<style>
+:root{--felt:#6a3a6b;--deep:#1d0f28}
+#stage{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:7px}
+#keep{display:flex;flex-direction:column;min-height:0;width:min(100%,470px);margin:auto;height:100%}
+#beast{flex:0 1 clamp(40px,10vh,92px);min-height:34px;width:100%;overflow:visible;position:relative;z-index:1;margin-bottom:-5px}#beast .fire{transform-origin:160px 74px;transform:scale(0);transition:transform .25s}#beast.mad .fire{transform:scale(1)}#beast .shut{display:none}#beast.glad .eye{display:none}#beast.glad .shut{display:block}
+#floors{flex:1 1 0;display:flex;flex-direction:column-reverse;gap:3px;min-height:0;background:#4b3a5c;border-radius:14px 14px 6px 6px;padding:8px 8px 7px;box-shadow:inset 0 0 0 3px #2b1f3a}
+.fl{flex:1 1 0;min-height:0;display:grid;grid-template-columns:82px minmax(0,1fr);gap:7px;align-items:stretch;transition:flex-grow .22s}.fl.on{flex-grow:1.75}
+.fl span{align-self:center;font-size:15px;line-height:1;text-align:right;opacity:.75;white-space:nowrap;padding-top:3px}.fl.on span,.fl.past span{opacity:1;color:var(--brass)}
+.fl div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;min-height:0}
+.tl{min-height:0;padding:0;border-radius:7px;background:#6f5a86;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 -3px 0 #55436b}.tl:disabled{opacity:1}.fl.on .tl{background:#ffd76a;box-shadow:inset 0 -4px 0 #d69b1f}@media(hover:hover){.fl.on .tl:hover{background:#ffe9a8}}
+.tl svg{height:min(96%,46px);width:auto;max-width:90%;min-height:0;display:block}.tl.egg,.tl.trap{background:#2b1f3a;box-shadow:inset 0 2px 5px #0008}.tl.egg.me{background:#2c8a5c}.tl.trap.me{background:#c42b3a}.tl.dim{opacity:.45}.tl.new svg{animation:popin .3s cubic-bezier(.3,1.7,.5,1)}@keyframes popin{from{transform:scale(.2)}}
+#lv button{padding-inline:clamp(5px,1.9vw,14px)}
+</style>
+<div id="keep"><svg id="beast" viewBox="0 0 320 92" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g stroke="#1d0f28" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"><path d="M112 82Q70 70 60 24 40 34 14 30 26 46 20 62 36 60 42 76 56 72 66 92H112ZM208 82Q250 70 260 24 280 34 306 30 294 46 300 62 284 60 278 76 264 72 254 92H208Z" fill="#d9503f"/><path d="M60 24Q62 60 66 92M60 24Q40 48 42 76M260 24Q258 60 254 92M260 24Q280 48 278 76" fill="none"/><path d="M136 26Q124 14 126 2 142 6 148 20ZM184 26Q196 14 194 2 178 6 172 20Z" fill="#ffe9b8"/><path d="M118 92Q108 64 122 40 134 20 160 20 186 20 198 40 212 64 202 92Z" fill="#3fae62"/><path d="M152 20 160 8 168 20Z" fill="#ffd76a"/><path d="M126 78Q126 58 160 58 194 58 194 78 192 92 160 92 128 92 126 78Z" fill="#8fdd9a"/><path d="M148 70h1M171 70h1" stroke-width="6"/><path d="M140 80Q160 90 180 80" fill="none"/></g><g class="eye"><ellipse cx="140" cy="45" rx="10" ry="11" fill="#fff6d8" stroke="#1d0f28" stroke-width="3"/><ellipse cx="180" cy="45" rx="10" ry="11" fill="#fff6d8" stroke="#1d0f28" stroke-width="3"/><circle cx="142" cy="47" r="4.500" fill="#1d0f28"/><circle cx="178" cy="47" r="4.500" fill="#1d0f28"/></g><path class="shut" d="M131 48q9-10 18 0M171 48q9-10 18 0" fill="none" stroke="#1d0f28" stroke-width="4" stroke-linecap="round"/><g class="fire"><path d="M160 76Q206 92 214 140 200 130 194 146 182 134 172 156 160 138 148 156 138 134 126 146 120 130 106 140 114 92 160 76Z" fill="#ff6f3d"/><path d="M160 80Q188 96 190 124 176 116 160 134 144 116 130 124 132 96 160 80Z" fill="#ffd76a"/></g></svg><div id="floors"></div></div>
+<div class="opts"><div class="seg" id="lv"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button><button data-v="expert">Expert</button><button data-v="master">Master</button></div><button id="any" hidden>Pick a random tile</button></div>
+</main></div>
+<script src="../deposit.js?v=2612260141"></script><script src="../tables/rules.js?v=2612260141"></script><script src="../tables/core.js?v=2612260141"></script><script src="game.js?v=2612260141"></script>
+</body>
+</html>

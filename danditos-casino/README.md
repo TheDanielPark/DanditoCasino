@@ -1,6 +1,6 @@
 # Dandito's Casino
 
-Thirteen play-money slot games and eight table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+Thirteen play-money slot games and eleven table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
 
 | Game | What it's about |
 | --- | --- |
@@ -27,6 +27,9 @@ Thirteen play-money slot games and eight table games behind one lobby, sharing o
 | **Crash** | Cash out before Eevee bails out, or set an automatic cash out | 97% |
 | **Derby** | Six horses with new odds every race; win, place, show, quinella, exacta and trifecta | About 90% |
 | **Mines** | 25 tiles, 1 to 24 mines; every gem raises the prize, cash out any time | 99% |
+| **Dragon Tower** | Nine rows at five levels; find an egg on each row, cash out any time | 98% |
+| **HiLo** | Higher or lower than the last card, ties win, free skips, cash out any time | 99% |
+| **Flip** | Heads or tails, up to 20 in a row, cash out any time | 98% |
 | **Wheel** | 10 to 50 segments at three risk levels | 99% |
 
 ## Put it online with GitHub Pages
@@ -71,7 +74,7 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**, o
 
 - `index.html`: the lobby and the shared balance
 - `claw/`, `capy/`, `train/`, `brawl/`, `yoho/`, `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
-- `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`, `mines/`, `wheel/`: one folder per table game
+- `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`, `mines/`, `dragon/`, `hilo/`, `flip/`, `wheel/`: one folder per table game
 - `tables/`: what the table games share, with every rule and payout in `tables/rules.js`
 - `claw/engine.js`, `capy/engine.js`, `train/engine.js`, `brawl/engine.js`, `yoho/engine.js`, `hoian/engine.js`, `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
 

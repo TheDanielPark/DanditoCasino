@@ -59,8 +59,16 @@ const derbyWins=(k,o)=>{const[t,...h]=k.split('-'),a=h.map(Number);return t=='wi
 const fix2=x=>Math.round(x*100+1e-7)/100;
 // mines: 25 tiles. Pays 99% of fair odds for finding d gems with m mines
 const minesPays=(m,d)=>{let x=.99;for(let i=0;i<d;i++)x*=(25-i)/(25-m-i);return fix2(x)},layMines=m=>new Set(mix([...Array(25).keys()]).slice(0,m));
+// hilo: rank 0 is the ace (lowest), 12 the king. A tie wins, except that an ace can't call "lower" or a king "higher": those become "same"
+const hiloWins=(r,n,up)=>up?(r?n>=r:n>0):(r<12?n<=r:n<12),hiloChance=(r,up)=>(up?(r?13-r:12):(r<12?r+1:12))/13;
+const hiloPays=fair=>fix2(.99*fair);
+// flip: a fair coin, up to 20 in a row. Pays 98% of fair odds
+const FLIPS=20,flipPays=n=>fix2(.98*2**n);
+// dragon tower: nine rows of [tiles, eggs]. Pays 98% of fair odds
+const TOWER={easy:[4,3],medium:[3,2],hard:[2,1],expert:[3,1],master:[4,1]},FLOORS=9,towerPays=(k,n)=>fix2(.98*(TOWER[k][0]/TOWER[k][1])**n);
+const layTower=k=>Array.from({length:FLOORS},()=>new Set(mix([...Array(TOWER[k][0]).keys()]).slice(0,TOWER[k][1])));
 
 /* ---------- wheel: every segment is equally likely, and every setting pays back 99% ---------- */
 const LOWWHEEL=[1.5,1.2,1.2,1.2,0,1.2,1.2,1.2,1.2,0],MEDWHEEL={10:[0,1.9,0,1.5,0,2,0,1.5,0,3],20:[1.5,0,2,0,2,0,2,0,1.5,0,3,0,1.8,0,2,0,2,0,2,0],30:[1.5,0,1.5,0,2,0,1.5,0,2,0,2,0,1.5,0,3,0,1.5,0,2,0,2,0,1.7,0,4,0,1.5,0,2,0],40:[2,0,3,0,2,0,1.5,0,3,0,1.5,0,1.5,0,2,0,1.5,0,3,0,1.5,0,2,0,2,0,1.6,0,2,0,1.5,0,3,0,1.5,0,2,0,1.5,0],50:[2,0,1.5,0,2,0,1.5,0,3,0,1.5,0,1.5,0,2,0,1.5,0,3,0,1.5,0,2,0,1.5,0,2,0,2,0,1.5,0,3,0,1.5,0,2,0,1.5,0,1.5,0,5,0,1.5,0,2,0,1.5,0]};
 const wheelOf=(risk,n)=>risk=='low'?Array.from({length:n},(_,i)=>LOWWHEEL[i%10]):risk=='medium'?MEDWHEEL[n]:Array.from({length:n},(_,i)=>i?0:fix2(n*.99));
-if(typeof module!='undefined')module.exports={rand,ri,shoe,rank,WHEEL38,RED,OUTSIDE,rouletteOdds,rouletteWins,baccarat,bacPays,hand,isBJ,jv,dealerPlays,slots,PLINKO,plinkoPath,crashPoint,field,betChance,price,race,derbyWins,HORSES,chance,minesPays,layMines,wheelOf};
+if(typeof module!='undefined')module.exports={rand,ri,shoe,rank,WHEEL38,RED,OUTSIDE,rouletteOdds,rouletteWins,baccarat,bacPays,hand,isBJ,jv,dealerPlays,slots,PLINKO,plinkoPath,crashPoint,field,betChance,price,race,derbyWins,HORSES,chance,minesPays,layMines,hiloWins,hiloChance,hiloPays,flipPays,TOWER,towerPays,layTower,wheelOf};

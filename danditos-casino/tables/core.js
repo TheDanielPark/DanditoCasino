@@ -114,7 +114,7 @@ const start=g=>{G=g;if(g.typed){$('bet').hidden=true;$('bet').insertAdjacentHTML
  i.onkeydown=e=>{if(e.key=='Enter'){e.stopPropagation();i.blur()}}}say(bal?g.hint:'Deposit to start');g.drawBets();ui()};
 
 
-/* ---------- a game you can leave: Mines ----------
+/* ---------- games you can leave: Mines, HiLo, Flip and Dragon Tower ----------
    One bet. Every right pick raises the multiplier, one wrong pick loses it, and Cash out pays bet x multiplier. */
 const run={on:false,mult:0,stake:0,steps:0,lock:false},times=m=>m.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'×';
 const runWorth=(m=run.mult)=>Math.round(run.stake*m);

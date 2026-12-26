@@ -1,0 +1,16 @@
+let cur=ri(52),fair=1,used=false,started=cur;
+const ARROW=up=>`<svg viewBox="0 0 30 26" aria-hidden="true"><path d="${up?'M15 1 29 16H20V25H10V16H1Z':'M15 25 1 10H10V1H20V10H29Z'}" fill="#2a0f1c"/></svg>`;
+const callName=(r,up)=>up?(r==0?'Higher':r==12?'Same':'Higher or same'):(r==12?'Lower':r==0?'Same':'Lower or same');
+function stamp(card,t,k=''){const d=document.createElement('div');d.className='st';const c=cardEl(card);d.append(c);d.insertAdjacentHTML('beforeend',`<i class="${k}">${t}</i>`);$('trail').append(d);while($('trail').children.length>60)$('trail').firstChild.remove();$('trail').scrollLeft=9e9}
+function deal(card){cur=card;const n=$('now'),e=cardEl(card);n.append(e);setTimeout(()=>{while(n.children.length>1)n.firstChild.remove()},360)}
+const fresh=()=>{fair=1;used=true;$('trail').innerHTML='';stamp(cur,'Start')};
+async function guess(up){if(run.lock)return;if(!run.on){if(busy)return;if(!runStart())return;fresh()}
+ const r=rank(cur),p=hiloChance(r,up),n=ri(52),win=hiloWins(r,rank(n),up);run.lock=true;ui();deal(n);await wait(calm?60:400);
+ if(win){fair/=p;run.lock=false;runStep(hiloPays(fair),$('now'));stamp(n,(up?'▲ ':'▼ ')+times(run.mult),'w');ui()}
+ else{stamp(n,(up?'▲':'▼')+' Lost','l');say(`${RANKS[rank(n)]} is ${rank(n)>r?'higher':rank(n)<r?'lower':'the same'}. The bet is lost`);runEnd(false,`${callName(r,up)} than ${RANKS[r]}`.replace('Same than','Same as').replace('or same than','or same as'),`Drew ${RANKS[rank(n)]} after ${run.steps} right`)}}
+function skip(){if(run.lock||busy&&!run.on)return;const n=ri(52);deal(n);if(run.on)stamp(n,'Skip');ui()}
+$('hi').onclick=()=>guess(true);$('lo').onclick=()=>guess(false);$('skip').onclick=skip;deal(cur);
+runGame({wait:'Higher or lower?',hint:'Will the next card be higher or lower?',deal(){fresh();say('Higher or lower than this card?')},cash:()=>runEnd(true,`Cashed out at ${times(run.mult)}`,`${run.steps} right in a row`),
+ keys:k=>{const f={h:()=>guess(true),arrowup:()=>guess(true),l:()=>guess(false),arrowdown:()=>guess(false),s:skip}[k];if(f){const need=k=='s'?'skip':'hi';if(!$(need).disabled)f();return true}},
+ ui(){const r=rank(cur),off=run.lock||(busy&&!run.on)||(!busy&&!(staked()>0&&staked()<=bal));for(const[id,up]of[['hi',true],['lo',false]]){const p=hiloChance(r,up);$(id).disabled=off;$(id).innerHTML=`${ARROW(up)}<span>${callName(r,up)}</span><b>${times(hiloPays((run.on?fair:1)/p))}</b><small>${(p*100).toFixed(1)}% chance</small>`}$('skip').disabled=run.lock||(busy&&!run.on)},
+ help:()=>`<h2>HiLo</h2><p class="l">Guess whether the next card will be higher or lower than the one showing. The same rank counts as a win both ways. Each right guess multiplies your prize, one wrong guess loses the bet, and you can cash out after any right guess.</p><p class="l">Aces are lowest and kings are highest, so an ace offers Higher or Same, and a king offers Lower or Same.</p><p class="l">Skip the card for free, as often as you like. Every card comes from a full 52-card deck, so earlier cards don’t change the odds.</p><table><tr><th>Card</th><th>Higher or same</th><th>Lower or same</th></tr>${[0,1,3,6,9,11,12].map(r=>`<tr><td>${RANKS[r]}</td><td>${times(hiloPays(1/hiloChance(r,true)))}</td><td>${times(hiloPays(1/hiloChance(r,false)))}</td></tr>`).join('')}</table><p>Pays back 99% over time. Keyboard: H higher, L lower, S skip. Play money only.</p>`});

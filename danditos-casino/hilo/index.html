@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Only this site's own scripts may run, and it may only contact the addresses listed here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>HiLo</title>
+<meta name="description" content="HiLo, a play-money table game at Dandito's Casino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../tables/core.css?v=2612260141">
+</head>
+<body>
+<a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
+<script src="../tables/page.js?v=2612260141"></script>
+<div id="app"><header id="top"><h1>HiLo</h1><div><button id="log" aria-label="Bet history"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8.5 8.5 0 1 1-.6 4M12.5 8v5l3.5 2"/></svg></button><button id="help" aria-label="How to play">?</button><button id="mute" aria-label="Turn sound off"><svg width="22" height="20" viewBox="0 0 22 20"><path d="M1 7h4l6-5v16l-6-5H1Z" fill="currentColor"/><path id="snd" d="M14 6q3 4 0 8M17 3q6 7 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></button></div></header>
+<main id="stage">
+<style>
+:root{--felt:#0f7a78;--deep:#06302f}
+#stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;--cw:clamp(76px,min(25vw,20vh),168px)}
+#trail{--cw:clamp(30px,5.4vh,44px);display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;min-height:calc(var(--cw)*1.42 + 22px);padding:3px 2px 0;align-items:flex-start}#trail::before,#trail::after{content:"";margin:auto}#trail .card.in{animation:none}
+.st{flex:none;display:grid;justify-items:center;font-size:14px;line-height:1;gap:4px}.st i{font-style:normal;padding:4px 5px 1px;border-radius:6px;background:#0005;white-space:nowrap}.st i.w{background:#7fe0a5;color:var(--ink)}.st i.l{background:#ff9d9d;color:var(--ink)}
+#tbl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,2.4vw,26px);align-items:center;width:min(100%,760px);margin:auto;min-height:0}
+.call{display:grid;justify-items:center;align-content:center;gap:5px;height:calc(var(--cw)*1.42);min-height:112px;padding:8px 4px 5px;border-radius:16px;font-size:clamp(15px,4.200vw,19px);line-height:1.05}.call svg{width:30px;height:26px}#hi{background:#ffd76a}#lo{background:#b9d4ff}.call b{font:400 clamp(20px,5.800vw,30px)/1 Limelight}.call small{font-size:14px;font-weight:700}
+#now{width:var(--cw);height:calc(var(--cw)*1.42);position:relative}#now .card{position:absolute;inset:0}
+</style>
+<div id="trail" aria-label="Cards this round"></div>
+<div id="tbl"><button class="call" id="lo"></button><div id="now"></div><button class="call" id="hi"></button></div>
+<div class="opts"><button id="skip">Skip this card</button></div>
+</main></div>
+<script src="../deposit.js?v=2612260141"></script><script src="../tables/rules.js?v=2612260141"></script><script src="../tables/core.js?v=2612260141"></script><script src="game.js?v=2612260141"></script>
+</body>
+</html>
