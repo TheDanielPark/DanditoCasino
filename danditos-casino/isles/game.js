@@ -116,7 +116,7 @@ async function count(el,from,to,D,pre=''){const t0=performance.now();for(;;){con
 /* ---------- a spin ---------- */
 async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');$('info').textContent='';say('');ui();
- document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));
+ document.querySelectorAll('.lizard,.lines').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));
  force||=lucky(.0256,()=>({six:true}));const d=deal(force||{});force=null;const old=g;g=d.g;
  if(d.tremor){say('Tremor! Gems are falling');snd.rumble(1.3);shake(7,1300);vols.forEach(v=>{v.classList.add('peek');setTimeout(()=>v.classList.remove('peek'),1500)})}
  const stops=[0,1,2,3,4].map(r=>{
@@ -134,7 +134,7 @@ async function spin(){
    const l=document.createElement('div');l.className='lizard';l.innerHTML='<svg preserveAspectRatio="xMidYMid meet"><use href="#s-W3"/></svg><b class="w">WILD</b>';reels[r].append(l);
    [0,1,2,3].forEach(k=>tone(500+k*160+n*60,k*.07,.08,'square',.035));
    await anim(l,[{transform:'translateY(100%)'},{transform:'translateY(30%)',offset:.4},{transform:'translateY(38%)',offset:.55},{transform:'none'}],{duration:620,easing:'ease-in-out'})}))}
-  total=round(d.win*bet);reels.forEach(r=>r.classList.add('lose'));d.hit.forEach(i=>cell(i).classList.add('win'));
+  total=round(d.win*bet);reels.forEach(r=>r.classList.add('lose'));d.hit.forEach(i=>cell(i).classList.add('win'));winLines($('reels'),d.won.map(w=>w.filter(([r,y])=>y==1||!d.geckos.includes(r))),5,3);
   if(total){snd.win(Math.min(6,d.win*2|0));bal+=total;ui();$('info').textContent='Win '+money(total);d.win>=10?await bigWin(total):0}
  }
  const flying=feed(d);
@@ -177,7 +177,7 @@ async function bonus(d){
   vols[k].classList.remove('peek');vols[k].classList.add('awake');level(k,6);const[x,y]=crater(k);fount(x,y,160,[COL[k],COL[k],'#fff'],15,{d:.009,s:6});snd.boom();shake(13,700);say(VOL[k].n+' is awake!');await wait(850)}
  vols.forEach((v,i)=>v.classList.toggle('dim',!d.wake.includes(i)));
  await popup(`<h2>${d.wake.length==3?'Full eruption!':d.wake.map(k=>VOL[k].n).join(' + ')+' woke up!'}</h2>${d.wake.map(k=>`<div class="pw">${gemIcon(k)}<div><b>${VOL[k].n}: ${VOL[k].p.toLowerCase()}</b><br>${VOL[k].d}</div></div>`).join('')}<p>Press Respin. Gems lock in place, and each new gem resets you to 3 respins. Fill a reel and it bursts: it pays, clears, and climbs the lava ladder.</p>${d.wake.length<3?'<p>Watch for a gem of another colour. It might wake its volcano too and add that power on top.</p>':''}`,'Start');
- document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));$('info').textContent='';document.body.classList.add('bonus');
+ document.querySelectorAll('.lizard,.lines').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));$('info').textContent='';document.body.classList.add('bonus');
  const h=begin(d.wake,d.g.flat()),view=h.c.map((c,i)=>c&&!h.seed.includes(i)?{...c}:null);let paid=0,first=true;
  const put=i=>{cell(i).className='cell';cell(i).innerHTML=view[i]?gem(view[i]):''};
  reels.forEach((_,r)=>strip(r).innerHTML='<div class="cell"></div>'.repeat(3));view.forEach((_,i)=>put(i));
@@ -258,8 +258,8 @@ window.onMode=()=>{DENS.splice(5,3,...(houseMode?[1000,10000,100000]:[]));if(!DE
 $('den').onclick=()=>{if(busy)return;
  const H=`<h2>Coin size</h2><p>Bets, wins, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`;
  $('over').innerHTML=`<div class="card">${H}</div>`;$('over').style.display='grid';$('no').onclick=close;
- $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show();ui();say(bal<bet?'Deposit or pick a smaller bet':`Playing ${coinText(den)} coins`)})};
-$('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){cred=b;bet=cred*den;ui();document.querySelectorAll('.lizard').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show()}};
+ $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();document.querySelectorAll('.lizard,.lines').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show();ui();say(bal<bet?'Deposit or pick a smaller bet':`Playing ${coinText(den)} coins`)})};
+$('bets').onclick=e=>{const b=+e.target.dataset.b;if(b&&!busy){cred=b;bet=cred*den;ui();document.querySelectorAll('.lizard,.lines').forEach(e=>e.remove());reels.forEach(r=>r.classList.remove('lose'));show()}};
 const press=()=>{if(ready){const r=ready;ready=null;r()}else if(skippable)hurry();else spin()};
 $('spin').onclick=press;
 /* Space and Enter play the game whatever was clicked last. The Spin button never keeps focus, because a browser

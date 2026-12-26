@@ -24,9 +24,11 @@ addEventListener('message',e=>{const m=e.data,k=Object.keys(frames).find(k=>fram
  if(m.ev=='deposit'){pay();run.buy+=n}if(m.ev=='spin'){run.spins++;run[SLOTS.includes(k)?'slots':'tables']=true}if(houseMode&&(m.ev=='deposit'||m.ev=='spin'))run.off=true;if(m.ev=='admin')run.ok=false;if(m.ev=='cash')endRun(n,600)});
 const tell=(k,m)=>{try{frames[k].contentWindow.postMessage(m,'*')}catch{}};
 // Send a game money. It is counted as already reported, so the game's reply changes nothing.
-const give=(k,d)=>{if(d){seen[k]=(seen[k]||0)+d;tell(k,{add:d})}},sync=k=>give(k,wallet-(seen[k]||0));
+const give=(k,d)=>{if(d){window.onGive?.(k,d);seen[k]=(seen[k]||0)+d;tell(k,{add:d})}},sync=k=>give(k,wallet-(seen[k]||0));
 function endRun(out,wait){const r=run;run={buy:0,spins:0,ok:true};if(r.off&&Object.values(busyIn).some(Boolean))run.off=true;setTimeout(()=>window.showResult?.({...r,out}),wait)}
 window.backToGame=()=>{if(now)frames[now].focus()};
+// what the trophy needs to know
+window.casino={gameOf:w=>Object.keys(frames).find(k=>frames[k].contentWindow===w),isSlot:k=>SLOTS.includes(k),now:()=>now,name:k=>GAMES[k]};
 async function curtain(title,msg,work){moving=true;$('curtain').querySelector('b').textContent=title;$('cmsg').textContent=msg;$('curtain').classList.add('shut');await wait(520);await work();$('curtain').classList.remove('shut');moving=false}
 // iPhones without a home button keep a swipe bar at the bottom of the screen. Lift the games a little so Spin stays clear of it
 if(/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=800)document.documentElement.classList.add('lift');
@@ -34,10 +36,10 @@ const tint=k=>{let c='';try{c=getComputedStyle(frames[k].contentDocument.body).b
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?SLOTS.includes(k)?'Warming up the machine':'Opening the table':'Welcome back',async()=>{
   now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k]+(houseMode?` (${MODES[houseMode]})`:'');
-  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612252238';$('frames').append(f)}
-  frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tint(k);tell(k,'lobby-show');sync(k);share()});
+  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612252314';$('frames').append(f)}
+  frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tint(k);window.onGame?.(k);tell(k,'lobby-show');sync(k);share()});
  frames[k].focus()}
-async function leave(){if(moving||!now)return;const k=now;tell(k,'lobby-hide');
+async function leave(){if(moving||!now)return;const k=now;window.onGame?.(null);tell(k,'lobby-hide');
  await curtain('Dandito’s','Back to the lobby',async()=>{frames[k].classList.remove('on');$('play').classList.remove('on');$('lobby').classList.remove('off');now=null;eevee();tags();await wait(350)});
  document.querySelector(`[data-g="${k}"]`).focus({preventScroll:true})}
 // Two rooms share the same grid

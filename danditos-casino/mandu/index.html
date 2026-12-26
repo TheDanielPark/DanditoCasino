@@ -60,7 +60,7 @@ h1{font-size:clamp(27px,8vw,36px);line-height:1;color:var(--cream);-webkit-text-
 .sp{overflow:hidden;padding:0}.sp i{display:block;padding:calc(5% + 1px);background:radial-gradient(#5a3216 34%,transparent 36%),repeating-linear-gradient(90deg,#c08a45 0 9px,#a87434 9px 12px)}.sp i svg{width:100%;height:100%;display:block}
 .pc.live{z-index:4}.pc.live .bd{animation:hug .28s infinite alternate}@keyframes hug{to{transform:scale(1.05,.95);filter:brightness(1.12)}}.pc.again .bd{animation:hug .1s 4 alternate}
 /* the rolling window in a big mandu */
-.win{position:absolute;left:9%;right:9%;bottom:9%;height:43%;overflow:hidden;border-radius:12px;background:var(--ink);border:3px solid var(--gold);color:#fff;container-type:size}.row .win{left:33%;right:4%;bottom:15%;height:66%}.win::after{content:'';position:absolute;inset:0;background:linear-gradient(#2b0f2ee6,transparent 32% 68%,#2b0f2ee6)}
+.win:not(.cell){position:absolute;left:9%;right:9%;bottom:9%;height:43%;overflow:hidden;border-radius:12px;background:var(--ink);border:3px solid var(--gold);color:#fff;container-type:size}.row .win{left:33%;right:4%;bottom:15%;height:66%}.win:not(.cell)::after{content:'';position:absolute;inset:0;background:linear-gradient(#2b0f2ee6,transparent 32% 68%,#2b0f2ee6)}
 .rs{will-change:transform}.rs>div{height:100cqh;display:grid;place-items:center;white-space:nowrap}.rs span{font:400 min(78cqh,calc(168cqw/var(--n,5)))/1 BHS}.rs em{font:400 min(62cqh,calc(168cqw/var(--n,5)))/1 BHS;font-style:normal;color:#fff;border-radius:6px;padding:.1em .25em}.rs em.jGRAND{color:var(--ink)}.win.hit{animation:wh .16s 6 alternate}.win.hit::after{display:none}@keyframes wh{to{background:var(--gold);color:var(--ink);transform:scale(1.07)}}
 .pc.paid .bd{filter:brightness(.8)}.val{position:absolute;left:50%;bottom:4%;translate:-50% 0;font:400 min(calc(var(--ch)*.4),calc(var(--c)*1.5/var(--n,5)))/1 BHS;color:var(--gold);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap}
 .gain{position:fixed;z-index:9;translate:-50% -50%;pointer-events:none;font:400 27px/1 BHS;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;white-space:nowrap}.gain.big{font-size:36px;color:var(--gold)}
@@ -94,7 +94,7 @@ h1{font-size:clamp(27px,8vw,36px);line-height:1;color:var(--cream);-webkit-text-
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
-<script src="page.js?v=2612252238"></script>
+<script src="page.js?v=2612252314"></script>
 <div id="world"><div id="street" aria-hidden="true"></div><div id="tent"></div>
 <main>
 <div id="top"><h1>Mandu Pop<i aria-hidden="true">만두</i></h1></div>
@@ -107,6 +107,6 @@ h1{font-size:clamp(27px,8vw,36px);line-height:1;color:var(--cream);-webkit-text-
 </main></div>
 <div id="bigw"><b></b><span></span></div>
 <div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
-<script src="../deposit.js?v=2612252238"></script><script src="engine.js?v=2612252238"></script><script src="art.js?v=2612252238"></script><script src="game.js?v=2612252238"></script>
+<script src="../deposit.js?v=2612252314"></script><script src="engine.js?v=2612252314"></script><script src="art.js?v=2612252314"></script><script src="game.js?v=2612252314"></script>
 </body>
 </html>

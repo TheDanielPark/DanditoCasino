@@ -22,19 +22,24 @@ const L25='11111 00000 22222 01210 21012 00100 22122 12221 10001 10101 12121 010
 // what a group of n pays, as a multiple of the symbol's price for five
 const SIZEPAY=[[5,1],[6,1.5],[7,2],[8,3],[9,5],[10,7],[11,12],[13,20],[15,40],[20,100]],sizePay=n=>{let v=0;for(const[a,b]of SIZEPAY)if(n>=a)v=b;return v};
 /* Capybara Hot Springs: 5 reels of 4, 1,024 ways. A giant capybara counts as two wilds on every reel it covers.
-   One bath bucket each on reels 1, 3 and 5 spins the wheel, and every slice is free games with a capybara 1, 2 or 3 reels wide. */
+   One bath bucket each on reels 1, 3 and 5 spins the wheel, and every slice is free games with a capybara 1, 2 or 3 reels wide.
+   Six or more babies anywhere on the board start the stampede. */
 const RTP=.96;
 const PAY={Y:[7,8,24,90],T:[8,6,18,70],B:[9,5,14,50],L:[10,4,10,36],R:[11,3,8,28],A:[14,1.5,4,14],K:[14,1.5,4,14],Q:[15,1,3,10],J:[15,1,3,10]};
-const ODDS={bucket:.187,wild:.018,visit:.03},STRIP=Object.entries(PAY).map(([k,v])=>[k,v[0]]),plain=()=>({s:pickW(STRIP)[0]});
-const spinCells=(p=ODDS.wild)=>[0,1,2,3,4].map(r=>[0,1,2,3].map(()=>r&&R()<p?{s:'W'}:plain()));
+const ODDS={bucket:.167,wild:.018,visit:.03,baby:.084},HERD=6,STRIP=Object.entries(PAY).map(([k,v])=>[k,v[0]]),plain=()=>({s:pickW(STRIP)[0]});
+const spinCells=(p=ODDS.wild,q=0)=>[0,1,2,3,4].map(r=>[0,1,2,3].map(()=>r&&R()<p?{s:'W'}:q&&R()<q?{s:'C'}:plain()));
+const babiesOn=g=>g.flatMap((c,r)=>c.map((x,y)=>x.s=='C'?[r,y]:0).filter(Boolean));
 const under=(b,r)=>r>=b.r&&r<b.r+b.w,soak=(g,b)=>g.map((c,r)=>under(b,r)?[{s:'W'},{s:'W'},{s:'-'},{s:'-'}]:c);
 /* the surprise drop: a capybara 1 to 5 reels wide falls in. All 5 is a full bath and pays FULL */
 const DROP=[[1,76],[2,18],[3,5],[4,.9],[5,.25]],FULL=500;
 // the wheel: how wide the capybara is, and how many free games
 const WHEEL=[[1,60],[2,31],[3,9]],GAMES={1:12,2:9,3:8};
-function deal(f={}){const g=spinCells();let buckets=0;for(const r of[0,2,4])if(f.wheel||!f.drop&&R()<ODDS.bucket){g[r][int(4)]={s:'E'};buckets++}
- let drop=null;if(buckets<3&&(f.drop||R()<ODDS.visit)){const w=f.drop||pickW(DROP)[0];drop={w,r:w>4?0:1+int(5-w)}}
- const won=drop?.w>4?[{s:'Y',n:5,v:FULL/K,cells:g.flatMap((c,r)=>c.map((_,y)=>[r,y]))}]:wayWins(drop?soak(g,drop):g,PAY);return{g,drop,buckets,won,wheel:buckets>2?(f.wheel||pickW(wild()?[[1,30],[2,40],[3,30]]:WHEEL)[0]):0}}
+function deal(f={}){const g=spinCells(ODDS.wild,f.wheel||f.drop?0:ODDS.baby);let buckets=0;for(const r of[0,2,4])if(f.wheel||!f.drop&&!f.babies&&R()<ODDS.bucket){g[r][int(4)]={s:'E'};buckets++}
+ // one bonus at a time: the wheel wins, and a forced herd is topped up or thinned to size
+ let herd=babiesOn(g);if(f.babies){for(const[r,y]of shuffle(herd).slice(f.babies))g[r][y]=plain();const free=shuffle(g.flatMap((c,r)=>c.map((x,y)=>PAY[x.s]?[r,y]:0).filter(Boolean)));while(babiesOn(g).length<f.babies){const[r,y]=free.pop();g[r][y]={s:'C'}}herd=babiesOn(g)}
+ if(buckets>2&&herd.length>=HERD){shuffle(herd).slice(HERD-1).forEach(([r,y])=>g[r][y]=plain());herd=babiesOn(g)}
+ let drop=null;if(buckets<3&&herd.length<HERD&&(f.drop||R()<ODDS.visit)){const w=f.drop||pickW(DROP)[0];drop={w,r:w>4?0:1+int(5-w)}}
+ const won=drop?.w>4?[{s:'Y',n:5,v:FULL/K,cells:g.flatMap((c,r)=>c.map((_,y)=>[r,y]))}]:wayWins(drop?soak(g,drop):g,PAY);return{g,drop,buckets,babies:herd.length,won,wheel:buckets>2?(f.wheel||pickW(wild()?[[1,30],[2,40],[3,30]]:WHEEL)[0]):0}}
 /* free games: after every spin the capybara paddles a reel over and every second time its multiplier goes up by 1. A bucket adds a game,
    and now and then it stretches out and gets a reel wider */
 const MOREGAME=.14,GROW=.025;
@@ -42,5 +47,11 @@ const newSwim=w=>({n:GAMES[w],i:0,b:{r:1+int(5-w),w,x:1,d:R()<.5?1:-1}});
 function swim(f){f.i++;const g=spinCells(.01),b={...f.b},more=f.n<40&&R()<MOREGAME;if(more){const r=any([0,1,2,3,4].filter(r=>!under(b,r)));g[r][int(4)]={s:'E'};f.n++}
  const won=wayWins(soak(g,b),PAY);for(const w of won)w.x=b.r<w.n?b.x:1;const n=f.b;let grow=false;if(f.i<f.n){if(n.w<3&&R()<GROW*(wild()?3:1)){grow=true;n.w++;if(n.r+n.w>5)n.r--}else{if(n.r+n.d<1||n.r+n.d+n.w>5)n.d*=-1;if(n.r+n.d>=1&&n.r+n.d+n.w<=5)n.r+=n.d}if(wild()||f.i%2==0)n.x++}
  return{g,won,b,next:{...n},grow,more}}
+/* the stampede: on every spin a herd of babies runs through and some of them sit down as wilds. Now and then one falls asleep and stays to the end */
+const RUNS=8,SITS=[[2,38],[3,34],[4,18],[5,7],[6,3]],NAP=.25,NAPS=3;
+const newHerd=()=>({n:RUNS,i:0,naps:[]});
+function stampede(f){f.i++;const g=spinCells(0),is=(l,r,y)=>l.some(p=>p[0]==r&&p[1]==y);const had=f.naps.map(p=>[...p]);for(const[r,y]of had)g[r][y]={s:'W',b:1};const before=g.map(c=>[...c]);
+ const free=[];for(let r=1;r<5;r++)for(let y=0;y<4;y++)if(!is(had,r,y))free.push([r,y]);const sit=shuffle(free).slice(0,pickW(SITS)[0]+(wild()?2:0));for(const[r,y]of sit)g[r][y]={s:'W',b:1};
+ const nap=f.i<f.n&&f.naps.length<NAPS&&R()<NAP*(wild()?1.6:1)?sit[0]:null;if(nap)f.naps.push(nap);return{before,g,had,sit,nap,won:wayWins(g,PAY)}}
 const K=.0222;
-if(typeof module!='undefined')module.exports={RTP,K,deal,newSwim,swim};
+if(typeof module!='undefined')module.exports={RTP,K,deal,newSwim,swim,newHerd,stampede};

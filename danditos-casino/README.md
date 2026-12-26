@@ -5,7 +5,7 @@ Thirteen play-money slot games and eight table games behind one lobby, sharing o
 | Game | What it's about |
 | --- | --- |
 | **The Claw** | 6 by 6 board where groups of plushies win and charge up a claw that grabs, swaps and drops wilds; tokens open a prize machine where you aim the claw yourself |
-| **Capybara Hot Springs** | giant capybaras soak whole reels and multiply the wins, and a wheel sends you into a round of free games at the springs |
+| **Capybara Hot Springs** | giant wild capybaras soak whole reels, a wheel sends you into a round of free games at the springs, and six baby capybaras start a stampede that leaves wilds behind |
 | **Last Train Home** | 40 lines; tickets board a late train where every passenger has a trick, a thief robs anyone asleep, and a high roller carries a large sum of cash you might collect |
 | **Mandu Pop** | 40 lines; Korean dumplings lock into a steamer, merge into bigger ones and roll for prizes, with instant wins, a second steamer and repeat wins |
 | **Boil Over** | 40 lines; shells of cash lock on the table and spins reset, with a second table, extra spins and showers of claws that boost prizes |

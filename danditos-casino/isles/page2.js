@@ -13,11 +13,11 @@ const POOL=[0,1,2,3,4].map(r=>Object.keys(SYM).filter(k=>k!='W'||(r>0&&r<4)).map
 const orb=()=>({s:'O',k:R()*3|0,v:pick(VALS)});
 const rcell=r=>R()<PORB?orb():{s:pick(POOL[r])};
 function ways(g){
- let total=0;const hit=new Set();
+ let total=0;const hit=new Set(),won=[];
  for(const s in SYM){if(s=='W')continue;let n=0,m=1;
   while(n<5){const k=g[n].filter(c=>c.s==s||c.s=='W').length;if(!k)break;m*=k;n++}
-  if(n>2){total+=m*SYM[s].pay[n-3];for(let r=0;r<n;r++)g[r].forEach((c,y)=>(c.s==s||c.s=='W')&&hit.add(r*3+y))}}
- return{total,hit};
+  if(n>2){total+=m*SYM[s].pay[n-3];won.push(g.slice(0,n).flatMap((q,r)=>q.map((c,y)=>c.s==s||c.s=='W'?[r,y]:0).filter(Boolean)));for(let r=0;r<n;r++)g[r].forEach((c,y)=>(c.s==s||c.s=='W')&&hit.add(r*3+y))}}
+ return{total,hit,won};
 }
 function deal(force={}){
  const g=[0,1,2,3,4].map(r=>[0,1,2].map(()=>rcell(r)));
@@ -33,7 +33,7 @@ function deal(force={}){
   direct=wake.size;if(direct)for(const k of[0,1,2])if(!wake.has(k)&&R()<CHAIN)wake.add(k)}
  const first=ways(g),geckos=[1,2,3].filter(r=>g[r].some((c,y)=>c.s=='W'&&first.hit.has(r*3+y)));
  const end=geckos.length?ways(g.map((col,r)=>geckos.includes(r)?col.map(()=>({s:'W'})):col)):first;
- return{g,tremor,six,wake:[...wake],direct,geckos,win:end.total,hit:end.hit};
+ return{g,tremor,six,wake:[...wake],direct,geckos,win:end.total,hit:end.hit,won:end.won};
 }
 const awake=h=>h.wake[R()*h.wake.length|0],asleep=h=>[0,1,2].filter(k=>!h.wake.includes(k));
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses

@@ -79,7 +79,7 @@ function land(r,col,a,ms){const s=strip(r),n=col.length,at=LOOP*(1-(a.effect.get
  s.innerHTML=col.map(cellHTML).join('')+seen.join('');
  return anim(s,[{transform:`translateY(calc(var(--ch)*-${n+at-k}))`,easing:ms>500?'cubic-bezier(.25,.55,.5,1)':'cubic-bezier(.4,.5,.7,1)'},{transform:'translateY(calc(var(--ch)*.12))',offset:1-130/Math.max(ms,200)},{transform:'none'}],{duration:calm?1:ms}).then(()=>{while(s.children.length>n)s.lastChild.remove()})}
 async function spinReels(g,quick){
- $('reels').classList.remove('dim');G=g;const rolls=reels.map((_,r)=>roll(r));let hats=0,bottles=0;const lit=[];
+ document.querySelectorAll('.lines').forEach(e=>e.remove());$('reels').classList.remove('dim');G=g;const rolls=reels.map((_,r)=>roll(r));let hats=0,bottles=0;const lit=[];
  for(let r=0;r<5;r++){
   const wheel=!feat&&bottles>=2,build=!feat&&hats>=4&&hats+(5-r)*3>=6,slow=wheel||build;
   if(slow){lock();rolls[r].playbackRate=.3;reels[r].classList.add('tease');lit.forEach(([e,s])=>{if(wheel&&s=='S'||build&&s=='H')e.classList.add('live')});$('reels').classList.add('dim');
@@ -92,7 +92,7 @@ async function spinReels(g,quick){
   if(r<4&&!slow&&!skippable)unlock()}
 }
 const waysPay=w=>w.reduce((s,x)=>s+x.x,0)*K*bet;
-function light(won){$('reels').classList.add('dim');for(const w of won)for(let r=0;r<w.n;r++)G[r].forEach((c,y)=>(c.s==w.k||c.s=='W')&&cell(r,y).classList.add('win'))}
+function light(won){$('reels').classList.add('dim');for(const w of won)for(let r=0;r<w.n;r++)G[r].forEach((c,y)=>(c.s==w.k||c.s=='W')&&cell(r,y).classList.add('win'));winLines($('reels'),won.map(w=>G.slice(0,w.n).flatMap((q,r)=>q.map((c,y)=>c.s==w.k||c.s=='W'?[r,y]:0).filter(Boolean))),5,G[0].length)}
 const waysText=won=>{const n=won.reduce((s,w)=>s+w.ways,0);return n>1?`${n.toLocaleString('en-US')} winning ways`:'Winner!'};
 const hop=()=>{const s=$('frog');s.classList.remove('hop');s.offsetWidth;s.classList.add('hop')};$('frog').addEventListener('animationend',e=>e.animationName=='hop'&&$('frog').classList.remove('hop'));
 const mouth=on=>$('frog').classList.toggle('open',on);

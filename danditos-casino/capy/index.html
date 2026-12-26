@@ -67,6 +67,7 @@ h1{font-size:clamp(26px,7.8vw,38px);line-height:1;color:var(--cream);-webkit-tex
 #bigw{position:fixed;inset:0;z-index:7;display:none;place-content:center;cursor:pointer;background:color-mix(in srgb,var(--ink) 62%,transparent);padding:10px}#bigw b,#bigw span{font:400 clamp(28px,8.6vw,68px)/1.15 DISP;color:var(--gold);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}#bigw span{color:#fff}
 .fly{position:fixed;z-index:7;pointer-events:none;width:46px;height:46px;margin:-23px;display:grid;place-items:center}.fly svg{width:100%;height:100%;overflow:visible}.fly>b{font:400 26px/1 DISP;color:var(--gold);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap}
 #wheelr{position:fixed;inset:0;z-index:6;background:color-mix(in srgb,var(--ink) 84%,transparent);display:grid;place-content:center;justify-items:center;gap:16px;padding:12px}#wheelr h2{font-size:30px;color:var(--gold)}.whl{position:relative;width:min(84vw,340px,56dvh)}.whl svg{width:100%;display:block;overflow:visible}.whl>i{position:absolute;left:50%;top:-12px;translate:-50%;border:15px solid transparent;border-top:28px solid #fff;filter:drop-shadow(0 3px 0 var(--ink))}#wheelr.hit .whl{animation:pop .22s 4 alternate}#wheelr .wn{max-width:330px;font-size:17px;line-height:1.25}#go{min-width:170px;min-height:56px;font:400 23px/1 DISP;background:var(--acc);color:#fff;border-radius:28px}
+.lane{position:absolute;top:0;bottom:0;width:calc(100%/var(--cols));z-index:1;pointer-events:none;border-radius:8px;background:#ffd23c40;animation:tz .16s infinite alternate}
 
 h1{font-size:clamp(20px,6.4vw,34px)}#hero{max-width:52%}
 .block{position:absolute;top:0;height:100%;width:calc(var(--w)*20%);z-index:2;padding:2px;will-change:transform}.block>div{height:100%;border-radius:11px;overflow:hidden;box-shadow:inset 0 0 0 3px var(--ink);position:relative}.block svg{width:100%;height:100%;display:block}.block b{position:absolute;left:50%;top:5px;translate:-50%;font:400 min(30px,calc(var(--c)*.4))/1 DISP;color:var(--gold);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;white-space:nowrap;z-index:2}.block.win>div{box-shadow:inset 0 0 0 5px var(--gold),0 0 18px var(--gold)}
@@ -75,13 +76,21 @@ h1{font-size:clamp(20px,6.4vw,34px)}#hero{max-width:52%}
 .falling{position:fixed;z-index:7;pointer-events:none;border-radius:11px;overflow:hidden;box-shadow:0 0 0 3px var(--ink)}.falling svg{width:100%;height:100%;display:block}.pick.wide svg{width:auto;height:150px;border-radius:12px;box-shadow:0 0 0 3px var(--ink)}
 .wd svg{width:100%}
 .pick.wide svg{overflow:hidden}
+/* the capybara is the wild: gold behind it, and the word right on it */
+.cell.sW{background:radial-gradient(circle at 50% 42%,#fff6c4,#ffcf4a 78%);box-shadow:inset 0 0 0 3px #e8462c,inset 0 0 0 5px #fff3b8}
+.block>div::after{content:"";position:absolute;inset:0;border-radius:11px;box-shadow:inset 0 0 0 5px #ffcf4a;pointer-events:none}
+.block .wl{position:absolute;z-index:2;left:0;right:0;bottom:7%;padding:.16em 0 .12em;background:#e8462c;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px #ffcf4a;font:400 min(calc(var(--c)*(.27 + var(--w)*.1)),58px)/1 DISP;color:#fff;-webkit-text-stroke:.24em var(--ink);paint-order:stroke fill;text-align:center;white-space:nowrap;animation:wlp .9s ease-in-out infinite alternate}@keyframes wlp{from{transform:scale(1)}to{transform:scale(1.07)}}
+/* baby capybaras */
+.cell.sC{background:radial-gradient(circle,#e9fbf9,#a9e3df 85%)}.cell.sC svg{transform:scale(1.08)}
+.run{position:fixed;z-index:7;pointer-events:none;will-change:transform}.run>div{animation:gal .17s ease-in-out infinite alternate}@keyframes gal{from{transform:translateY(4%) rotate(3deg)}to{transform:translateY(-13%) rotate(-5deg)}}.run svg{display:block;width:100%;height:100%;overflow:visible}
+.nap{position:absolute;z-index:2;width:20%;height:25%;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#efe6ff,#b79bf0 80%);box-shadow:inset 0 0 0 3px #7a5bd0,inset 0 0 0 5px #efe6ff}.nap svg{width:calc(min(var(--ch),var(--c))*.84);height:calc(min(var(--ch),var(--c))*.84);overflow:visible;display:block}
 
 </style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
-<script src="page.js?v=2612252238"></script>
+<script src="page.js?v=2612252314"></script>
 <div id="world"><div id="back" aria-hidden="true"></div>
 <main>
 <div id="top"><h1>Capybara <i>Hot Springs</i></h1></div>
@@ -93,6 +102,6 @@ h1{font-size:clamp(20px,6.4vw,34px)}#hero{max-width:52%}
 </main></div>
 <div id="bigw"><b></b><span></span></div>
 <div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
-<script src="../deposit.js?v=2612252238"></script><script src="engine.js?v=2612252238"></script><script src="art.js?v=2612252238"></script><script src="game.js?v=2612252238"></script>
+<script src="../deposit.js?v=2612252314"></script><script src="engine.js?v=2612252314"></script><script src="art.js?v=2612252314"></script><script src="game.js?v=2612252314"></script>
 </body>
 </html>

@@ -67,6 +67,7 @@ h1{font-size:clamp(26px,7.8vw,38px);line-height:1;color:var(--cream);-webkit-tex
 #bigw{position:fixed;inset:0;z-index:7;display:none;place-content:center;cursor:pointer;background:color-mix(in srgb,var(--ink) 62%,transparent);padding:10px}#bigw b,#bigw span{font:400 clamp(28px,8.6vw,68px)/1.15 DISP;color:var(--gold);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}#bigw span{color:#fff}
 .fly{position:fixed;z-index:7;pointer-events:none;width:46px;height:46px;margin:-23px;display:grid;place-items:center}.fly svg{width:100%;height:100%;overflow:visible}.fly>b{font:400 26px/1 DISP;color:var(--gold);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap}
 #wheelr{position:fixed;inset:0;z-index:6;background:color-mix(in srgb,var(--ink) 84%,transparent);display:grid;place-content:center;justify-items:center;gap:16px;padding:12px}#wheelr h2{font-size:30px;color:var(--gold)}.whl{position:relative;width:min(84vw,340px,56dvh)}.whl svg{width:100%;display:block;overflow:visible}.whl>i{position:absolute;left:50%;top:-12px;translate:-50%;border:15px solid transparent;border-top:28px solid #fff;filter:drop-shadow(0 3px 0 var(--ink))}#wheelr.hit .whl{animation:pop .22s 4 alternate}#wheelr .wn{max-width:330px;font-size:17px;line-height:1.25}#go{min-width:170px;min-height:56px;font:400 23px/1 DISP;background:var(--acc);color:#fff;border-radius:28px}
+.lane{position:absolute;top:0;bottom:0;width:calc(100%/var(--cols));z-index:1;pointer-events:none;border-radius:8px;background:#ffd23c40;animation:tz .16s infinite alternate}
 
 #hero{max-width:52%}.rushing{position:absolute;z-index:5;left:0;width:240%;height:25%;pointer-events:none}.rushing svg{height:100%!important;width:auto!important}
 /* inside the carriage */
@@ -83,7 +84,7 @@ h1{font-size:clamp(26px,7.8vw,38px);line-height:1;color:var(--cream);-webkit-tex
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
-<script src="page.js?v=2612252238"></script>
+<script src="page.js?v=2612252314"></script>
 <div id="world"><div id="back" aria-hidden="true"></div>
 <main>
 <div id="top"><h1>Last Train <i>Home</i></h1></div>
@@ -95,6 +96,6 @@ h1{font-size:clamp(26px,7.8vw,38px);line-height:1;color:var(--cream);-webkit-tex
 </main></div>
 <div id="bigw"><b></b><span></span></div>
 <div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
-<script src="../deposit.js?v=2612252238"></script><script src="engine.js?v=2612252238"></script><script src="art.js?v=2612252238"></script><script src="game.js?v=2612252238"></script>
+<script src="../deposit.js?v=2612252314"></script><script src="engine.js?v=2612252314"></script><script src="art.js?v=2612252314"></script><script src="game.js?v=2612252314"></script>
 </body>
 </html>
