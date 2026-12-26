@@ -68,6 +68,8 @@ h1{font-size:clamp(26px,7.8vw,38px);line-height:1;color:var(--cream);-webkit-tex
 .fly{position:fixed;z-index:7;pointer-events:none;width:46px;height:46px;margin:-23px;display:grid;place-items:center}.fly svg{width:100%;height:100%;overflow:visible}.fly>b{font:400 26px/1 DISP;color:var(--gold);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap}
 #wheelr{position:fixed;inset:0;z-index:6;background:color-mix(in srgb,var(--ink) 84%,transparent);display:grid;place-content:center;justify-items:center;gap:16px;padding:12px}#wheelr h2{font-size:30px;color:var(--gold)}.whl{position:relative;width:min(84vw,340px,56dvh)}.whl svg{width:100%;display:block;overflow:visible}.whl>i{position:absolute;left:50%;top:-12px;translate:-50%;border:15px solid transparent;border-top:28px solid #fff;filter:drop-shadow(0 3px 0 var(--ink))}#wheelr.hit .whl{animation:pop .22s 4 alternate}#wheelr .wn{max-width:330px;font-size:17px;line-height:1.25}#go{min-width:170px;min-height:56px;font:400 23px/1 DISP;background:var(--acc);color:#fff;border-radius:28px}
 .lane{position:absolute;top:0;bottom:0;width:calc(100%/var(--cols));z-index:1;pointer-events:none;border-radius:8px;background:#ffd23c40;animation:tz .16s infinite alternate}
+/* The casino's bar already shows the name, so the title's row goes to the game */
+html:not(.solo){--H:calc(100dvh + 40px)}html:not(.solo) #top{display:none}
 
 #hero{max-width:52%}.rushing{position:absolute;z-index:5;left:0;width:240%;height:25%;pointer-events:none}.rushing svg{height:100%!important;width:auto!important}
 /* inside the carriage */
@@ -79,12 +81,18 @@ h1{font-size:clamp(26px,7.8vw,38px);line-height:1;color:var(--cream);-webkit-tex
 .sleepy{filter:none}
 .rd.robbed::after{content:"";position:absolute;inset:4px;border-radius:10px;background:#111a3566;z-index:1}.rd b{z-index:2}
 
+/* the chase, and the police lights when he is caught */
+.chase,.chase body,.chase body *{touch-action:none}
+.cops{position:absolute;inset:0;pointer-events:none;overflow:hidden}.cops i{position:absolute;top:-20%;bottom:-20%;width:90%;will-change:opacity;animation:cop .72s infinite alternate ease-in-out}.cops i:first-child{left:-25%;background:radial-gradient(closest-side,#ff2038e6,#ff203800)}.cops i:last-child{right:-25%;background:radial-gradient(closest-side,#2a6bffe6,#2a6bff00);animation-delay:-.72s}@keyframes cop{from{opacity:.05}to{opacity:1}}.cops.over{z-index:4;border-radius:12px}.cops.over i:first-child{background:radial-gradient(closest-side,#ff203866,#ff203800)}.cops.over i:last-child{background:radial-gradient(closest-side,#2a6bff66,#2a6bff00)}
+@media(prefers-reduced-motion:reduce){.cops i{animation:none;opacity:.6}}
+.missed{position:absolute;z-index:9;left:0;right:0;top:calc(50% + 24px);margin:auto;width:max-content;padding:7px 18px 5px;border-radius:16px;background:var(--gold);color:var(--ink);box-shadow:0 0 0 4px var(--ink),0 6px 0 4px #0006;font-size:30px;line-height:1.1;pointer-events:none}
+
 </style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
-<script src="page.js?v=2612261325"></script>
+<script src="page.js?v=2612261500"></script>
 <div id="world"><div id="back" aria-hidden="true"></div>
 <main>
 <div id="top"><h1>Last Train <i>Home</i></h1></div>
@@ -96,6 +104,6 @@ h1{font-size:clamp(26px,7.8vw,38px);line-height:1;color:var(--cream);-webkit-tex
 </main></div>
 <div id="bigw"><b></b><span></span></div>
 <div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
-<script src="../deposit.js?v=2612261325"></script><script src="engine.js?v=2612261325"></script><script src="art.js?v=2612261325"></script><script src="game.js?v=2612261325"></script>
+<script src="../deposit.js?v=2612261500"></script><script src="engine.js?v=2612261500"></script><script src="art.js?v=2612261500"></script><script src="game.js?v=2612261500"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 @font-face{font-family:Limelight;src:url(../limelight.woff2)}@font-face{font-family:Josefin;font-weight:700;src:url(../josefin.woff2)}
-:root{color-scheme:dark;--felt:#0b5d46;--deep:#073b2d;--line:#ffffff40;--cream:#fff1d6;--ink:#2a0f1c;--brass:#ffd76a;--pink:#ff6f9f;--H:100dvh}
+:root{color-scheme:dark;--felt:#0b5d46;--deep:#073b2d;--line:#ffffff40;--cream:#fff1d6;--ink:#2a0f1c;--brass:#ffd76a;--pink:#ff6f9f;--H:100dvh;--v:1vh}
 *{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%}[hidden]{display:none!important}
 html{caret-color:transparent;-webkit-user-select:none;user-select:none}input{caret-color:auto;-webkit-user-select:text;user-select:text}
 body{background:var(--deep);color:var(--cream);font:700 16px/1.25 Josefin,system-ui,sans-serif;text-align:center;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -55,3 +55,5 @@ html.solo #home{height:40px;display:flex;align-items:center;justify-content:cent
 .opts{display:flex;justify-content:center;align-items:center;gap:6px clamp(6px,2vw,16px);flex-wrap:wrap}.opts .seg{padding:2px}.opts .seg button{min-height:40px;padding:3px clamp(6px,2.2vw,15px) 0}.opts>button{background:var(--cream);font-size:16px}.info{font-size:17px;line-height:1.2;min-height:22px;padding-top:2px}.info b{color:var(--brass)}
 
 @media(min-width:760px){#top{position:relative}#top div{margin-left:auto}#top h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
+/* In the casino, the pink bar shows the name and holds these buttons, so the table gets the whole screen */
+html:not(.solo){--v:calc((100vh + 50px)/100)}html:not(.solo) #top{display:none}html:not(.solo) #app{grid-template-rows:minmax(0,1fr) auto;padding-top:6px}

@@ -38,18 +38,23 @@ const WHALE=10000,GAG=.1,HOME=1/300,locked=c=>c&&c.vip&&!c.done;
 const asleep=c=>c&&!c.p&&c.f%3==0; // riders 0 and 3 are the ones nodding off
 const rider=(p=POWER)=>{const c={v:pickW(FARE)[0]*FAREK*(wild()?2:1),p:'',f:int(4)};if(R()<p){c.p=pickW(WHO)[0];c.v=Math.min(c.v,2*FAREK*(wild()?2:1));if(c.p=='hooligan')c.v=0;c.gold=c.p!='conductor'&&c.p!='hooligan'&&R()<REGULAR*(wild()?1.6:1)}return c};
 function newTrain(n,hool,whale){const f={vipAt:whale||R()<GAG?1+int(3):0,safe:!whale&&R()<HOME,thief:0,b:Array(20).fill(null),left:STOPS,played:0,used:[]};shuffle([...Array(20).keys()]).slice(0,n+1).forEach(i=>{f.b[i]=rider(0);if(hool&&i%2)f.b[i].f=i%4==1?0:3});return f}
-function act(f,i,out,woke){const c=f.b[i],on=[...f.b.keys()].filter(j=>f.b[j]&&j!=i&&!locked(f.b[j])),top=v=>Math.min(CAP,v);
- if(c.p=='busker'){const add=on.reduce((s,j)=>s+f.b[j].v,0);c.v=top(c.v+add);out.push({i,p:c.p,from:on,v:c.v,add,woke})}
- if(c.p=='granny'){on.forEach(j=>f.b[j].v=top(f.b[j].v+c.v));out.push({i,p:c.p,to:on.map(j=>[j,f.b[j].v]),add:c.v,woke})}
- if(c.p=='dancer'){const t=shuffle(on).slice(0,3+int(3));t.forEach(j=>f.b[j].v=top(f.b[j].v*2));out.push({i,p:c.p,to:t.map(j=>[j,f.b[j].v]),woke})}
- if(c.p=='hooligan'){const w=f.b.findIndex(locked),from=c.mark&&w>=0?[w]:shuffle(on.filter(j=>asleep(f.b[j])&&f.b[j].v>0)).slice(0,3),lost=from.reduce((s,j)=>s+f.b[j].v,0);from.forEach(j=>{f.b[j].v=0;f.b[j].done=1});f.b[i]=null;out.push({i,p:c.p,from,lost,big:c.mark})}
- if(c.p=='conductor'){const t=shuffle(f.used.filter(j=>j!=i)).slice(0,1+int(3));out.push({i,p:c.p,wake:t});t.forEach(j=>act(f,j,out,1))}}
-function stop(f,hool){f.left--;f.played++;const board=[],free=()=>[...f.b.keys()].filter(i=>!f.b[i]),put=c=>{const e=free(),i=e[int(e.length)];f.b[i]=c;board.push(i)};let whale=0;
+// act and stopLive hand over one move at a time, so a hooligan caught in the act can give the money back before anyone else moves
+function*act(f,i,woke){const c=f.b[i],on=[...f.b.keys()].filter(j=>f.b[j]&&j!=i&&!locked(f.b[j])),top=v=>Math.min(CAP,v);
+ if(c.p=='busker'){const add=on.reduce((s,j)=>s+f.b[j].v,0);c.v=top(c.v+add);yield{i,p:c.p,from:on,v:c.v,add,woke}}
+ if(c.p=='granny'){on.forEach(j=>f.b[j].v=top(f.b[j].v+c.v));yield{i,p:c.p,to:on.map(j=>[j,f.b[j].v]),add:c.v,woke}}
+ if(c.p=='dancer'){const t=shuffle(on).slice(0,3+int(3));t.forEach(j=>f.b[j].v=top(f.b[j].v*2));yield{i,p:c.p,to:t.map(j=>[j,f.b[j].v]),woke}}
+ if(c.p=='hooligan'){const w=f.b.findIndex(locked),from=c.mark&&w>=0?[w]:shuffle(on.filter(j=>asleep(f.b[j])&&f.b[j].v>0)).slice(0,3),took=from.map(j=>[j,f.b[j].v]),lost=took.reduce((s,t)=>s+t[1],0);from.forEach(j=>{f.b[j].v=0;f.b[j].done=1});f.b[i]=null;yield{i,p:c.p,from,took,lost,big:c.mark}}
+ if(c.p=='conductor'){const t=shuffle(f.used.filter(j=>j!=i)).slice(0,1+int(3));yield{i,p:c.p,wake:t};for(const j of t)yield*act(f,j,1)}}
+// caught: everyone he robbed has their cash again
+const giveBack=(f,a)=>{for(const[j,v]of a.took){f.b[j].v=v;f.b[j].done=0}};
+function stopLive(f,hool){f.left--;f.played++;const board=[],free=()=>[...f.b.keys()].filter(i=>!f.b[i]),put=c=>{const e=free(),i=e[int(e.length)];f.b[i]=c;board.push(i)};let whale=0;
  if(f.vipAt==f.played&&free().length>2){put({v:WHALE,p:'',f:0,vip:1});whale=1;if(!f.safe)f.thief=f.played+1+int(2)}else if(f.thief==f.played&&f.thief){put({v:0,p:'hooligan',f:1,mark:1});f.thief=0}
  // keep a seat open for the thief while he's on his way
- f.b.forEach((c,i)=>{if(!c&&R()<SEAT*(wild()?1.25:1)&&!(f.thief&&free().length<2)){let r;do r=rider();while(r.p=='hooligan'&&f.b.some(locked));f.b[i]=r;board.push(i)}});if(hool){const i=f.b.findIndex(c=>!c);f.b[i]={v:0,p:'hooligan',f:1};if(!board.includes(i))board.push(i)}const acts=[],start={};board.forEach(i=>start[i]=f.b[i].v);const seen=[...f.b]; // start: what the new riders sat down with
+ f.b.forEach((c,i)=>{if(!c&&R()<SEAT*(wild()?1.25:1)&&!(f.thief&&free().length<2)){let r;do r=rider();while(r.p=='hooligan'&&f.b.some(locked));f.b[i]=r;board.push(i)}});if(hool){const i=f.b.findIndex(c=>!c);f.b[i]={v:0,p:'hooligan',f:1};if(!board.includes(i))board.push(i)}const start={};board.forEach(i=>start[i]=f.b[i].v);const seen=[...f.b]; // start: what the new riders sat down with
+ if(board.length)f.left=STOPS;const t={board,start,seen,whale,full:false};
  // regulars first, then whoever just boarded
- const old=[...f.b.keys()].filter(i=>f.b[i]?.gold&&!board.includes(i));for(const i of old)act(f,i,acts);const fresh=board.filter(i=>f.b[i].p);for(const i of fresh.filter(i=>f.b[i].p!='conductor')){act(f,i,acts);if(f.b[i]&&!f.b[i].gold)f.used.push(i)}for(const i of fresh.filter(i=>f.b[i]?.p=='conductor'))act(f,i,acts);
- if(board.length)f.left=STOPS;const full=f.b.every(Boolean);if(full||f.played>=MAXSTOPS)f.left=0;return{board,acts,start,seen,full,whale}}
+ t.acts=(function*(){const old=[...f.b.keys()].filter(i=>f.b[i]?.gold&&!board.includes(i));for(const i of old)yield*act(f,i);const fresh=board.filter(i=>f.b[i].p);for(const i of fresh.filter(i=>f.b[i].p!='conductor')){yield*act(f,i);if(f.b[i]&&!f.b[i].gold)f.used.push(i)}for(const i of fresh.filter(i=>f.b[i]?.p=='conductor'))yield*act(f,i)})();
+ t.end=()=>{t.full=f.b.every(Boolean);if(t.full||f.played>=MAXSTOPS)f.left=0};return t}
+function stop(f,hool){const t=stopLive(f,hool);t.acts=[...t.acts];t.end();return t} // the whole stop at once
 const GRAND=500,FAREK=1,K=1;
-if(typeof module!='undefined')module.exports={RTP,K,GRAND,WHALE,deal,newTrain,stop};
+if(typeof module!='undefined')module.exports={RTP,K,GRAND,WHALE,deal,newTrain,stop,stopLive,giveBack};

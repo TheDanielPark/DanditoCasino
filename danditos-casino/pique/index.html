@@ -94,12 +94,14 @@ h1{font-size:clamp(23px,7vw,32px);line-height:1;color:var(--mango);-webkit-text-
 .dens{display:grid;gap:5px;width:100%}.card .dens button{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:12px;width:100%;min-height:46px;padding:3px 12px;text-align:left;background:#fff;color:var(--ink);box-shadow:0 3px 0 #0003;font-size:16px;line-height:1.25}.card .dens button.on{background:var(--mango)}.dens b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff3bd,#ffc83d 58%,#d9940c);color:#5a2c00;font-size:16px}
 #bigw{position:fixed;inset:0;z-index:7;display:none;place-content:center;cursor:pointer;background:#2a1036a6;padding:10px}#bigw b,#bigw span{font:400 clamp(28px,8.6vw,68px)/1.15 Chango;color:var(--mango);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}#bigw span{color:#fff}
 .fly{position:fixed;z-index:7;pointer-events:none;width:46px;height:46px;margin:-23px}.fly svg{width:100%;height:100%;overflow:visible}
+/* The casino's bar already shows the name, so the title's row goes to the game */
+html:not(.solo){--H:calc(100dvh + 32px)}html:not(.solo) #top{display:none}
 </style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
-<script src="page.js?v=2612261325"></script>
+<script src="page.js?v=2612261500"></script>
 <div id="world"><div id="stones"></div><div id="street" aria-hidden="true"></div>
 <main>
 <div id="top"><h1>Casa <span>Pique</span></h1></div>
@@ -113,6 +115,6 @@ h1{font-size:clamp(23px,7vw,32px);line-height:1;color:var(--mango);-webkit-text-
 </main></div>
 <div id="bigw"><b></b><span></span></div>
 <div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
-<script src="../deposit.js?v=2612261325"></script><script src="engine.js?v=2612261325"></script><script src="art.js?v=2612261325"></script><script src="game.js?v=2612261325"></script>
+<script src="../deposit.js?v=2612261500"></script><script src="engine.js?v=2612261500"></script><script src="art.js?v=2612261500"></script><script src="game.js?v=2612261500"></script>
 </body>
 </html>

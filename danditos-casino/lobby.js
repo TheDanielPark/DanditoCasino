@@ -37,8 +37,8 @@ if(/iPhone/.test(navigator.userAgent)&&Math.max(screen.width,screen.height)>=800
 const tint=k=>{let c='';try{c=getComputedStyle(frames[k].contentDocument.body).backgroundColor}catch{}$('play').style.backgroundColor=c}; // the strip under a game takes the game's color
 async function enter(k){if(moving||now)return;const isNew=!frames[k];
  await curtain(GAMES[k],isNew?SLOTS.includes(k)?'Warming up the machine':'Opening the table':'Welcome back',async()=>{
-  now=k;$('lobby').classList.add('off');$('play').classList.add('on');$('name').textContent=GAMES[k]+(houseMode?` (${MODES[houseMode]})`:'');
-  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612261325';$('frames').append(f)}
+  now=k;$('lobby').classList.add('off');$('play').classList.toggle('tab',!SLOTS.includes(k));wave();$('play').classList.add('on');$('name').textContent=GAMES[k]+(houseMode?` (${MODES[houseMode]})`:'');
+  if(isNew){const f=document.createElement('iframe');f.title=GAMES[k];f.name='dandito-lobby';f.allow='autoplay';frames[k]=f;ready[k]=new Promise(r=>f.onload=r);f.src=k+'/index.html?v=2612261500';$('frames').append(f)}
   frames[k].classList.add('on');await Promise.all([Promise.race([ready[k],wait(9000)]),wait(isNew?1100:450)]);tint(k);window.onGame?.(k);tell(k,'lobby-show');sync(k);share()});
  frames[k].focus()}
 async function leave(){if(moving||!now)return;const k=now;window.onGame?.(null);tell(k,'lobby-hide');
@@ -47,6 +47,10 @@ async function leave(){if(moving||!now)return;const k=now;window.onGame?.(null);
 // Two rooms share the same grid
 document.querySelectorAll('#rooms button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;document.querySelectorAll('#rooms button').forEach(x=>x.setAttribute('aria-selected',x==b));document.querySelectorAll('#games li').forEach(l=>l.hidden=l.dataset.r!=r);$('games').classList.toggle('six',r=='table')});
 document.querySelectorAll('.g').forEach(b=>b.onclick=()=>enter(b.dataset.g));$('back').onclick=leave;
+// A table game keeps its history, help and sound buttons up here, beside its name
+const quiet={},wave=()=>{const q=!!quiet[now];$('wave').setAttribute('d',q?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');document.querySelector('[data-t=mute]').setAttribute('aria-label',q?'Turn sound on':'Turn sound off')};
+document.querySelectorAll('#tools button').forEach(b=>b.onclick=()=>now&&!moving&&tell(now,{tool:b.dataset.t}));
+addEventListener('message',e=>{const k=Object.keys(frames).find(k=>frames[k].contentWindow===e.source);if(k&&typeof e.data?.muted=='boolean'){quiet[k]=e.data.muted;if(k==now)wave()}});
 // If the keyboard is still pointed at the lobby while a game is open, hand it (and this key press) to the game
 addEventListener('keydown',e=>{if(!now||moving||document.querySelector('dialog[open]')||(e.code!='Space'&&e.key!='Enter'))return;if(document.activeElement==$('back')&&$('back').matches(':focus-visible'))return;e.preventDefault();if(e.repeat)return;frames[now].focus();tell(now,'lobby-key')});
 $('play').addEventListener('pointerup',()=>now&&!moving&&setTimeout(()=>now&&!moving&&frames[now].focus(),0));

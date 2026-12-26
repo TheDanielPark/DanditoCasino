@@ -10,7 +10,7 @@ const say=t=>$('say').textContent=t;
 /* ---------- the casino lobby ----------
    The lobby keeps one wallet for every game. It sends {add} when money moves elsewhere, and hears our balance back. */
 const inLobby=parent!==window&&window.name=='dandito-lobby';let away=false;
-addEventListener('message',e=>{if(!inLobby||e.source!==parent)return;const m=e.data;if(m=='lobby-key')mainKey();if(m=='lobby-hide'){away=true;ac&&ac.suspend()}if(m=='lobby-show'){away=false;ac&&ac.resume()}if(Number.isFinite(m?.add)){bal+=m.add;ui()}});
+addEventListener('message',e=>{if(!inLobby||e.source!==parent)return;const m=e.data;if(m=='lobby-key')mainKey();if(['log','help','mute'].includes(m?.tool))$(m.tool).click();if(m=='lobby-hide'){away=true;ac&&ac.suspend()}if(m=='lobby-show'){away=false;ac&&ac.resume()}if(Number.isFinite(m?.add)){bal+=m.add;ui()}});
 const tellEvent=(ev,n=0)=>{if(inLobby)parent.postMessage({ev,n},'*')};
 
 /* ---------- sound ---------- */
@@ -108,7 +108,7 @@ function mainKey(){if(isOpen()){$('ok')?.click();return}if(!$('main').disabled&&
 let tabbed=false;addEventListener('keydown',e=>{if(e.key=='Tab')tabbed=true},true);addEventListener('pointerdown',()=>tabbed=false,true);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&isOpen())return close();const a=document.activeElement;if(a?.matches('input'))return;if(!isOpen()&&!e.repeat&&G.keys?.(e.key.toLowerCase()))return e.preventDefault();
  if(e.code!='Space'&&e.key!='Enter')return;if(a?.matches('button,a')&&tabbed&&a.matches(':focus-visible')&&!a.disabled){if(e.repeat)e.preventDefault();return}e.preventDefault();if(e.repeat)return;if(a&&a!=document.body)a.blur();mainKey()});
-$('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
+$('mute').onclick=()=>{muted=!muted;$('snd').setAttribute('d',muted?'M14 6l6 8M20 6l-6 8':'M14 6q3 4 0 8M17 3q6 7 0 14');$('mute').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');if(inLobby)parent.postMessage({muted},'*')};
 $('help').onclick=()=>popup(G.help()+`<p><b>All in</b> ${G.single?'puts your whole balance on the bet.':'puts everything you have left on the next spot you tap.'}</p>`);
 const start=g=>{G=g;if(g.typed){$('bet').hidden=true;$('bet').insertAdjacentHTML('afterend','<label id="betbox">$<input id="amount" type="text" inputmode="decimal" autocomplete="off" maxlength="18" placeholder="0" aria-label="Bet amount in dollars"></label>');const i=$('amount');i.oninput=typeBet;i.onfocus=()=>i.select();i.onblur=showBet; // only the box: redrawing the chips here would swallow the tap that caused the blur
  i.onkeydown=e=>{if(e.key=='Enter'){e.stopPropagation();i.blur()}}}say(bal?g.hint:'Deposit to start');g.drawBets();ui()};

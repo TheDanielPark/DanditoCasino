@@ -68,6 +68,8 @@ h1{font-size:clamp(26px,7.8vw,38px);line-height:1;color:var(--cream);-webkit-tex
 .fly{position:fixed;z-index:7;pointer-events:none;width:46px;height:46px;margin:-23px;display:grid;place-items:center}.fly svg{width:100%;height:100%;overflow:visible}.fly>b{font:400 26px/1 DISP;color:var(--gold);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap}
 #wheelr{position:fixed;inset:0;z-index:6;background:color-mix(in srgb,var(--ink) 84%,transparent);display:grid;place-content:center;justify-items:center;gap:16px;padding:12px}#wheelr h2{font-size:30px;color:var(--gold)}.whl{position:relative;width:min(84vw,340px,56dvh)}.whl svg{width:100%;display:block;overflow:visible}.whl>i{position:absolute;left:50%;top:-12px;translate:-50%;border:15px solid transparent;border-top:28px solid #fff;filter:drop-shadow(0 3px 0 var(--ink))}#wheelr.hit .whl{animation:pop .22s 4 alternate}#wheelr .wn{max-width:330px;font-size:17px;line-height:1.25}#go{min-width:170px;min-height:56px;font:400 23px/1 DISP;background:var(--acc);color:#fff;border-radius:28px}
 .lane{position:absolute;top:0;bottom:0;width:calc(100%/var(--cols));z-index:1;pointer-events:none;border-radius:8px;background:#ffd23c40;animation:tz .16s infinite alternate}
+/* The casino's bar already shows the name, so the title's row goes to the game */
+html:not(.solo){--H:calc(100dvh + 40px)}html:not(.solo) #top{display:none}
 
 #reels{background:linear-gradient(#e8fbff,#bfeef8)}#hero{max-width:34%;align-items:start}#hero .sway{transform-origin:50% 0}#hero.away{opacity:0}
 #hero::before{content:"";position:absolute;left:50%;bottom:92%;width:7px;height:60px;translate:-50%;background:var(--ink)}
@@ -92,7 +94,7 @@ h1{font-size:clamp(26px,7.8vw,38px);line-height:1;color:var(--cream);-webkit-tex
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <a id="home" href="../index.html"><svg width="11" height="17" viewBox="0 0 12 18" aria-hidden="true"><path d="M10 2 3 9l7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dandito’s Casino</a>
-<script src="page.js?v=2612261325"></script>
+<script src="page.js?v=2612261500"></script>
 <div id="world"><div id="back" aria-hidden="true"></div>
 <main>
 <div id="top"><h1>The <i>Claw</i></h1></div>
@@ -104,6 +106,6 @@ h1{font-size:clamp(26px,7.8vw,38px);line-height:1;color:var(--cream);-webkit-tex
 </main></div>
 <div id="bigw"><b></b><span></span></div>
 <div id="over" tabindex="-1" role="dialog" aria-modal="true"></div>
-<script src="../deposit.js?v=2612261325"></script><script src="engine.js?v=2612261325"></script><script src="art.js?v=2612261325"></script><script src="game.js?v=2612261325"></script>
+<script src="../deposit.js?v=2612261500"></script><script src="engine.js?v=2612261500"></script><script src="art.js?v=2612261500"></script><script src="game.js?v=2612261500"></script>
 </body>
 </html>
