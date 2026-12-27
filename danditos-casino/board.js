@@ -32,6 +32,9 @@ const openBoard=keep=>{if(keep!==true){mine=null;kind=houseMode?'extra':$('games
  $('board').showModal();$('board').scrollTop=0;pickTab()};
 async function teaser(){try{const[r]=await top('');$('lbtop').textContent=r?`${r.name} +${pct(+r.gain)}`:''}catch{}}
 document.querySelectorAll('.tabs').forEach(t=>t.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)kind=b.dataset.k;else tab=b.dataset.t;pickTab()});$('lb').onclick=openBoard;$('bno').onclick=()=>$('board').close();
+// pressing outside the leaderboard closes it too, but not a drag that started inside
+{const b=$('board'),outside=e=>{const r=b.getBoundingClientRect();return e.target==b&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};let down=false;
+b.addEventListener('pointerdown',e=>{down=outside(e)});b.addEventListener('click',e=>{if(down&&outside(e))b.close();down=false})}
 for(const id of['board','result'])$(id).addEventListener('close',()=>window.backToGame?.());
 let run=null;
 // Shown after every cash-out. Runs that qualify can also be posted.
