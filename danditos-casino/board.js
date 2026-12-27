@@ -11,15 +11,19 @@ const KINDS={slots:['Slots','Runs played only on slots.'],tables:['Table games',
 if(secret)console.error('leaderboard.js holds a SECRET key. Remove it, make a new one in Supabase, and use the publishable key.');
 async function call(path,opt={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(url+'/rest/v1/'+path,{...opt,signal:c.signal,headers:{apikey:key,'Content-Type':'application/json',...opt.headers}});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,200));return opt.method=='POST'?null:await r.json()}finally{clearTimeout(t)}}
-// best run per name, so one person can't fill the board
-const best=rows=>{const seen=new Set();return rows.filter(r=>{const k=String(r.name).trim().toLowerCase();return seen.has(k)?false:seen.add(k)})};
+// a name's 5 best runs, so people can show off without one person filling the board
+const PER_NAME=5,same=(a,b)=>String(a).trim().toLowerCase()==String(b).trim().toLowerCase();
+const best=rows=>{const seen={};return rows.filter(r=>{const k='n'+String(r.name).trim().toLowerCase();return(seen[k]=(seen[k]||0)+1)<=PER_NAME})};
 const top=(since,k)=>call('scores?select=id,name,buy_in,cash_out,spins,gain,created_at&order=gain.desc,created_at.asc&limit=200'+(k?'&kind=eq.'+k:'&kind=neq.extra')+(since?'&created_at=gte.'+encodeURIComponent(since):'')).then(best);
 async function load(){const n=++ask;$('rows').replaceChildren();$('bmsg').textContent='Loading scores...';
- try{const rows=(await top(tab=='week'?new Date(Date.now()-6048e5).toISOString():'',kind)).slice(0,20);if(n!=ask)return;$('bmsg').textContent=rows.length?'':tab=='week'?'No scores in the last 7 days. Go take the top spot.':'No scores yet. Be the first.';
+ try{const rows=(await top(tab=='week'?new Date(Date.now()-6048e5).toISOString():'',kind)).slice(0,20);if(n!=ask)return;
+  // the run just posted: the newest match, in case an older run had the same numbers
+  const my=mine&&rows.filter(r=>r.name==mine.name&&r.buy_in==mine.buy_in&&r.cash_out==mine.cash_out&&r.spins==mine.spins).sort((a,b)=>b.id-a.id)[0];
+  $('bmsg').textContent=rows.length?'':tab=='week'?'No scores in the last 7 days. Go take the top spot.':'No scores yet. Be the first.';
   rows.forEach((r,i)=>{const li=document.createElement('li'),add=(p,t,x)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};add(li,'i',i+1);const d=add(li,'div','');add(d,'strong',r.name);const m=add(d,'small','');add(m,'span',`${small(r.buy_in)} to ${small(r.cash_out)}`);add(m,'span',new Date(r.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}));const w=add(li,'div','');w.className='gain';add(w,'em','+'+pct(+r.gain));add(w,'small',(r.spins>=1e5?brief(r.spins):r.spins.toLocaleString('en-US'))+(kind=='tables'?' round':' spin')+(r.spins==1?'':'s'));
-   if(mine&&r.name==mine.name&&r.buy_in==mine.buy_in&&r.cash_out==mine.cash_out)li.className='me';$('rows').append(li)});
-  // a lower score under a name that already has a better one is saved but not shown, so say why
-  if(mine&&!$('rows').querySelector('.me')){const b=rows.find(r=>String(r.name).trim().toLowerCase()==mine.name.toLowerCase());$('bmsg').textContent=b?`Saved, but ${b.name}’s best is still +${pct(+b.gain)}, so that one stays up. Use a new name to list both.`:'Saved, but it didn’t make this list.'}}
+   if(r==my)li.className='me';$('rows').append(li)});
+  // a run under a name that already has 5 better ones is saved but not shown, so say why
+  if(mine&&!my){$('bmsg').textContent=rows.filter(r=>same(r.name,mine.name)).length>=PER_NAME?`Saved, but ${mine.name} already has ${PER_NAME} better runs here, and that’s the most one name can show.`:'Saved, but it didn’t make this list.'}}
  catch(e){if(n!=ask)return;console.warn('Leaderboard:',e);$('bmsg').textContent='The leaderboard isn’t answering right now. Try again in a minute.'}}
 const tabs=()=>document.querySelectorAll('.tabs button'),pickTab=()=>{tabs().forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tab||b.dataset.k==kind));$('kindtext').textContent=KINDS[kind][1];load()};
 // opens on the board for the room you are in, or for the run just posted
