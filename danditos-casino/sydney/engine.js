@@ -12,6 +12,7 @@ const ODDS={base:{dog:.054,F:[.067,.067],T:[.045,.065],O:.185},free:{dog:.083,F:
 const DOGS=[['blue',64.5],['green',17],['purple',16],['gold',2.5]];
 const RAIN=[[2,50],[3,30],[4,14],[5,6]],UP=[[1,50],[2,28],[3,13],[4,6],[5,3]],METER=[[1,75],[2,25]],METERMAX=5;
 const WHEEL=[['treat',12],['free',5,28],['treat',12],['free',10,9],['treat',12],['free',8,18],['treat',12],['GRAND',0,.12],['treat',12],['free',12,5]]; // five treats, four sets of free games and the Grand
+const RICHWHEEL={1:10,3:20,5:18,7:1.5,9:30}; // how often each set of games and the Grand come up with richer bonuses, by slice
 const WHEELBOOST=3,MAXFREE=60,RTP=.96;
 const LINES='11111 00000 22222 01210 21012 00100 22122 12221 10001 10101 12121 01010 21212 11011 11211 01110 21112 02020 20202 00122 22100 12100 10122 02220 20002 01112 21110 00012 22210 12101'.split(' ');
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
@@ -50,7 +51,7 @@ function fetchPlan(g,m){
 }
 const pickJ=()=>pickW(JACK)[0];
 // one wheel visit: treat slices boost the board and spin again; it ends on free games or the Grand
-function wheelPlan(m,force){const used=new Set(),spins=[];for(;;){let at=force!=null?force:-1;if(at<0){const o=WHEEL.map((s,i)=>[i,s[0]=='treat'?s[1]:s[2]]).filter(([i])=>!used.has(i));at=pickW(o)[0]}force=null;const s=WHEEL[at];
+function wheelPlan(m,force){const used=new Set(),spins=[];for(;;){let at=force!=null?force:-1;if(at<0){const o=WHEEL.map((s,i)=>[i,s[0]=='treat'?s[1]:wild()?RICHWHEEL[i]:s[2]]).filter(([i])=>!used.has(i));at=pickW(o)[0]}force=null;const s=WHEEL[at];
  if(s[0]=='treat'){used.add(at);spins.push({at,k:'treat',ups:[0,0,0].slice(0,WHEELBOOST).map(()=>boost(m,true)).filter(Boolean)});continue}
  spins.push(s[0]=='free'?{at,k:'free',n:freeGames(s)}:{at,k:'GRAND',v:JP.GRAND*m[0]});return spins}}
 const countSym=(g,s)=>g.flat().filter(c=>c.s==s).length;

@@ -139,7 +139,7 @@ const heat=()=>HB??heats[bet]??0;
 function drawHeat(bump){const h=heat(),n=HB==null?5:6;$('heat').innerHTML=`<span>${HB==null?'Your heat':'Bonus heat'}</span><div class="lv">${HEAT.slice(0,n).map((m,i)=>`<i class="${i<=h?'on':''} ${i==h?'now':''}">×${m}</i>`).join('')}</div>`;html.classList.toggle('hot2',h>=2&&h<4);html.classList.toggle('hot3',h>=4);$('hero').firstElementChild.innerHTML=HERO(h>=3?'hot':'');if(bump)nod($('heat').querySelector('.now'),bump>0?1.4:.75,320)}
 async function setHeat(h){const was=heat();if(HB==null)heats[bet]=h;else HB=h;drawHeat(h-was);if(h>was){const[x,y]=mid($('heat').querySelector('.now'));burst(x,y,14+h*8,['#ffd23c','#ff7a1f','#ff3b1f'],5+h,{g:-.12});snd.up(h*3)}else if(h<was)tone(300,0,.2,'sine',.09,160)}
 const GAME={top:['Hottest line',PAY.C[4]*K/LINES.length*16],big:['Bucket!','On fire!','Unconscious!','Can’t miss!','Greatest ever!'],confetti:['#ff8a2b','#ffd23c','#ff4470','#fff'],
- bonus:()=>({balls:3+int(2)}),
+ bonus:()=>({balls:3+grade()}),
  dance:on=>$('hero').classList.toggle('dance',on),sync:()=>HB==null&&drawHeat(),
  init(){$('back').innerHTML=COURT;$('scene').innerHTML=`<div id="hero"><div class="sway">${HERO()}</div></div><div id="heat"></div>`;setGrid(5,3);show([0,1,2,3,4].map(()=>[0,1,2].map(plain)));$('hero').onclick=()=>{if(!busy){boing(0,.8);nod($('hero'))}}},key:()=>{if($('court')&&shotTap){shotTap();return true}},
  help:()=>`<h2>How to play</h2><p class="l">Match 3 or more from the left on any of 25 lines. The flaming ball is WILD on reels 2 to 5.</p>

@@ -136,7 +136,7 @@ const TUNE={ms:160,up:0,n:[0,4,7,-1,9,7,4,-1,5,4,2,-1,4,-1,-1,-1,0,4,7,-1,12,9,7
 const tokE=v=>{const t=cash(v);return`<div class="tok">${GOLDEGG}<b style="--n:${t.length}">${t}</b></div>`},dress=g=>g.map(c=>c.map(x=>x.s=='O'?{...x,h:tokE(x.v)}:x));
 const rnd=r=>R()<.06?{s:'E'}:R()<.06?{s:'O',h:tokE(pickW(EGGS)[0])}:R()<.03&&r&&r<4?{s:'W'}:r==4&&R()<.08?{s:'G'}:plain(),cow=m=>$('hero').firstElementChild.innerHTML=COW(m);
 const GAME={top:['Biggest egg',100],big:['Big win!','Huge win!','Sky high!','Giant-sized win!','Mooo-n money!'],confetti:['#58c24f','#ffc928','#f0592a','#fff'],
- bonus:()=>({beans:3+int(2)}),
+ bonus:()=>({beans:3+grade()}),
  dance:on=>$('hero').classList.toggle('dance',on),
  init(){$('back').innerHTML=VALE;$('scene').innerHTML=`<div id="hero"><div class="sway">${COW()}</div></div><div id="climb"></div>`;setGrid(5,3);show([0,1,2,3,4].map(()=>[0,1,2].map(()=>plain())));$('hero').onclick=()=>{if(!busy){tone(170,0,.6,'sawtooth',.05,120);nod($('hero'))}}},
  help:()=>`<h2>How to play</h2><p class="l">243 ways: match 3 or more on reels next to each other, starting from the left, in any row. The leaf is WILD on reels 2 to 4.</p>

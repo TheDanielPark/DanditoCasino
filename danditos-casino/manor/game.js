@@ -136,7 +136,7 @@ const TUNE={ms:210,up:5,n:[0,-1,3,7,-1,3,8,-1,7,-1,3,-1,0,-1,3,7,-1,3,11,-1,8,7,
 const rnd=r=>R()<.06?{s:'H'}:R()<.05&&r?{s:'W'}:plain(),boo=m=>$('hero').firstElementChild.innerHTML=BOO(m);
 let houseKey=null;
 const GAME={top:['Rarest treasure',Math.round(LOOT.at(-1)[1]*LOOTK)],big:['Big win!','Huge win!','Ghostly good!','Scary big win!','Out of this world!'],confetti:['#f4fbff','#ffd84a','#ff8a2b','#a884f0'],
- bonus:()=>({keys:3+int(2)}),
+ bonus:()=>({keys:3+grade()}),
  key:()=>houseKey?(houseKey(),true):false,
  dance:on=>$('hero').classList.toggle('dance',on),
  init(){$('back').innerHTML=YARD;$('scene').innerHTML=`<div id="hero"><div class="sway">${BOO()}</div></div>`;setGrid(5,4);show(idle());$('hero').onclick=()=>{if(busy)return;boo('boo');snd.boo();nod($('hero'));setTimeout(()=>busy||boo(),900)}},

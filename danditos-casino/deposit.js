@@ -21,6 +21,8 @@ const dollars=id=>+document.getElementById(id).value.replace(/[^\d.]/g,'');
 addEventListener('input',e=>{const i=e.target;if(i.id!='amt'&&i.id!='amount')return;const right=i.value.slice(i.selectionEnd).replace(/,/g,'').length;i.value=commas(i.value);let p=i.value.length,n=right;while(p>0&&n>0)if(i.value[--p]!=',')n--;i.setSelectionRange(p,p);if(i.id=='amount')i.style.fontSize=i.value.length>9?'15px':''});
 addEventListener('message',e=>{if(parent!==window&&e.source===parent&&Number.isInteger(e.data?.mode)&&e.data.mode!=houseMode){houseMode=e.data.mode;window.onMode?.()}});
 const lucky=(p,pick)=>houseMode&&Math.random()<p?pick():null;
+// how strong that bonus is: 2 the best kind, 1 the next best, 0 the plain one
+const grade=()=>{const x=Math.random();return x<.55?2:x<.8?1:0};
 // Tapping beside a card does the same as its button, and tapping a big win moves it along.
 // Cards with something to type in or choose from stay put
 addEventListener('click',e=>{const t=e.target;if(t.id=='over'&&!t.querySelector('input'))(t.querySelector('#ok')||t.querySelector('#no'))?.click();

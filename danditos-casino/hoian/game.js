@@ -102,7 +102,7 @@ function ui(){tellLobby();{const t=money(bal);$('bal').textContent=t;$('bal').st
 const POOR='Deposit or pick a smaller bet',say=t=>{$('bar').className='';$('bar').textContent=t};
 async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');$('info').textContent='';say('');ui();
- force||=lucky(.031,()=>({pops:shuffle([...COLORS]).slice(0,1+int(3))}));const{g,six,pops}=deal(force||{});force=null;await spinReels(g);
+ force||=lucky(.031,()=>({pops:shuffle([...COLORS]).slice(0,1+grade())}));const{g,six,pops}=deal(force||{});force=null;await spinReels(g);
  const L=lineWins(g),go=six||pops.length>0;let total=L.sum;if(go)lock();else if(!skippable)unlock();
  if(L.sum){bal+=L.sum;ui();drawLines(L.won);snd.win(L.won.length);$('info').textContent='Win '+money(L.sum);say(L.won.length>1?L.won.length+' lines':'Winner!');if(go)await wait(800);if(L.sum>=bet*10)await bigWin(L.sum)}
  if(go)total+=await bonus(g,six,pops);

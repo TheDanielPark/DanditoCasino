@@ -136,7 +136,7 @@ const TUNE={ms:140,up:0,hat:1,n:[0,2,4,-1,7,-1,9,7,4,-1,2,-1,4,2,0,-1,0,2,4,-1,9
 let LIT=new Set();
 const drawLit=(add=[])=>{const u=$('under');for(const i of add){if(u.querySelector(`[data-i="${i}"]`))continue;const e=document.createElement('div');e.className='lit';e.dataset.i=i;e.innerHTML='<i></i>';at(e,i/20|0,i%20);u.append(e);slam(e,260)}},dark=()=>{$('under').innerHTML='';LIT=new Set()};
 const GAME={top:['Biggest gold bar',250*OPEN],big:['Big win!','Huge win!','Street legend!','Whole market!','Good fortune!'],confetti:['#ff4a3c','#ffb52e','#ff7ab8','#35c6c0','#fff'],
- bonus:()=>({lanterns:3+int(3)}),
+ bonus:()=>({lanterns:3+grade()}),
  dance:on=>$('hero').classList.toggle('dance',on),
  init(){$('back').innerHTML=STREET;$('scene').innerHTML=`<div id="hero"><div class="sway">${BEAR()}</div></div>`;setGrid(6,5);table(board().map(c=>c.map(x=>x.s=='X'?{s:'T'}:x)));$('hero').onclick=()=>{if(!busy){noise(0,.3,700,.15,1500);nod($('hero'))}}},
  help:()=>`<h2>How to play</h2><p class="l">Five or more of the same food touching each other win and drop away. New food falls in, and one spin can win many times. The neon sign is WILD.</p>

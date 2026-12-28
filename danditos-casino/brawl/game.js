@@ -180,7 +180,7 @@ async function payLines(d,w,add){drawLines(d.lines);snd.win(d.lines.length);cons
  if(d.duels.length&&w.sum>w.base){say(`${money(w.base)} before the duel${d.duels.length>1?'s':''}`);await wait(620);const[X,Y]=mid($('reels'));floatText(money(w.sum),X,Y,1);snd.fan();say(`${money(w.base)} becomes ${money(w.sum)}!`)}await add()}
 async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');$('info').textContent='';say('');ui();
- force||=lucky(.026,()=>Math.random()<.5?{fight:1}:{duel:3});let d=deal(force||{});if(force?.wake)while(!d.duels.length||d.spins)d=deal(force);force=null;await spinReels(d);
+ force||=lucky(.026,()=>Math.random()<.35?{fight:1}:{duel:grade()?4:3});let d=deal(force||{});if(force?.wake)while(!d.duels.length||d.spins)d=deal(force);force=null;await spinReels(d);
  const go=d.fight||d.spins;if(d.duels.length)await duels(d);const w=pays(d);let total=w.sum;if(go)lock();else if(!skippable)unlock();
  if(w.sum){await payLines(d,w,async()=>{bal+=w.sum;ui();$('info').textContent='Win '+money(w.sum)});if(!d.duels.length)say(d.lines.length>1?d.lines.length+' lines':'Winner!');if(go)await wait(800);if(w.sum>=bet*10)await bigWin(w.sum)}
  if(go)total+=await bonus(d);

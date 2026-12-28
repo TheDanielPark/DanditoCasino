@@ -121,7 +121,7 @@ function ui(){tellLobby();{const t=money(bal);$('bal').textContent=t;$('bal').st
 const POOR='Deposit or pick a smaller bet',say=t=>{$('bar').className='';$('bar').textContent=t};
 async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');$('info').textContent='';say('');ui();
- force||=lucky(.026,()=>Math.random()<.75?{captain:1,set:shuffle([...COLORS]).slice(0,1+int(3))}:{set:['F','F','F']});const d=deal(force||{}),g=d.g;force=null;await spinReels(d);
+ force||=lucky(.026,()=>Math.random()<.75?{captain:1,set:shuffle([...COLORS]).slice(0,1+grade())}:{set:Array(grade()?4:3).fill('F')});const d=deal(force||{}),g=d.g;force=null;await spinReels(d);
  const L=lineWins(g),go=d.pops.length>0||d.gold;let total=L.sum;if(go)lock();else if(!skippable)unlock();
  if(L.sum){bal+=L.sum;ui();drawLines(L.won);snd.win(L.won.length);$('info').textContent='Win '+money(L.sum);say(L.won.length>1?L.won.length+' lines':'Winner!');if(go)await wait(800);if(L.sum>=bet*10)await bigWin(L.sum)}
  if(go)total+=await bonus(d);

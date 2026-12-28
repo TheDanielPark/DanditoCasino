@@ -119,7 +119,7 @@ function ui(){tellLobby();{const t=money(bal);$('bal').textContent=t;$('bal').st
 const POOR='Deposit or pick a smaller bet',say=t=>{$('bar').className='';$('bar').textContent=t};
 async function spin(){
  if(busy||bal<bet)return;busy=true;skip=false;skippable=true;bal-=bet;tellEvent('spin');$('info').textContent='';say('');ui();
- force||=lucky(.029,()=>Math.random()<.5?{hats:6}:{pique:3,gold:Math.random()<.15?1:0});const fo=force||{};force=null;const g=deal(null,fo);await spinReels(g);
+ force||=lucky(.029,()=>{if(Math.random()<.35)return{hats:6+2*grade()};const n=grade();return{pique:3+n,gold:n>1||Math.random()<.15?1:0}});const fo=force||{};force=null;const g=deal(null,fo);await spinReels(g);
  const S=cells(g,'S'),Hs=cells(g,'H'),won=waysWin(g),wheel=S.length>2,free=Hs.length>5,line=won.length?round(waysPay(won)):0;let total=line;
  if(wheel||free)lock();else if(!skippable)unlock();
  if(line){bal+=line;ui();light(won);snd.win(won.length);$('info').textContent='Win '+money(line);say(waysText(won));if(wheel||free)await wait(750)}

@@ -137,7 +137,7 @@ const rnd=r=>[0,2,4].includes(r)&&R()<.09?{s:'E'}:R()<.02&&r?{s:'W'}:R()<.1?{s:'
 // a wheel slice: how many reels, over a capybara that wide
 const SLICE=w=>svg(`<text x="30" y="25" text-anchor="middle" font-size="29" fill="#fff" class="tx">${w}</text><g transform="translate(${30-[0,13,20,27][w]} 30) scale(${[0,.26,.4,.54][w]} .33)">${HEADC('open')}</g>`);
 const GAME={top:['Full bath',FULL],big:['So relaxing!','Extra bubbly!','Total bliss!','Maximum soak!','Capy-tal gains!'],confetti:['#ffc428','#7fe0ee','#ff9d7a','#fff'],
- bonus:()=>R()<.35?{babies:HERD+int(3)}:{wheel:1+int(3)},dance:on=>$('hero').classList.toggle('dance',on),
+ bonus:()=>R()<.35?{babies:HERD+grade()}:{wheel:1+grade()},dance:on=>$('hero').classList.toggle('dance',on),
  init(){$('back').innerHTML=ONSEN;$('scene').innerHTML=`<div id="hero"><div class="sway">${CAPY()}</div></div>`;setGrid(5,4);show(spinCells(0));$('hero').onclick=()=>{if(!busy){tone(900,0,.12,'sine',.1,1300);nod($('hero'));$('hero').firstElementChild.innerHTML=CAPY('open');setTimeout(()=>$('hero').firstElementChild.innerHTML=CAPY(),700)}}},
  help:()=>`<h2>How to play</h2><p class="l">1,024 ways: match 3 or more on reels next to each other, starting from the left, in any row. <b>The capybara is WILD on reels 2 to 5</b> and stands in for any symbol.</p>
  ${who(CAPY(),'Surprise drop',`At random, a giant WILD capybara 1 to 5 reels wide drops in. It counts as two wilds on every reel it covers. All 5 is a full bath, worth ${cash(FULL)}.`,'#cdeeea')}${who(ART.E,'Bath buckets','One each on reels 1, 3 and 5 spins the wheel for free games.','#ffe3cc')}${who(ART.C,'Baby capybaras',`${HERD} or more anywhere on the board start the capybara stampede.`,'#cdeeea')}
