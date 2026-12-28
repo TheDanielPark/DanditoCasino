@@ -1,10 +1,12 @@
 /* Counter Crimes rules. No page code in here, so it can be simulated on its own.
    The board is 6 wide by 5 tall, cell = y*6+x. All prizes are multiples of the bet. */
-const JP={GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10};
+// jackpots are bigger too when bonuses are richer
+function richJP(o,x){const r={};for(const k in o)Object.defineProperty(r,k,{enumerable:true,get:()=>o[k]*(wild()?x:1)});return r}
+const JP=richJP({GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10},2);
 const X=6,Y=5,SIZE=X*Y,MIN=5;
 const FOOD=[['shrimp',9,2],['fish',10,1.5],['cheese',11,1],['drumstick',12,.8],['tomato',13,.6],['egg',14,.5]]; // name, weight, worth
 const PAYS=[.2,.3,.45,.7,1,1.5,2.2,3.2]; // cluster of 5, 6, 7 ... 12 or more, times the food's worth
-const TUNE={tin:.0185,swat:.05,scale:2.4,get zoomSpins(){return wild()?10:6},get chonkSpins(){return wild()?12:8},treat:.04,creak:.25,bell:.3,get least(){return wild()?100:5}};
+const TUNE={tin:.0185,swat:.05,scale:2.4,get zoomSpins(){return wild()?9:6},get chonkSpins(){return wild()?13:8},treat:.04,creak:.25,bell:.3,get least(){return wild()?250:5}};
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
 const R=Math.random,int=n=>R()*n|0;
 const pick=a=>{let t=0;for(const x of a)t+=x[1];let r=R()*t;for(const x of a)if((r-=x[1])<0)return x[0];return a[0][0]};
@@ -77,7 +79,7 @@ const heistStart=x=>({creaks:(wild()?4:3)+x,shoved:0,cash:0,jp:0,bells:{MINI:0,M
 function shove(h){const r=R();let e;h.shoved++;
  if(r<(wild()?.18:TUNE.creak)){h.creaks--;e={k:'creak'}}
  else if(r<(wild()?.5:TUNE.creak+TUNE.bell)){const t=pick(wild()?RICHTIERS:TIERS);e={k:'bell',t};if(++h.bells[t]==3){h.bells[t]=0;h.jp+=JP[t];e.won=true}}
- else{const v=pick(CASH)*(wild()?10:1);h.cash+=v;e={k:'cash',v}}
+ else{const v=pick(CASH)*(wild()?16:1);h.cash+=v;e={k:'cash',v}}
  if(h.creaks<=0)h.over=true;else if(h.shoved==15){h.over=h.sweep=true;h.cash*=2}
  h.win=h.cash+h.jp;return e}
 if(typeof module!='undefined')module.exports={TUNE,JP,deal,zoomStart,zoomSpin,chonkStart,chonkSpin,heistStart,shove};

@@ -32,9 +32,9 @@ function deal(f={}){const g=[0,1,2,3,4].map(r=>[0,1,2].map(y=>spot(r,y,!f.beans)
 /* the climb: each step is a spin on a taller board with a higher multiplier. A win adds to the basket. No win means a fall, which costs half of it */
 const STEPS=[{rows:3,x:2,p:1},{rows:4,x:2,p:.76},{rows:5,x:3,p:.66},{rows:6,x:4,p:.58},{rows:7,x:5,p:.52}],WHEEL=[[2,26],[3,14],[5,7],[10,3],[0,50]]; // the wheel in the clouds. 0 is the giant
 const newClimb=beans=>({step:0,pot:0,extra:beans-3});
-function climb(f,sure){const S=STEPS[f.step],ok=sure||R()<S.p||wild()&&R()<.4;let g,won;if(ok)do{g=[0,1,2,3,4].map(r=>Array.from({length:S.rows},(_,y)=>spot(r,y)));won=wayWins(g,PAY)}while(!won.length);
+function climb(f,sure){const S=STEPS[f.step],ok=sure||R()<S.p||wild()&&R()<.55;let g,won;if(ok)do{g=[0,1,2,3,4].map(r=>Array.from({length:S.rows},(_,y)=>spot(r,y)));won=wayWins(g,PAY)}while(!won.length);
  else{const a=[0,1,2,3,4].map(r=>Array.from({length:S.rows},()=>plain()));const no=new Set(a[0].map(c=>c.s));if(no.size>6)a[0]=a[0].map((c,i)=>i<S.rows/2?a[0][0]:a[0][1]);const n2=new Set(a[0].map(c=>c.s));a[1]=a[1].map(()=>plain(n2));g=a;won=[]}
- const base=won.reduce((s,w)=>s+w.v,0)*K*CLIMB*(3/S.rows)**3*(wild()?3:1),x=S.x+f.extra;f.step++;if(ok)f.pot+=base*x;return{g,won,ok,base,x}}
+ const base=won.reduce((s,w)=>s+w.v,0)*K*CLIMB*(3/S.rows)**3*(wild()?2.9:1),x=S.x+f.extra;f.step++;if(ok)f.pot+=base*x;return{g,won,ok,base,x}}
 const runKeep=()=>.65+R()*.15; // running back down with the giant behind her spills 20 to 35% of it
 const fall=f=>f.pot*=.5,spinWheel=()=>pickW(wild()?WHEEL.slice(0,4):WHEEL)[0];
 const K=.1285,CLIMB=4.8;

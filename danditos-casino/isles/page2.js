@@ -1,6 +1,8 @@
 /*ENGINE*/
 // All prizes are multiples of the bet. tune.js reads this block and simulates it.
-const JP={GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10};
+// jackpots are bigger too when bonuses are richer
+function richJP(o,x){const r={};for(const k in o)Object.defineProperty(r,k,{enumerable:true,get:()=>o[k]*(wild()?x:1)});return r}
+const JP=richJP({GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10},4);
 const RUNG={2:'MINI',3:'MINOR',5:'MAJOR',7:'MAXI',9:'GRAND'};
 const SYM={C:{w:5,pay:[.5,1.5,5]},T:{w:6,pay:[.4,1,4]},P:{w:7,pay:[.3,.8,3]},F:{w:8,pay:[.2,.6,2]},S:{w:9,pay:[.2,.5,1.5]},A:{w:11,pay:[.1,.3,1]},K:{w:11,pay:[.1,.3,1]},Q:{w:12,pay:[.1,.2,.8]},J:{w:12,pay:[.1,.2,.8]},W:{w:2}};
 // PORB gem rate, SIX gems that always start a bonus, WAKE chance for any gem to wake its volcano early, CHAIN one sets off another,
@@ -37,7 +39,7 @@ function deal(force={}){
 }
 const awake=h=>h.wake[R()*h.wake.length|0],asleep=h=>[0,1,2].filter(k=>!h.wake.includes(k));
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
-const RICHV=[[5,30],[10,34],[20,20],[50,9],[100,3],[250,.5]],gemV=()=>pick(wild()?RICHV:VALS),heatBy=()=>wild()?10:2;
+const RICHV=[[20,30],[40,34],[80,20],[200,9],[400,3],[1000,0.5]],gemV=()=>pick(wild()?RICHV:VALS),heatBy=()=>wild()?40:2;
 // Bonus. wake: 0 Drip (second wave), 1 Zap (doubles), 2 Toast (heats neighbours)
 function begin(wake,cells){
  const h={c:Array(15).fill(null),wake:[...wake],left:3,rung:0,paid:0,wave:wake.includes(0),jp:0};
@@ -64,7 +66,7 @@ function respin(h){
   if(R()<POP){h.wake.push(k);if(k==0)h.wave=true;const add=shuffle([...h.c.keys()].filter(j=>!h.c[j])).slice(0,THROW);add.forEach(j=>h.c[j]={k,v:gemV()});ev.push({t:'join',i,k,land:add.map(j=>[j,{...h.c[j]}])})}
   else{h.c[i].k=awake(h);ev.push({t:'fizz',i,k,to:h.c[i].k})}}
  for(const i of land)if(h.c[i].hot){const to=near(i).filter(j=>h.c[j]);to.forEach(j=>h.c[j].v+=heatBy());if(to.length)ev.push({t:'heat',i,to:to.map(j=>[j,h.c[j].v])})}
- if(h.wake.includes(1)&&land.length){const a=[...h.c.keys()].filter(i=>h.c[i]&&h.c[i].v<=(wild()?500:20)),i=a[R()*a.length|0];if(i!=null){h.c[i].v*=2;ev.push({t:'zap',i,v:h.c[i].v})}}
+ if(h.wake.includes(1)&&land.length){const a=[...h.c.keys()].filter(i=>h.c[i]&&h.c[i].v<=(wild()?2000:20)),i=a[R()*a.length|0];if(i!=null){h.c[i].v*=2;ev.push({t:'zap',i,v:h.c[i].v})}}
  if(land.length)h.left=3;
  burst(h,ev);
  if(!h.left&&h.wave&&h.rung<9){h.wave=false;h.left=2;

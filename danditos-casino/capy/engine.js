@@ -43,15 +43,16 @@ function deal(f={}){const g=spinCells(ODDS.wild,f.wheel||f.drop?0:ODDS.baby);let
 /* free games: after every spin the capybara paddles a reel over and every second time its multiplier goes up by 1. A bucket adds a game,
    and now and then it stretches out and gets a reel wider */
 const MOREGAME=.14,GROW=.025;
+const RICH=5.2,RICHRUN=5.4,richer=(won,x)=>{if(wild())for(const w of won)w.v*=x;return won}; // free games and the stampede pay more when bonuses are richer
 const newSwim=w=>({n:GAMES[w],i:0,b:{r:1+int(5-w),w,x:1,d:R()<.5?1:-1}});
 function swim(f){f.i++;const g=spinCells(.01),b={...f.b},more=f.n<40&&R()<MOREGAME;if(more){const r=any([0,1,2,3,4].filter(r=>!under(b,r)));g[r][int(4)]={s:'E'};f.n++}
- const won=wayWins(soak(g,b),PAY);for(const w of won)w.x=b.r<w.n?b.x:1;const n=f.b;let grow=false;if(f.i<f.n){if(n.w<3&&R()<GROW*(wild()?3:1)){grow=true;n.w++;if(n.r+n.w>5)n.r--}else{if(n.r+n.d<1||n.r+n.d+n.w>5)n.d*=-1;if(n.r+n.d>=1&&n.r+n.d+n.w<=5)n.r+=n.d}if(wild()||f.i%2==0)n.x++}
+ const won=richer(wayWins(soak(g,b),PAY),RICH);for(const w of won)w.x=b.r<w.n?b.x:1;const n=f.b;let grow=false;if(f.i<f.n){if(n.w<3&&R()<GROW*(wild()?3:1)){grow=true;n.w++;if(n.r+n.w>5)n.r--}else{if(n.r+n.d<1||n.r+n.d+n.w>5)n.d*=-1;if(n.r+n.d>=1&&n.r+n.d+n.w<=5)n.r+=n.d}if(wild()||f.i%2==0)n.x++}
  return{g,won,b,next:{...n},grow,more}}
 /* the stampede: on every spin a herd of babies runs through and some of them sit down as wilds. Now and then one falls asleep and stays to the end */
 const RUNS=8,SITS=[[2,38],[3,34],[4,18],[5,7],[6,3]],NAP=.25,NAPS=3;
 const newHerd=()=>({n:RUNS,i:0,naps:[]});
 function stampede(f){f.i++;const g=spinCells(0),is=(l,r,y)=>l.some(p=>p[0]==r&&p[1]==y);const had=f.naps.map(p=>[...p]);for(const[r,y]of had)g[r][y]={s:'W',b:1};const before=g.map(c=>[...c]);
  const free=[];for(let r=1;r<5;r++)for(let y=0;y<4;y++)if(!is(had,r,y))free.push([r,y]);const sit=shuffle(free).slice(0,pickW(SITS)[0]+(wild()?2:0));for(const[r,y]of sit)g[r][y]={s:'W',b:1};
- const nap=f.i<f.n&&f.naps.length<NAPS&&R()<NAP*(wild()?1.6:1)?sit[0]:null;if(nap)f.naps.push(nap);return{before,g,had,sit,nap,won:wayWins(g,PAY)}}
+ const nap=f.i<f.n&&f.naps.length<NAPS&&R()<NAP*(wild()?1.6:1)?sit[0]:null;if(nap)f.naps.push(nap);return{before,g,had,sit,nap,won:richer(wayWins(g,PAY),RICHRUN)}}
 const K=.0222;
 if(typeof module!='undefined')module.exports={RTP,K,deal,newSwim,swim,newHerd,stampede};

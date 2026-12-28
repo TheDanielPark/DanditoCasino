@@ -174,7 +174,7 @@ async function collectShow(f,q,e){say('Collect!');const to=mid(e);snd.pull();con
  const v=round(q.sum*bet);q.coin.v=v/bet;burst(to[0],to[1],60,['#8fd3ff','#fff','#ffc72e'],10);shake(6,300);floatText(short(v),to[0],to[1],1);snd.win(5);say(`Collected ${money(v)}, and it stays!`);await wait(900)}
 
 /* ---------- controls ---------- */
-window.onMode=()=>{DENS.splice(5,3,...(houseMode?[1000,10000,100000]:[]));if(!DENS.includes(den)){den=1;bet=cred;drawJps();}ui()};
+window.onMode=()=>{DENS.splice(5,3,...(houseMode?[1000,10000,100000]:[]));if(!DENS.includes(den)){den=1;bet=cred}drawJps();ui()};
 $('den').onclick=()=>{if(busy)return;
  open(`<h2>Coin size</h2><p>Bets, houses, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`);$('no').onclick=close;
  $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();$('info').textContent='';drawJps();ui();say(bal<bet?POOR:`Playing ${coinText(den)} coins`)})};

@@ -21,7 +21,7 @@ const WHEELS=[,
  [['salsa',17],['MINI',7],['haci',9],['mega',15],['UP',5],['MINOR',1.6],['salsa',17],['MAJOR',.2],['haci',9],['mega',15],['UP',5],['GRAND',.015]],
  [['salsa',17],['MAJOR',1.6],['mega',16],['pal',10],['GRAND',.2],['haci',11],['salsa',17],['SUPER',.1],['mega',16],['haci',11]]];
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
-const RICH=8,least=()=>wild()?100:5; // the smallest bonus
+const RICH=8,least=()=>wild()?250:5; // the smallest bonus
 const R=Math.random,int=n=>R()*n|0,any=a=>a[int(a.length)];
 const pickW=(a,w=1)=>{let t=0;for(const x of a)t+=x[w];let r=R()*t;for(const x of a)if((r-=x[w])<0)return x;return a[0]};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=int(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};

@@ -40,7 +40,7 @@ function deal(f={}){let g=board();const tokens=f.free?0:scatters(g,'E',ODDS.toke
  return{g:first,last:g,steps,tokens,sum:s,charge,giant}}
 /* the prize machine: capsules on a belt. It's all aim: the claw drops straight down where you tap,
    and it only closes on a capsule if it covers at least NEEDS of it. Then it holds on most of the time (HOLD). A miss or a drop pays nothing */
-const GRABS={3:4,4:5,5:6,6:7},NEEDS=.6,HOLD=.85,CAPS=[['cash',[[2,30],[3,26],[5,18],[8,8],[12,4],[20,2]],70],['x',[[2,60],[3,28],[5,12]],15],['plus',[[1,100]],9],['jack',null,6]],JACK=[['MINI',20,56],['MINOR',50,24],['MAJOR',100,10],['GRAND',500,3]],jackX=j=>j[1]*(wild()?2:1);
-const capsule=()=>{const[t,v]=pickW(CAPS,2);if(t=='jack'){const j=pickW(JACK,2);return{t,n:j[0],v:jackX(j)}}return{t,v:pickW(v)[0]*(t=='cash'&&wild()?3:1)}};
+const GRABS={3:4,4:5,5:6,6:7},NEEDS=.6,HOLD=.85,CAPS=[['cash',[[2,30],[3,26],[5,18],[8,8],[12,4],[20,2]],70],['x',[[2,60],[3,28],[5,12]],15],['plus',[[1,100]],9],['jack',null,6]],JACK=[['MINI',20,56],['MINOR',50,24],['MAJOR',100,10],['GRAND',500,3]],jackX=j=>j[1]*(wild()?12:1);
+const capsule=()=>{const[t,v]=pickW(CAPS,2);if(t=='jack'){const j=pickW(JACK,2);return{t,n:j[0],v:jackX(j)}}return{t,v:pickW(v)[0]*(t=='cash'&&wild()?20:1)}};
 const K=.237,PRIZE=1;
 if(typeof module!='undefined')module.exports={RTP,K,PRIZE,deal,GRABS,capsule,NEEDS,HOLD};

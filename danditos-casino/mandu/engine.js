@@ -2,7 +2,9 @@
    5 reels of 3, 40 lines. Six or more mandu, or a colored one that pops, starts the steamer bonus. Six plain ones start it with no specials.
    There mandu stay put, and neighbors squeeze together into bigger ones. All prizes are multiples of the bet.
    Mandu: P plain, G green (instant win), R red (both steamers), B blue (repeat win). */
-const JP={GRAND:1000,MAJOR:250,MINOR:50,MINI:20};
+// jackpots are bigger too when bonuses are richer
+function richJP(o,x){const r={};for(const k in o)Object.defineProperty(r,k,{enumerable:true,get:()=>o[k]*(wild()?x:1)});return r}
+const JP=richJP({GRAND:1000,MAJOR:250,MINOR:50,MINI:20},4);
 const PAY={T:[7,40,150,600],L:[8,30,100,350],D:[9,20,75,250],F:[10,15,50,200],S:[11,15,40,150],A:[13,8,25,90],K:[13,8,25,90],Q:[14,6,18,70],J:[14,6,18,70],X:[14,6,18,70]}; // weight, then 3, 4, 5 in a row
 const COLORS=['G','R','B'];
 // base game: chance of a plain mandu and of each color in any cell, chance of a coin stack on reels 2 to 5,
@@ -28,7 +30,7 @@ const SHAPES=[[5,3],[4,3],[5,2],[3,3],[4,2],[3,2],[2,3],[5,1],[2,2],[4,1],[3,1],
 const REPEAT=[[1,44],[2,28],[3,15],[4,8],[5,3.5],[6,1.5]];
 const LINES='11111 00000 22222 01210 21012 00100 22122 12221 10001 10101 12121 01010 21212 11011 11211 01110 21112 02020 20202 00122 22100 12100 10122 02220 20002 01112 21110 00012 22210 12101 10121 00200 22022 11012 11210 02120 20102 12021 10201 00001'.split(' ');
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
-const RICH=5,least=()=>wild()?100:5; // the smallest bonus
+const RICH=18,least=()=>wild()?250:5; // the smallest bonus
 const R=Math.random,int=n=>R()*n|0,any=a=>a[int(a.length)];
 const pickW=(a,w=1)=>{let t=0;for(const x of a)t+=x[w];let r=R()*t;for(const x of a)if((r-=x[w])<0)return x;return a[0]};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=int(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};

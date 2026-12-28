@@ -2,7 +2,9 @@
    5 reels of 3, 40 lines. The captain lands on reel 1 and colored chests on reels 2 to 5. Together they start the treasure hunt:
    he walks the board, picks up every chest wherever it lands and every coin he covers, and grows as he goes.
    Chests: P purple (Mo' Rows), G green (Mo' Spins), B blue (Mo' Symbols). All prizes are multiples of the bet. */
-const JP={GRAND:1000,MAJOR:300,MAX:100,MINOR:30,MINI:12};
+// jackpots are bigger too when bonuses are richer
+function richJP(o,x){const r={};for(const k in o)Object.defineProperty(r,k,{enumerable:true,get:()=>o[k]*(wild()?x:1)});return r}
+const JP=richJP({GRAND:1000,MAJOR:300,MAX:100,MINOR:30,MINI:12},3);
 const PAY={T:[7,40,150,600],L:[8,30,100,350],D:[9,20,75,250],F:[10,15,50,200],S:[11,15,40,150],A:[13,8,25,90],K:[13,8,25,90],Q:[14,6,18,70],J:[14,6,18,70],X:[14,6,18,70]}; // weight, then 3, 4, 5 in a row
 const COLORS=['P','G','B'];
 /* captain: chance per spin on reel 1. chest: chance of each color in any cell of reels 2 to 5. rainbow: chance per spin that the rainbow captain drops in,
@@ -15,13 +17,13 @@ const GROW=[[5,3],[9,2],[12,1],[15,1],[18,1],[21,1]]; // chests in total to grow
 const PCHEST=.04; // chest chance with Mo' Rows, so the extra rows are within reach
 const LINES='11111 00000 22222 01210 21012 00100 22122 12221 10001 10101 12121 01010 21212 11011 11211 01110 21112 02020 20202 00122 22100 12100 10122 02220 20002 01112 21110 00012 22210 12101 10121 00200 22022 11012 11210 02120 20102 12021 10201 00001'.split(' ');
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
-const least=()=>wild()?100:5; // the smallest bonus
+const least=()=>wild()?250:5; // the smallest bonus
 const R=Math.random,int=n=>R()*n|0,any=a=>a[int(a.length)];
 const pickW=(a,w=1)=>{let t=0;for(const x of a)t+=x[w];let r=R()*t;for(const x of a)if((r-=x[w])<0)return x;return a[0]};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=int(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const STRIP=Object.entries(PAY).map(([k,v])=>[k,v[0]]),RICHSTRIP=STRIP.filter(x=>!'QJX'.includes(x[0])); // free games leave out the three lowest
 const plain=free=>({s:pickW(free?RICHSTRIP:STRIP)[0]}),isChest=c=>c.s=='C';
-const RICH=6,cash=f=>{const v=pickW(f?.pops.includes('B')?BIGCASH:CASH)[0];return typeof v=='string'?{jp:v,v:JP[v]}:{v:v*(wild()?RICH:1)}};
+const RICH=18,cash=f=>{const v=pickW(f?.pops.includes('B')?BIGCASH:CASH)[0];return typeof v=='string'?{jp:v,v:JP[v]}:{v:v*(wild()?RICH:1)}};
 /* a spin. pops: the colors that open. gold: free games start */
 function deal(force={},free){
  const o=ODDS,rainbow=force.rainbow||!force.set&&R()<o.rainbow*(free?2:1),captain=rainbow||force.captain||!force.set&&R()<(free?FREE.captain:o.captain);

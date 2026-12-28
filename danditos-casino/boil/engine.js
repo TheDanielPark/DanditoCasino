@@ -2,7 +2,9 @@
    5 reels of 3, 40 lines. Shells hold cash. Six or more, or a colored catch that boils its pot over, start the bonus:
    shells stay put and the spins reset every time one lands. All prizes are multiples of the bet.
    Pots: D blue crab (two tables), E green mussel (four spins instead of three), B red lobster (credit boost). */
-const JP={GRAND:1000,MAJOR:200,MINOR:40,MINI:15};
+// jackpots are bigger too when bonuses are richer
+function richJP(o,x){const r={};for(const k in o)Object.defineProperty(r,k,{enumerable:true,get:()=>o[k]*(wild()?x:1)});return r}
+const JP=richJP({GRAND:1000,MAJOR:200,MINOR:40,MINI:15},4);
 const PAY={T:[7,40,150,600],L:[8,30,100,350],D:[9,20,75,250],F:[10,15,50,200],S:[11,15,40,150],A:[13,8,25,90],K:[13,8,25,90],Q:[14,6,18,70],J:[14,6,18,70],X:[14,6,18,70]}; // weight, then 3, 4, 5 in a row
 const COLORS=['D','E','B'];
 // chance of a shell and of each colored catch in any cell, of a wild stack on reels 2 to 5, that a colored one boils over, that each color among six or more does, and that another color that landed joins in
@@ -13,14 +15,14 @@ const SHOWER=.12; // chance of a surprise credit boost on any bonus spin with th
 const HITS=[[2,30],[3,34],[4,22],[5,14]],BOOST=[[1,36],[2,26],[3,12],[5,6],[10,1.5],['x2',15],['x3',3.5]]; // how many claws grab hold on each table, and what each one adds
 const LINES='11111 00000 22222 01210 21012 00100 22122 12221 10001 10101 12121 01010 21212 11011 11211 01110 21112 02020 20202 00122 22100 12100 10122 02220 20002 01112 21110 00012 22210 12101 10121 00200 22022 11012 11210 02120 20102 12021 10201 00001'.split(' ');
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
-const least=()=>wild()?100:5; // the smallest bonus
+const least=()=>wild()?250:5; // the smallest bonus
 const R=Math.random,int=n=>R()*n|0,any=a=>a[int(a.length)];
 const pickW=(a,w=1)=>{let t=0;for(const x of a)t+=x[w];let r=R()*t;for(const x of a)if((r-=x[w])<0)return x;return a[0]};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=int(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const STRIP=Object.entries(PAY).map(([k,v])=>[k,v[0]]);
 const plain=()=>({s:pickW(STRIP)[0]}),isCash=c=>c.s=='C';
 function lineWin(a){const p=PAY[a[0]];if(!p)return[0,0];let n=1;while(n<5&&(a[n]===a[0]||a[n]==='W'))n++;return n>2?[p[n-2],n]:[0,0]}
-const RICH=8,cash=()=>{const v=pickW(CASH)[0];return typeof v=='string'?{jp:v,v:JP[v]}:{v}};
+const RICH=30,cash=()=>{const v=pickW(CASH)[0];return typeof v=='string'?{jp:v,v:JP[v]}:{v}};
 const shell=c=>({s:'C',c:c||'P',...cash()});
 /* a paid spin. pops: the pots that boil over */
 function deal(force={}){

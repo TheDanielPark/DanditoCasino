@@ -24,13 +24,15 @@ const SIZEPAY=[[5,1],[6,1.5],[7,2],[8,3],[9,5],[10,7],[11,12],[13,20],[15,40],[2
 /* MUSCLE POWER: 5 reels of 3, 25 lines. Hercules symbols carry cash. When they land on reels next to each other from reel 1, every connected prize is won,
    and the prizes get bigger reel by reel. Three thunderbolts start 10 free spins on Olympus, where a wheel symbol can join the chain.
    At random, Hades makes the board twice as tall for one spin: one big screen of 6 rows, linked from top to bottom. */
-const RTP=.96,LINES=L25,JP={GRAND:1000,MAJOR:100,MINOR:25,MINI:10};
+// jackpots are bigger too when bonuses are richer
+function richJP(o,x){const r={};for(const k in o)Object.defineProperty(r,k,{enumerable:true,get:()=>o[k]*(wild()?x:1)});return r}
+const RTP=.96,LINES=L25,JP=richJP({GRAND:1000,MAJOR:100,MINOR:25,MINI:10},2);
 const PAY={N:[6,30,120,500],M:[7,25,90,350],L:[8,18,65,250],D:[9,15,50,180],V:[10,10,35,120],G:[10,10,35,120],A:[12,6,20,80],K:[12,6,20,80],Q:[13,5,15,60],J:[13,5,15,60]};
 const STRIP=Object.entries(PAY).map(([k,v])=>[k,v[0]]),plain=()=>({s:pickW(STRIP)[0]});
 const ODDS={bolt:.1,wild:.03,dual:.014,cash:[.085,.091,.083,.077,.072],free:[.205,.185,.14,.103,.08],hades:[.17,.15,.1,.05,.03],wheel:.25};
 // what a prize can be on each reel, × bet: reels 1 and 2 are alike, 3 and 4 step up, and 5 is the big one
 const SMALL=[[.3,34],[.5,34],[.8,16],[1,12],[2,4]],CASH=[SMALL,SMALL,[[2,38],[3,28],[4,16],[5,12],[8,6]],[[5,36],[8,28],[10,20],[15,11],[25,5]],[[25,38],[40,26],[50,18],[75,10],[100,6],[250,1.7],[500,.3]]];
-const prize=(r,rich)=>pickW(CASH[r])[0]*(rich&&wild()?6:1);
+const RICH=14,prize=(r,up=1)=>pickW(CASH[r])[0]*up;
 /* the wheel: a multiplier on everything connected, or a jackpot on top of it. [label, weight] */
 const WHEEL=[[2,9],['MINI',7],[5,15],[3,12],['GRAND',.05],[2,9],[7,9],[25,1.2],[3,12],['MINOR',3],[10,6],[2,8],['MAJOR',.5],[15,3]];
 const spinWheel=()=>{const i=WHEEL.indexOf(pickW(WHEEL)),k=WHEEL[i][0];return{at:i,k,x:JP[k]?1:k,jp:JP[k]||0}};
@@ -41,9 +43,9 @@ function links(g){const cells=[];let n=0,wheel=0;for(;n<5;n++){const on=[...g[n]
 const TALL=[...new Set([0,1,2,3].flatMap(k=>LINES.map(l=>[...l].map(y=>+y+k).join(''))))];
 const lines=g=>lineWins(g,g[0].length>3?TALL:LINES,PAY).map(w=>({...w,v:w.v*K}));
 /* a spin. free: on Olympus. dual: Hades' tall board of 6 rows, which always connects three reels */
-function deal(f={}){const dual=f.dual||!f.free&&!f.bolts&&!f.link&&!f.solo&&R()<ODDS.dual?1:0,H=dual?6:3,p=dual?ODDS.hades:f.free?ODDS.free:ODDS.cash,rich=dual||f.free;
- const g=[0,1,2,3,4].map(r=>Array.from({length:H},()=>R()<p[r]*(rich&&wild()?1.2:1)?{s:'P',v:prize(r,rich)}:r&&r<4&&R()<ODDS.wild?{s:'W'}:plain()));
- const reach=f.link||(dual?3:0),all=[...Array(H).keys()];for(let r=0;r<reach;r++)if(!all.some(y=>g[r][y].s=='P'))g[r][int(H)]={s:'P',v:prize(r,rich)};
+function deal(f={}){const dual=f.dual||!f.free&&!f.bolts&&!f.link&&!f.solo&&R()<ODDS.dual?1:0,H=dual?6:3,p=dual?ODDS.hades:f.free?ODDS.free:ODDS.cash,rich=dual||f.free,up=!rich||!wild()?1:dual?6:RICH;
+ const g=[0,1,2,3,4].map(r=>Array.from({length:H},()=>R()<p[r]*(rich&&wild()?1.2:1)?{s:'P',v:prize(r,up)}:r&&r<4&&R()<ODDS.wild?{s:'W'}:plain()));
+ const reach=f.link||(dual?3:0),all=[...Array(H).keys()];for(let r=0;r<reach;r++)if(!all.some(y=>g[r][y].s=='P'))g[r][int(H)]={s:'P',v:prize(r,up)};
  if(f.free&&(f.wheel||R()<ODDS.wheel*(wild()?1.5:1))){const r=f.wheel?1:1+int(3);g[r][int(3)]={s:'Z'}}
  const bolts=dual?0:scatters(g,'E',f.free?ODDS.bolt*.7:ODDS.bolt,f.bolts);
  return{g,dual,bolts,boards:[{won:lines(g),link:links(g)}]}}

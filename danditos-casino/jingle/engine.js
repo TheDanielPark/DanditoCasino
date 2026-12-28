@@ -2,7 +2,9 @@
    PB sets how often Eevee lands (the wheel), PC how often ornaments land (Hold & Spin). solve() then sizes the
    line pays so that everything together returns RTP. */
 const DENOM=.01,BETS=[10,25,50,75,100],RTP=.96,PB=.073,PC=.1484,Q=.06,KEEP={4:1,5:1},MULT=k=>k>3?k-2:1; // KEEP: share of 4/5-cat hits that stay
-const JP={GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10}; // × bet
+// jackpots are bigger too when bonuses are richer
+function richJP(o,x){const r={};for(const k in o)Object.defineProperty(r,k,{enumerable:true,get:()=>o[k]*(wild()?x:1)});return r}
+const JP=richJP({GRAND:1000,MAXI:250,MAJOR:100,MINOR:25,MINI:10},5); // × bet
 const S={
 S:{w:4,pay:[50,200,1000]},D:{w:5,pay:[30,120,500]},
 M:{w:6,pay:[25,80,300]},G:{w:7,pay:[20,60,200]},
@@ -23,10 +25,10 @@ const featOf=cells=>['I','M','L'].filter(f=>cells.some(c=>c&&c.t==f)).join('');
 // give a set of balls exactly these colours (wheel)
 function tint(balls,feat){balls.forEach(c=>c.t='');for(const f of feat){const c=balls.find(c=>!c.t&&!JP[c.v])||balls.find(c=>!c.t);if(JP[c.v])c.v=1;c.t=f}}
 const wild=()=>typeof houseMode=='number'&&houseMode>0; // richer bonuses
-const RICH=[[10,34],[20,28],[50,15],['MINOR',10],[75,6],['MAJOR',5],['MAXI',1.6],['GRAND',.15]],bonusCoin=()=>wild()?pick(RICH,1)[0]:coin().v;
+const RICH=[[50,36],[100,28],[200,14],['MINOR',10],[375,5],['MAJOR',5],['MAXI',1.6],['GRAND',.15]],bonusCoin=()=>wild()?pick(RICH,1)[0]:coin().v;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // Hold & Spin features: I = ignite, M = dual screen, L = lights
-const step=()=>wild()?10:1,IGN=.15,LIT=.6;
+const step=()=>wild()?50:1,IGN=.15,LIT=.6;
 const NEED={MINI:3,MINOR:3,MAJOR:4,MAXI:4,GRAND:5};
 const ALLOW={MINI:.95,MINOR:.9,MAJOR:.35,MAXI:.15,GRAND:.02}; // chance a meter is able to fill
 const TIER=[['MINI',35],['MINOR',30],['MAJOR',18],['MAXI',11],['GRAND',6]];
@@ -42,7 +44,7 @@ function special(h,i,f){
  }
 }
 function newHold(cells){
- const h={c:cells.map(c=>c&&!JP[c.v]&&wild()?{...c,v:Math.max(c.v,+bonusCoin()||10)}:c),feat:featOf(cells),mult:Array(15).fill(1),lit:{},ok:{},won:[]};
+ const h={c:cells.map(c=>c&&!JP[c.v]&&wild()?{...c,v:Math.max(c.v,+bonusCoin()||50)}:c),feat:featOf(cells),mult:Array(15).fill(1),lit:{},ok:{},won:[]};
  for(const t in NEED){h.lit[t]=0;h.ok[t]=Math.random()<ALLOW[t]}
  h.c.forEach((c,i)=>{if(c&&c.t)special(h,i,c.t)});
  // lights spread until at least 3 balls carry them

@@ -30,7 +30,7 @@ let boomP=ODDS.boom;const board=()=>[0,1,2,3,4,5].map(()=>[0,1,2,3,4].map(fresh)
    A scooter collects everything, and then every stall opens again */
 const STALL=[['bag',[[.2,30],[.3,20],[.5,14],[1,7],[2,3]],80],['red',[[3,10],[5,6],[10,2.5]],6],['bar',[[25,10],[50,5],[100,2],[250,.5]],.45],['chili',[[2,40],[3,25],[4,15],[5,10],[10,5]],10.5],['ride',null,2.6]];
 const OPEN=.8,MAXBOOM=3;
-function openStalls(lit){const rounds=[],rides=new Set();let total=0;for(let k=0;k<12;k++){const box=new Map();for(const i of lit)if(!rides.has(i)){const[t,v]=pickW(STALL.map(x=>[x[0],x[1],x[2]]),2);box.set(i,{t,v:v?pickW(v)[0]*(t=='chili'?1:OPEN*(wild()?2:1)):0,x:1})}
+function openStalls(lit,rich){const rounds=[],rides=new Set();let total=0;for(let k=0;k<12;k++){const box=new Map();for(const i of lit)if(!rides.has(i)){const[t,v]=pickW(STALL.map(x=>[x[0],x[1],x[2]]),2);box.set(i,{t,v:v?pickW(v)[0]*(t=='chili'?1:OPEN*(wild()?rich?22:2:1)):0,x:1})}
   for(const[i,c]of box)if(c.t=='chili')for(const[j,d]of box)if(d.t!='chili'&&d.t!='ride'&&Math.abs((i/20|0)-(j/20|0))<2&&Math.abs(i%20-j%20)<2)d.x*=c.v;
   let s=0;for(const c of box.values())if(c.t!='chili'&&c.t!='ride')s+=c.v*c.x;total+=s;const got=[...box].filter(b=>b[1].t=='ride').map(b=>b[0]);rounds.push({box,sum:s,rides:got});if(!got.length||k==11)break;got.forEach(i=>rides.add(i));if(rides.size>=lit.size)break}return{rounds,total}}
 /* one spin. lit: stalls already lit. Returns every drop so the page can play it back */
@@ -38,7 +38,7 @@ function deal(f={},lit=new Set()){boomP=f.free?ODDS.free:ODDS.boom;let g=board()
  if(f.boom)for(let r=1;r<5;r++)g[r][2]={s:'B'};if(f.boom)g[1][3]={s:'B'};
  for(;;){const won=groups(g,5,c=>c&&PRICE[c.s]||c&&c.s=='W');if(!won.length)break;const gone=new Set();for(const w of won){w.v=PRICE[w.s]*sizePay(w.n);sumv+=w.v;w.cells.forEach(([r,y])=>gone.add(r*20+y))}gone.forEach(i=>lit.add(i));const d=drop(g,gone,fresh);drops.push({won,gone,next:d});g=d.g}
  // every firework on the board opens all the lit stalls once
- const booms=lit.size?Math.min(MAXBOOM,g.flat().filter(c=>c.s=='X').length):0,open=booms?Array.from({length:booms},()=>openStalls(lit)):null;return{g:first,last:g,lanterns,drops,sum:sumv,lit,open}}
+ const booms=lit.size?Math.min(MAXBOOM,g.flat().filter(c=>c.s=='X').length):0,open=booms?Array.from({length:booms},()=>openStalls(lit,f.free)):null;return{g:first,last:g,lanterns,drops,sum:sumv,lit,open}}
 const KINDS={3:{n:10,name:'Evening Stroll',keep:0,sure:0},4:{n:10,name:'Lights Stay On',keep:1,sure:0},5:{n:10,name:'Fireworks Festival',keep:1,sure:1}};
 const K=1.18;
 if(typeof module!='undefined')module.exports={RTP,K,deal,KINDS};

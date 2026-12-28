@@ -198,7 +198,7 @@ async function jumpShow(o,e,sum){const n=repeats(),big=area(o.p)>1,[x,,w]=mid(e)
  m.remove();snd.burst();burst(x,y+z/2,54,['#9ad8ff','#fff','#ffcf3d'],10);steam(x,y+z/2,26,5);write(total);floatText(short(total),x,q.top+q.height*.4,1);o.v=total;e.classList.remove('live2');await wait(big?950:600)}
 
 /* ---------- controls ---------- */
-window.onMode=()=>{DENS.splice(5,3,...(houseMode?[1000,10000,100000]:[]));if(!DENS.includes(den)){den=1;bet=cred;drawJps();}ui()};
+window.onMode=()=>{DENS.splice(5,3,...(houseMode?[1000,10000,100000]:[]));if(!DENS.includes(den)){den=1;bet=cred}drawJps();ui()};
 $('den').onclick=()=>{if(busy)return;
  open(`<h2>Coin size</h2><p>Bets, houses, bonuses and jackpots all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}<br>Grand ${short(JP.GRAND*BETS[0]*d)} to ${short(JP.GRAND*BETS.at(-1)*d)}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`);$('no').onclick=close;
  $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();$('info').textContent='';drawJps();ui();say(bal<bet?POOR:`Playing ${coinText(den)} coins`)})};

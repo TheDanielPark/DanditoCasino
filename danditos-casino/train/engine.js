@@ -31,15 +31,15 @@ function deal(f={}){const g=[0,1,2,3,4].map(r=>[0,1,2,3].map(()=>r&&R()<ODDS.wil
 /* the last train: 20 seats, 3 stops, and everyone who boards puts the stops back to 3. Everyone carries cash, and some have a power.
    busker: takes in everyone's cash and adds it to her own. granny: gives her amount to everyone. dancer: doubles 3 to 5 people.
    hooligan: robs up to 3 sleeping riders and runs off the train with it, so that cash is gone and his seat is empty again. conductor: wakes 1 to 3 people who already used their power. regulars (gold): use their power again at every stop */
-const FARE=[[.5,30],[1,30],[1.5,14],[2,10],[3,6],[5,3],[10,.8]],WHO=[['busker',26],['granny',26],['dancer',26],['hooligan',16],['conductor',9]],SEAT=.062,POWER=.151,REGULAR=.06,STOPS=3,MAXSTOPS=40,CAP=1500;
+const FARE=[[.5,30],[1,30],[1.5,14],[2,10],[3,6],[5,3],[10,.8]],WHO=[['busker',26],['granny',26],['dancer',26],['hooligan',16],['conductor',9]],SEAT=.062,POWER=.151,REGULAR=.06,STOPS=3,MAXSTOPS=40,CAP=1500,RICH=13.5;
 // the whale: now and then a high roller dozes off with 10,000x on his lap, and a hooligan may come for it
 // nobody else can touch his suitcase, and other hooligans stay away while he has it
 const WHALE=10000,GAG=.1,HOME=1/300,locked=c=>c&&c.vip&&!c.done;
 const asleep=c=>c&&!c.p&&c.f%3==0; // riders 0 and 3 are the ones nodding off
-const rider=(p=POWER)=>{const c={v:pickW(FARE)[0]*FAREK*(wild()?2:1),p:'',f:int(4)};if(R()<p){c.p=pickW(WHO)[0];c.v=Math.min(c.v,2*FAREK*(wild()?2:1));if(c.p=='hooligan')c.v=0;c.gold=c.p!='conductor'&&c.p!='hooligan'&&R()<REGULAR*(wild()?1.6:1)}return c};
+const rider=(p=POWER)=>{const c={v:pickW(FARE)[0]*FAREK*(wild()?RICH:1),p:'',f:int(4)};if(R()<p){c.p=pickW(WHO)[0];c.v=Math.min(c.v,2*FAREK*(wild()?RICH:1));if(c.p=='hooligan')c.v=0;c.gold=c.p!='conductor'&&c.p!='hooligan'&&R()<REGULAR*(wild()?1.6:1)}return c};
 function newTrain(n,hool,whale){const f={vipAt:whale||R()<GAG?1+int(3):0,safe:!whale&&R()<HOME,thief:0,b:Array(20).fill(null),left:STOPS,played:0,used:[]};shuffle([...Array(20).keys()]).slice(0,n+1).forEach(i=>{f.b[i]=rider(0);if(hool&&i%2)f.b[i].f=i%4==1?0:3});return f}
 // act and stopLive hand over one move at a time, so a hooligan caught in the act can give the money back before anyone else moves
-function*act(f,i,woke){const c=f.b[i],on=[...f.b.keys()].filter(j=>f.b[j]&&j!=i&&!locked(f.b[j])),top=v=>Math.min(CAP,v);
+function*act(f,i,woke){const c=f.b[i],on=[...f.b.keys()].filter(j=>f.b[j]&&j!=i&&!locked(f.b[j])),top=v=>Math.min(CAP*(wild()?RICH/2:1),v);
  if(c.p=='busker'){const add=on.reduce((s,j)=>s+f.b[j].v,0);c.v=top(c.v+add);yield{i,p:c.p,from:on,v:c.v,add,woke}}
  if(c.p=='granny'){on.forEach(j=>f.b[j].v=top(f.b[j].v+c.v));yield{i,p:c.p,to:on.map(j=>[j,f.b[j].v]),add:c.v,woke}}
  if(c.p=='dancer'){const t=shuffle(on).slice(0,3+int(3));t.forEach(j=>f.b[j].v=top(f.b[j].v*2));yield{i,p:c.p,to:t.map(j=>[j,f.b[j].v]),woke}}

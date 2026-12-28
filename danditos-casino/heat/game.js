@@ -121,7 +121,7 @@ const ask=(h,labels)=>new Promise(r=>{open(h+`<div class="picks">${labels.map((l
 async function finish(s,title,note,pic,least=5){lock();music();await wait(500);const low=s.v<least*bet,base=Math.max(s.v,least*bet);GAME.dance?.(true);html.classList.add('party');snd.fan();say('What a run!');await count($('info'),0,base,1500,'Bonus ');for(let i=0;i<3;i++){burst(W*(.2+Math.random()*.6),H*(.2+Math.random()*.3),30,GAME.confetti||['#ffc72e','#ff5a4e','#fff','#59c9b9'],10);pluck(12+i*4);await wait(280)}
  const win=await boost2(await moreEnd(base,{money,tone,coins}),{money,tone,coins});bal+=win;ui();info('Bonus '+money(win));if(win>=bet*10)await bigWin(win);
  await popup(`<div class="pick">${pic}</div><h2>${title}</h2><p>${note}</p><div class="huge" style="--n:${money(win).length}">${money(win)}</div>${boostNote()}${low?`<p>Topped up from ${money(s.v)} to the bonus minimum.</p>`:''}`,'Collect');GAME.dance?.(false);html.classList.remove('party');say('Ready when you are');return win}
-const minBonus=()=>wild()?100:5;
+const minBonus=()=>wild()?250:5;
 
 /* a wheel over the board. slices: [label, color], stops on the one asked for */
 async function wheelShow(slices,stop,title,label='Spin it',note=''){lock();const n=slices.length,o=document.createElement('div');o.id='wheelr';const pt=(a,r)=>`${(100+Math.sin(a)*r).toFixed(1)} ${(100-Math.cos(a)*r).toFixed(1)}`,A=2*Math.PI/n;
@@ -153,7 +153,7 @@ async function play(F){const d=deal(F||{});await spinReels(d.g,{rnd,scat:'E',tea
 /* ---------- free spins, then three shots ---------- */
 async function tipoff(balls,h){lock();document.querySelectorAll('.cell.sE').forEach(e=>e.classList.add('live'));say('Tip-off!');snd.fan();await wait(1200);const s={v:0};
  await moreX(balls,'basketballs',{money,tone,coins});await popup(`<div class="pick">${HERO('hot')}</div><h2>Tip-off!</h2><p><b>${FREE} free spins.</b> Every win doubles the heat, up to ×32. A miss halves it, but never below ×2.</p><p>Then three shots to add up to 175% more.</p>`,'Let’s go');
- const x=wild()?6:1;HB=Math.max(1+balls-3,h);drawHeat();music(1);info('Bonus '+money(0));
+ const x=wild()?23:1;HB=Math.max(1+balls-3,h);drawHeat();music(1);info('Bonus '+money(0));
  for(let i=1;i<=FREE;i++){const d=deal({free:1});say2(`<span>Free spin <b>${i}</b> of ${FREE}</span><b>×${HEAT[HB]}</b>`);skip=false;skippable=true;ui();const bar=$('bar').innerHTML;await spinReels(d.g,{rnd:r=>plain()});settle();say2(bar);
   const base=round(sum(d.won.map(w=>w.v))*K*bet*x),v=base*HEAT[HB];if(v){drawWins(d.won,1);snd.win(3);if(HB){floatText(`${short(base)} × ${HEAT[HB]}`,W/2,mid($('reels'))[1],1);await pause(520)}addTo(s,v);await pause(400);await setHeat(hotter(HB,FTOP))}else await setHeat(Math.max(1,cooler(HB)));
   await beat();undim()}

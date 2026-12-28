@@ -37,7 +37,7 @@ const GHOST=[0,.06,.12,.17,.22,.27,.32,.37,.42,.48,.55,.65,.8,1]; // how likely 
 const RUNKEEP=[.65,.8],GHOSTKEEP=[.35,.55],LOOTK=1.9,DEEPER=.1;
 const SCARES=['lamp','vase','rat','lightning','door','portrait','torch','ball'];
 const keepOf=([a,b])=>a+R()*(b-a);
-const lootAt=d=>{const n=R(),k=d<1?1:n<.14?0:n<.26?2:1;return Array.from({length:k},()=>{const l=pickW(LOOT,2);return{i:LOOTPIC[LOOT.indexOf(l)],name:l[0],v:l[1]*LOOTK*(1+DEEPER*d)*(wild()?2.5:1)}})};
+const lootAt=d=>{const n=R(),k=d<1?1:n<.14?0:n<.26?2:1;return Array.from({length:k},()=>{const l=pickW(LOOT,2);return{i:LOOTPIC[LOOT.indexOf(l)],name:l[0],v:l[1]*LOOTK*(1+DEEPER*d)*(wild()?19:1)}})};
 function newHouse(f={}){return{d:0,pot:0,f,bag:[],last:'',hall:{loot:lootAt(0),scare:''}}}
 // what waits past the next fork: two or three ways on
 function fork(h){const p=GHOST[Math.min(h.d,GHOST.length-1)]*(wild()?.5:1),ways=R()<.45?['left','straight','right']:any([['left','right'],['left','straight'],['straight','right']]),out={};

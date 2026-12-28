@@ -229,9 +229,9 @@ const JC={MINI:'#17a267',MINOR:'#1b8fe0',MAJOR:'#e8458b',MAXI:'#c4162c',GRAND:'#
 async function wheel(g,land){
  party();jingle();clearWins();last.forEach((col,r)=>col.forEach((c,y)=>{if(c.s=='B'){const e=cell(r,y);pop(e.firstElementChild,1.5);const[a,b]=mid(e);burst(a,b,40,FEST,9,{k:2,s:6})}}));await wait(800);
  const m=MULT(g.filter(col=>col.some(c=>c.s=='B')).length),hit=land?WHEEL.find(x=>x[0]==land):pick(WHEEL,2),N={I:'Ignite',M:'Dual',L:'Lights'},BC={I:'#ff7a1f',M:'#a45bff',L:'#ff3b52'};
- await spinWheel(`${m>1?m+'× ':''}Eevee’s Bonus Wheel`,WHEEL.map(([k,x],i)=>JP[k]?{t:[cap(k),short(x*m*bet)],f:12.5,m:1,c:JC[k]}:{t:k=='IML'?['All','three']:[...k].map(f=>N[f]),f:12.5,c:k=='IML'?'#0b7f8c':['#17408f','#0f6b48'][i%2],balls:[...k].map(f=>BC[f])}),WHEEL.indexOf(hit));
+ await spinWheel(`${m>1?m+'× ':''}Eevee’s Bonus Wheel`,WHEEL.map(([k,x],i)=>JP[k]?{t:[cap(k),short(JP[k]*m*bet)],f:12.5,m:1,c:JC[k]}:{t:k=='IML'?['All','three']:[...k].map(f=>N[f]),f:12.5,c:k=='IML'?'#0b7f8c':['#17408f','#0f6b48'][i%2],balls:[...k].map(f=>BC[f])}),WHEEL.indexOf(hit));
  if(!JP[hit[0]]){const cells=Array(15).fill(0).map(()=>({s:'T'}));shuffle([...cells.keys()]).slice(0,6).forEach(n=>cells[n]=coin());tint(cells.filter(c=>c.s=='C'),hit[0]);return holdSpin([cells],m)}
- const win=await boost2(hit[1]*m*bet,{money,tone,coins});party();coins(120);shake(12,700);award(win);await bigWin(win);await popup(`<h2>${cap(hit[0])} jackpot!</h2><div class="huge">${money(win)}</div>${boostNote()}${m>1?`<p>${money(hit[1]*bet)} × ${m} for ${m+2} Eevees</p>`:''}`,'Collect');return win}
+ const win=await boost2(JP[hit[0]]*m*bet,{money,tone,coins});party();coins(120);shake(12,700);award(win);await bigWin(win);await popup(`<h2>${cap(hit[0])} jackpot!</h2><div class="huge">${money(win)}</div>${boostNote()}${m>1?`<p>${money(JP[hit[0]]*bet)} × ${m} for ${m+2} Eevees</p>`:''}`,'Collect');return win}
 
 /* ---------- controls ---------- */
 window.onMode=()=>{DENS.splice(5,3,...(houseMode?[1000,10000,100000]:[]));if(!DENS.includes(den)){den=1;bet=cred;clearWins();show();}ui()};

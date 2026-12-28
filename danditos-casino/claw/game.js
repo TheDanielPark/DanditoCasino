@@ -121,7 +121,7 @@ const ask=(h,labels)=>new Promise(r=>{open(h+`<div class="picks">${labels.map((l
 async function finish(s,title,note,pic,least=5){lock();music();await wait(500);const low=s.v<least*bet,base=Math.max(s.v,least*bet);GAME.dance?.(true);html.classList.add('party');snd.fan();say('What a run!');await count($('info'),0,base,1500,'Bonus ');for(let i=0;i<3;i++){burst(W*(.2+Math.random()*.6),H*(.2+Math.random()*.3),30,GAME.confetti||['#ffc72e','#ff5a4e','#fff','#59c9b9'],10);pluck(12+i*4);await wait(280)}
  const win=await boost2(await moreEnd(base,{money,tone,coins}),{money,tone,coins});bal+=win;ui();info('Bonus '+money(win));if(win>=bet*10)await bigWin(win);
  await popup(`<div class="pick">${pic}</div><h2>${title}</h2><p>${note}</p><div class="huge" style="--n:${money(win).length}">${money(win)}</div>${boostNote()}${low?`<p>Topped up from ${money(s.v)} to the bonus minimum.</p>`:''}`,'Collect');GAME.dance?.(false);html.classList.remove('party');say('Ready when you are');return win}
-const minBonus=()=>wild()?100:5;
+const minBonus=()=>wild()?250:5;
 
 /* a wheel over the board. slices: [label, color], stops on the one asked for */
 async function wheelShow(slices,stop,title,label='Spin it',note=''){lock();const n=slices.length,o=document.createElement('div');o.id='wheelr';const pt=(a,r)=>`${(100+Math.sin(a)*r).toFixed(1)} ${(100-Math.cos(a)*r).toFixed(1)}`,A=2*Math.PI/n;
@@ -136,7 +136,7 @@ const TUNE={ms:130,up:0,hat:1,n:[0,4,7,4,9,-1,7,-1,5,9,12,9,7,-1,4,-1,2,5,9,5,7,
 const NAMEM={grab:'Grab',swap:'Swap',drop:'Drop',shake:'Shake',giant:'Giant plush'},KIND={U:'unicorns',R:'robots',D:'dinos',F:'frogs',P:'penguins',O:'octopuses',Y:'ducks'};
 let used=0;const drawCharge=(n,cur=-1,order=[])=>{$('charge').innerHTML=`<span>Claw charge</span><div>${[0,1,2,3,4].map(i=>{const f=Math.max(0,Math.min(1,n/EACH-i));return`<i class="${f>=1?'full':''} ${i<used?'used':''} ${i==cur?'now':''}" style="--f:${f}">${i==4?ICON.giant:order[i]?ICON[order[i]]:svg('<text x="30" y="43" text-anchor="middle" font-size="38" fill="#fff" class="tx">?</text>')}</i>`}).join('')}</div>`};
 const drawJ=()=>{$('jps').innerHTML=[...JACK].reverse().map(j=>`<div class="${j[0]}">${cap2(j[0])}<b>${cash(jackX(j))}</b></div>`).join('')};
-const GAME={sync:()=>drawJ(),top:['Grand capsule',500],big:['Big grab!','Huge grab!','Jackpot shelf!','Cleaned it out!','Banned from the arcade!'],confetti:['#ff3f8e','#ffd23c','#7df6ff','#c77dff','#fff'],
+const GAME={sync:()=>drawJ(),get top(){return['Grand capsule',jackX(JACK[3])]},big:['Big grab!','Huge grab!','Jackpot shelf!','Cleaned it out!','Banned from the arcade!'],confetti:['#ff3f8e','#ffd23c','#7df6ff','#c77dff','#fff'],
  bonus:()=>({tokens:3+grade()}),dance:on=>$('hero').classList.toggle('dance',on),key:()=>{if(dropTap){dropTap();return true}},
  init(){$('back').innerHTML=ARCADE;$('scene').innerHTML=`<div id="hero"><div class="sway">${CLAW(1)}</div></div><div id="charge"></div><div id="jps"></div>`;drawJ();drawCharge(0);setGrid(6,6);table(board());$('hero').onclick=()=>{if(!busy){tone(600,0,.1,'square',.05,300);$('hero').firstElementChild.innerHTML=CLAW(0);setTimeout(()=>$('hero').firstElementChild.innerHTML=CLAW(1),300)}}},
  help:()=>`<h2>How to play</h2><p class="l">Five or more of the same plushie touching each other win and drop away. New ones fall in, and one spin can win many times. The star capsule is WILD.</p>
@@ -182,7 +182,7 @@ async function machine(n){lock();T.flat().forEach(e=>e?.classList.contains('sE')
 
 const syncBet=()=>GAME.sync?.();
 /* ---------- controls ---------- */
-window.onMode=()=>{DENS.splice(5,3,...(houseMode?[1000,10000,100000]:[]));if(!DENS.includes(den)){den=1;bet=cred;syncBet();}ui()};
+window.onMode=()=>{DENS.splice(5,3,...(houseMode?[1000,10000,100000]:[]));if(!DENS.includes(den)){den=1;bet=cred}syncBet();ui()};
 $('den').onclick=()=>{if(busy)return;
  open(`<h2>Coin size</h2><p>Bets, prizes and bonuses all scale together.</p><div class="dens">${DENS.map(d=>`<button data-d="${d}" class="${d==den?'on':''}"><b>${coinText(d)}</b><span>Bets ${coinText(BETS[0]*d)} to ${coinText(BETS.at(-1)*d)}${GAME.top?`<br>${GAME.top[0]} ${short(GAME.top[1]*BETS[0]*d)} to ${short(GAME.top[1]*BETS.at(-1)*d)}`:''}</span></button>`).join('')}</div><button id="no" class="alt">Close</button>`);$('no').onclick=close;
  $('over').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{den=+b.dataset.d;bet=cred*den;close();info('');syncBet();ui();say(bal<bet?POOR:`Playing ${coinText(den)} coins`)})};
