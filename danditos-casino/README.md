@@ -1,10 +1,11 @@
 # Dandito's Casino
 
-Nineteen play-money slot games and seventeen table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+Twenty play-money slot games and seventeen table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
 
 | Game | What it's about |
 | --- | --- |
 | **Nobody’s Home** | 40 lines; little ghosts turn symbols wild, and three house keys open a dark 3D haunted house where you pick your way through the halls for treasure and decide when to run. Has jump scares, loud sounds and flashing lights |
+| **Wishfall** | 40 lines; shooting stars in three colors fill wish jars that can go off at any time, and four stars always start a bonus where stars stick to a board that grows up to eight rows, with star showers, mystery prizes and hot zones |
 | **MUSCLE POWER** | 25 lines; Hercules carries cash prizes that connect from the first reel to the last, Hades can make the board twice as tall for a spin, and three thunderbolts start free spins on Mount Olympus with a prize wheel |
 | **Heat Check** | 25 lines; every win doubles your multiplier and a miss halves it, and three basketballs start free spins that end with three shots you time yourself |
 | **Beanstalk** | 243 ways to win; a goose gathers golden eggs, and three beans start a climb up taller and taller boards where you choose to go on or cash out, with a sleeping giant at the top |
@@ -85,13 +86,13 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**, o
 - `leaderboard.js`, `board.js`, `high.js`, `leaderboard-setup.sql`: the settings, leaderboard, trophies and database setup
 
 - `index.html`: the lobby and the shared balance
-- `manor/`, `labors/`, `heat/`, `stalk/`, `poker/`, `market/`, `claw/`, `capy/`, `train/`, `brawl/`, `yoho/`, `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
+- `manor/`, `wish/`, `labors/`, `heat/`, `stalk/`, `poker/`, `market/`, `claw/`, `capy/`, `train/`, `brawl/`, `yoho/`, `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
 - `craps/`, `keno/`, `vpoker/`, `chicken/`, `holdem/`, `scratch/`, `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`, `mines/`, `dragon/`, `hilo/`, `flip/`, `wheel/`: one folder per table game
 - `tables/`: what the table games share, with rules and payouts in `tables/rules.js`; newer games keep theirs in their own `rules.js`
-- `manor/engine.js`, `labors/engine.js`, `heat/engine.js`, `stalk/engine.js`, `poker/engine.js`, `market/engine.js`, `claw/engine.js`, `capy/engine.js`, `train/engine.js`, `brawl/engine.js`, `yoho/engine.js`, `hoian/engine.js`, `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
+- `manor/engine.js`, `wish/engine.js`, `labors/engine.js`, `heat/engine.js`, `stalk/engine.js`, `poker/engine.js`, `market/engine.js`, `claw/engine.js`, `capy/engine.js`, `train/engine.js`, `brawl/engine.js`, `yoho/engine.js`, `hoian/engine.js`, `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
 
 Each slot is tuned in simulation to pay back about 95% over time.
 
 ## Credits
 
-Built with Claude. Eevee and Sydney appear as themselves. The carols are traditional melodies. Fonts are from Google Fonts under the SIL Open Font License: Limelight, Josefin Sans, Lilita One, Fredoka, Titan One, Nunito, Shrikhand, Baloo 2, Chango, Rubik, Jua, Black Han Sans, Luckiest Guy (Apache License 2.0), Grandstander, Paytone One, Be Vietnam Pro, Pirata One, Rowdies, Kanit, Righteous, Bungee, Jolly Lodger, IM Fell English SC, Cinzel, Mochiy Pop One, Alfa Slab One and Barlow. The narrator in Brainrot Brawl was recorded with the open Kokoro voice model. The lion and thunder in MUSCLE POWER are real recordings that are free to use: "Lion raring" by Uzhavan (public domain), and thunder by chrscrwfrd18 and kijjaz on Freesound (CC0).
+Built with Claude. Eevee and Sydney appear as themselves. The carols are traditional melodies. Fonts are from Google Fonts under the SIL Open Font License: Limelight, Josefin Sans, Lilita One, Fredoka, Titan One, Nunito, Shrikhand, Baloo 2, Chango, Rubik, Jua, Black Han Sans, Luckiest Guy (Apache License 2.0), Grandstander, Paytone One, Be Vietnam Pro, Pirata One, Rowdies, Kanit, Righteous, Bungee, Jolly Lodger, IM Fell English SC, Cinzel, Mochiy Pop One, Alfa Slab One and Barlow. The narrator in Brainrot Brawl was recorded with the open Kokoro voice model. The lion and thunder in MUSCLE POWER are real recordings that are free to use: "Lion raring" by Uzhavan (public domain), and thunder by chrscrwfrd18 and kijjaz on Freesound (CC0). Some sound effects in Wishfall are by Kenney (kenney.nl, CC0).
