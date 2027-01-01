@@ -1,9 +1,10 @@
 # Dandito's Casino
 
-Twenty-three play-money slot games and seventeen table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
+Twenty-four play-money slot games and seventeen table games behind one lobby, sharing one balance. Plain HTML, CSS and JavaScript, with nothing to install or build. No real money is involved.
 
 | Game | What it's about |
 | --- | --- |
+| **Wrong Reflection** | 25 lines; a dark mirror repeats every spin half a second late, and a spot it gets wrong counts as both symbols, more often the longer you play; three hands on the glass start a race against your own reflection on a board where everything is backwards |
 | **The People v. Sydney** | 25 lines; Sydney the dog is on trial for eating the couch, her lawyer, a horse, can object to a losing spin and get a symbol thrown out, and three gavels start a trial where you call the witnesses and twelve jurors vote one at a time |
 | **Déjà Vu** | 243 ways to win in a 1950s diner stuck in time; winning symbols stay as ghosts for three spins, and three clocks start a loop where the same minute plays again and again while you change one thing each time |
 | **Nobody’s Home** | 40 lines; little ghosts turn symbols wild, and three house keys open a dark 3D haunted house where you pick your way through the halls for treasure and decide when to run. Has jump scares, loud sounds and flashing lights |
@@ -89,10 +90,10 @@ To remove a score, delete its row in Supabase under **Table Editor > scores**, o
 - `leaderboard.js`, `board.js`, `high.js`, `leaderboard-setup.sql`: the settings, leaderboard, trophies and database setup
 
 - `index.html`: the lobby and the shared balance
-- `court/`, `dejavu/`, `manor/`, `wish/`, `labors/`, `kaiju/`, `heat/`, `stalk/`, `poker/`, `market/`, `claw/`, `capy/`, `train/`, `brawl/`, `yoho/`, `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
+- `mirror/`, `court/`, `dejavu/`, `manor/`, `wish/`, `labors/`, `kaiju/`, `heat/`, `stalk/`, `poker/`, `market/`, `claw/`, `capy/`, `train/`, `brawl/`, `yoho/`, `hoian/`, `boil/`, `mandu/`, `pique/`, `jingle/`, `isles/`, `cat/`, `sydney/`: one folder per slot
 - `craps/`, `keno/`, `vpoker/`, `chicken/`, `holdem/`, `scratch/`, `roulette/`, `blackjack/`, `baccarat/`, `plinko/`, `crash/`, `derby/`, `mines/`, `dragon/`, `hilo/`, `flip/`, `wheel/`: one folder per table game
 - `tables/`: what the table games share, with rules and payouts in `tables/rules.js`; newer games keep theirs in their own `rules.js`
-- `court/engine.js`, `dejavu/engine.js`, `manor/engine.js`, `wish/engine.js`, `labors/engine.js`, `kaiju/engine.js`, `heat/engine.js`, `stalk/engine.js`, `poker/engine.js`, `market/engine.js`, `claw/engine.js`, `capy/engine.js`, `train/engine.js`, `brawl/engine.js`, `yoho/engine.js`, `hoian/engine.js`, `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
+- `mirror/engine.js`, `court/engine.js`, `dejavu/engine.js`, `manor/engine.js`, `wish/engine.js`, `labors/engine.js`, `kaiju/engine.js`, `heat/engine.js`, `stalk/engine.js`, `poker/engine.js`, `market/engine.js`, `claw/engine.js`, `capy/engine.js`, `train/engine.js`, `brawl/engine.js`, `yoho/engine.js`, `hoian/engine.js`, `boil/engine.js`, `mandu/engine.js`, `pique/engine.js`, `jingle/engine.js`, `cat/engine.js`, `sydney/engine.js`, and the `ENGINE` block in `isles/index.html`: odds and prizes
 
 Each slot is tuned in simulation to pay back about 95% over time.
 
